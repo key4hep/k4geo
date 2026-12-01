@@ -24,7 +24,9 @@
 //  with the 'notPlaceSurface' option, e.g. if the on-stave volumes have
 //  already been included in the 'other_insensitive_thickness_below'/above
 //  of the sensor definition. Insensitive volumes get their own DetElement
-//  so that the surfaces are correctly attached.
+//  so that the surfaces are correctly attached. Furthermore, the
+//  below/above insensitive thicknesses of the sensor are inverted for
+//  modules that are on the back side of the stave.
 //--------------------------------------------------------------------
 //
 //  Author     : Armin Ilg
@@ -704,8 +706,13 @@ static Ref_t create_element(Detector& theDetector, xml_h e, SensitiveDetector se
           // Place one sensor part volume, create its surface and register it on the corresponding DetElement
           auto placeSensorPart = [&](int i, const Transform3D& t, const Vector3D& ocyl) {
             pv = module_assembly.placeVolume(sensor.volumes[i], t);
-            double li = sensor.thicknesses[i] / 2. + sensor.insensitive_thicknesses_below[i];
-            double lo = sensor.thicknesses[i] / 2. + sensor.insensitive_thicknesses_above[i];
+            // For staves with sensors on both faces (stave_dr != 0), odd modules sit on the
+            // outer face of the stave, so below/above are swapped w.r.t. the even modules
+            bool flip = (m.stave_dr != 0.0) && (iModule % 2 == 1);
+            double li = sensor.thicknesses[i] / 2. +
+                        (flip ? sensor.insensitive_thicknesses_above[i] : sensor.insensitive_thicknesses_below[i]);
+            double lo = sensor.thicknesses[i] / 2. +
+                        (flip ? sensor.insensitive_thicknesses_below[i] : sensor.insensitive_thicknesses_above[i]);
             SurfaceType type = sensor.sensitives[i] ? SurfaceType::Sensitive : SurfaceType::Helper;
             if (sensor.sensitives[i]) { // sensitive: keep DetElement and register surface on it
               pv.addPhysVolID("sensor", iSensitive);
@@ -768,7 +775,11 @@ static Ref_t create_element(Detector& theDetector, xml_h e, SensitiveDetector se
                   placeSensorPart(i, t, Vector3D(0., 0., 0.));
                 }
               } else { // not curved (rectangular), use boxes
-                x_pos = sensor.rs[i] + sensor.thicknesses[i] / 2.;
+                // For staves with sensors on both faces (stave_dr != 0), odd modules sit on the
+                // outer face: mirror the sensor stack (below/sensitive/above) around the module
+                // origin so that 'above' ends up at lower r and 'below' at higher r
+                bool flip = (m.stave_dr != 0.0) && (iModule % 2 == 1);
+                x_pos = (flip ? -1. : 1.) * (sensor.rs[i] + sensor.thicknesses[i] / 2.);
                 y_pos = 0. + -(sensor.nx - 1) / 2. * sensor.width - (sensor.nx - 1) / 2. * step_rphi +
                         x_i * sensor.width + x_i * step_rphi;                        // Compute module centers in rphi
                 y_pos += sensor.xmin[i] + abs(sensor.xmax[i] - sensor.xmin[i]) / 2.; // Place volume within nth module

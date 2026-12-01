@@ -27,6 +27,8 @@
 //  so that the surfaces are correctly attached. The sensitive surfaces are
 //  installed directly by this constructor, so the
 //  DD4hep_GenericSurfaceInstallerPlugin is no longer needed for this detector.
+//  Furthermore, the below/above insensitive thicknesses of the sensor are
+//  inverted for modules that are on the back side of the stave.
 //====================================================================
 
 #include "DD4hep/DetFactoryHelper.h"
@@ -559,9 +561,13 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
                                                       // distinguish them by the sensor id instead
               for (int i = 0; i < int(m.sensor_volumes.size()); i++) {
                 double z_alternate_module = (iModule % 2 == 0) ? 0.0 : stave_dz;
+                // For staves with sensors on both z faces (stave_dz != 0), odd modules sit on the
+                // other face: mirror the sensor stack (below/sensitive/above) around the module
+                // origin so that 'above' ends up at lower z and 'below' at higher z
+                bool flip = (stave_dz != 0.0) && (iModule % 2 == 1);
                 x_pos = m.sensor_offset;
                 y_pos = -stave_length / 2. + m.sensor_length / 2. + iModule * m.sensor_length + iModule * step;
-                z_pos = m.sensor_z_offsets[i] + z_alternate_module + m.sensor_thicknesses[i] / 2.;
+                z_pos = z_alternate_module + (flip ? -1. : 1.) * (m.sensor_z_offsets[i] + m.sensor_thicknesses[i] / 2.);
                 if (side == -1) {
                   z_pos = -z_pos;
                 }
@@ -574,8 +580,10 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
 
                 pv = module_assembly.placeVolume(m.sensor_volumes[i], pos + pos_i);
 
-                double surf_li = m.sensor_thicknesses[i] / 2. + m.insensitive_thicknesses_below[i];
-                double surf_lo = m.sensor_thicknesses[i] / 2. + m.insensitive_thicknesses_above[i];
+                double surf_li = m.sensor_thicknesses[i] / 2. +
+                                 (flip ? m.insensitive_thicknesses_above[i] : m.insensitive_thicknesses_below[i]);
+                double surf_lo = m.sensor_thicknesses[i] / 2. +
+                                 (flip ? m.insensitive_thicknesses_below[i] : m.insensitive_thicknesses_above[i]);
                 SurfaceType type = m.sensor_sensitives[i] ? SurfaceType::Sensitive : SurfaceType::Helper;
                 VolPlane surf(m.sensor_volumes[i], type, surf_li, surf_lo, Vector3D(1., 0., 0.), Vector3D(0., 1., 0.),
                               Vector3D(0., 0., 1.));
