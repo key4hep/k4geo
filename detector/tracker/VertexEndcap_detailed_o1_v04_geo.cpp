@@ -13,9 +13,7 @@
 //  The staves are arranged in petals, and can feature any number of modules.
 //  The modules can be built by smaller rectangular structures to represent
 //  both sensitive and insensitive (periphery) parts so that e.g Quad
-//  modules can be bult. When using this detector constructor, in addition,
-//  the DD4hep_GenericSurfaceInstallerPlugin plugin needs to be instantiated
-//  in the xml compact file to define the sensitive surfaces.
+//  modules can be bult.
 //  Updates from o1_v02 to o1_v03: ignoring components with zero thickness,
 //  changes to volume naming, possibility to include sensor definition with
 //  external file, possibliity to have partially insensitive sensors (in
@@ -25,7 +23,10 @@
 //  in DDKalTest and thus conformal tracking. This surface can be skipped
 //  with the 'notPlaceSurface' option, e.g. if the on-stave volumes have
 //  already been included in the 'other_insensitive_thickness_below'/above
-//  of the sensor definition.
+//  of the sensor definition. Insensitive volumes get their own DetElement
+//  so that the surfaces are correctly attached. The sensitive surfaces are
+//  installed directly by this constructor, so the
+//  DD4hep_GenericSurfaceInstallerPlugin is no longer needed for this detector.
 //====================================================================
 
 #include "DD4hep/DetFactoryHelper.h"
@@ -380,7 +381,22 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
 
       DetElement diskDE(sideDE, disk_name, layer_id);
       diskDE.setPlacement(whole_disk_volume_placed);
-      int iDetElementInsensitive = 0; // Counter for unique IDs/names of insensitive DetElements
+
+      int iDetElementInsensitive =
+          0; // Counter for the number of insensitive DetElements, used to give unique IDs/names
+
+      // Create an insensitive DetElement with a unique name/id, attached to the given placement
+      auto makeInsensitiveDE = [&](DetElement& parent, const string& name, const PlacedVolume& placement) {
+        DetElement de(parent, name + _toString(iDetElementInsensitive, "_ins%d"), iDetElementInsensitive);
+        de.setPlacement(placement);
+        iDetElementInsensitive++;
+        return de;
+      };
+      // Push a helper plane surface onto a DetElement's surface list
+      auto pushHelperPlane = [](DetElement& de, const Volume& vol, double thickness) {
+        volSurfaceList(de)->push_back(VolPlane(vol, SurfaceType::Helper, thickness / 2., thickness / 2.,
+                                               Vector3D(1., 0., 0.), Vector3D(0., 1., 0.), Vector3D(0., 0., 1.)));
+      };
 
       int iModule_tot = 0;
       for (int iPetal = 0; iPetal < nPetals; iPetal++) {
@@ -443,7 +459,8 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
             Assembly whole_stave_volume_a;
             double stave_motherVolThickness = getAttrOrDefault(x_stave, _Unicode(motherVolThickness), double(0.0));
             double stave_motherVolWidth = getAttrOrDefault(x_stave, _Unicode(motherVolWidth), double(0.0));
-            if (stave_motherVolThickness > 0.0 && stave_motherVolWidth > 0.0) {
+            bool hasStaveMother = stave_motherVolThickness > 0.0 && stave_motherVolWidth > 0.0;
+            if (hasStaveMother) {
               Box whole_stave_box = Box(stave_motherVolWidth / 2., (stave_length + 2. * endOfStave_max_length) / 2.,
                                         stave_motherVolThickness / 2.);
               whole_stave_volume_v = Volume(stave_name, whole_stave_box, theDetector.material("Air"));
@@ -456,16 +473,15 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
               whole_stave_volume_a = Assembly(stave_name);
               whole_stave_volume_placed = petal_assembly.placeVolume(whole_stave_volume_a, Transform3D(rot, stave_pos));
             }
-
+            // Place a volume either in the stave mother volume (if defined) or in the stave assembly
+            auto placeInStave = [&](auto&& vol, auto&& t) -> PlacedVolume {
+              return hasStaveMother ? whole_stave_volume_v.placeVolume(vol, t)
+                                    : whole_stave_volume_a.placeVolume(vol, t);
+            };
             // Place components
             for (auto& component : m.components_vec) {
               Assembly component_assembly(component.name);
-
-              if (stave_motherVolThickness > 0.0 && stave_motherVolWidth > 0.0)
-                pv = whole_stave_volume_v.placeVolume(component_assembly,
-                                                      Position(0.0, 0.0, -stave_motherVolThickness / 2. * side));
-              else
-                pv = whole_stave_volume_a.placeVolume(component_assembly);
+              pv = placeInStave(component_assembly, Position(0.0, 0.0, -stave_motherVolThickness / 2. * side));
 
               for (int i = 0; i < int(component.thicknesses.size()); i++) {
                 x_pos = component.offset + component.offsets[i];
@@ -485,13 +501,9 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
                 pv = component_assembly.placeVolume(ele_vol, pos);
 
                 if (!component.notPlaceSurface[i]) {
-                  DetElement componentDE(diskDE, disk_name + "_" + stave_name + "_" + component.name + _toString(i, "_%d")
-                                                     + _toString(iDetElementInsensitive, "_ins%d"), iDetElementInsensitive);
-                  componentDE.setPlacement(pv);
-                  volSurfaceList(componentDE)->push_back(VolPlane(ele_vol, SurfaceType::Helper, component.thicknesses[i] / 2.,
-                                                                  component.thicknesses[i] / 2., Vector3D(1., 0., 0.),
-                                                                  Vector3D(0., 1., 0.), Vector3D(0., 0., 1.)));
-                  iDetElementInsensitive++;
+                  DetElement componentDE = makeInsensitiveDE(
+                      diskDE, disk_name + "_" + stave_name + "_" + component.name + _toString(i, "_%d"), pv);
+                  pushHelperPlane(componentDE, ele_vol, component.thicknesses[i]);
                 }
               }
               component_assembly->GetShape()->ComputeBBox();
@@ -501,12 +513,7 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
             int iEndOfStave = 0;
             for (auto& endOfStave : m.endOfStaves) {
               Assembly endOfStave_assembly(endOfStave.name + _toString(iEndOfStave, "_%d"));
-
-              if (stave_motherVolThickness > 0.0 && stave_motherVolWidth > 0.0)
-                pv = whole_stave_volume_v.placeVolume(endOfStave_assembly,
-                                                      Position(0.0, 0.0, -stave_motherVolThickness / 2. * side));
-              else
-                pv = whole_stave_volume_a.placeVolume(endOfStave_assembly);
+              pv = placeInStave(endOfStave_assembly, Position(0.0, 0.0, -stave_motherVolThickness / 2. * side));
 
               for (int i = 0; i < int(endOfStave.thicknesses.size()); i++) {
                 x_pos = endOfStave.offset + endOfStave.offsets[i];
@@ -523,14 +530,9 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
                 iEndOfStave++;
 
                 if (!endOfStave.notPlaceSurface[i]) {
-                  DetElement endOfStaveDE(diskDE, disk_name + "_" + stave_name + "_" + endOfStave.name + _toString(i, "_%d")
-                                                      + _toString(iDetElementInsensitive, "_ins%d"), iDetElementInsensitive);
-                  endOfStaveDE.setPlacement(pv);
-                  volSurfaceList(endOfStaveDE)->push_back(VolPlane(endOfStave.volumes[i], SurfaceType::Helper,
-                                                                   endOfStave.thicknesses[i] / 2.,
-                                                                   endOfStave.thicknesses[i] / 2., Vector3D(1., 0., 0.),
-                                                                   Vector3D(0., 1., 0.), Vector3D(0., 0., 1.)));
-                  iDetElementInsensitive++;
+                  DetElement endOfStaveDE = makeInsensitiveDE(
+                      diskDE, disk_name + "_" + stave_name + "_" + endOfStave.name + _toString(i, "_%d"), pv);
+                  pushHelperPlane(endOfStaveDE, endOfStave.volumes[i], endOfStave.thicknesses[i]);
                 }
               }
               endOfStave_assembly->GetShape()->ComputeBBox();
@@ -545,11 +547,7 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
               string module_name = stave_name + "_" + m.sensor_name + _toString(iModule_tot, "_module%d");
               Assembly module_assembly(module_name);
 
-              if (stave_motherVolThickness > 0.0 && stave_motherVolWidth > 0.0)
-                pv = whole_stave_volume_v.placeVolume(module_assembly,
-                                                      Position(0.0, 0.0, -stave_motherVolThickness / 2. * side));
-              else
-                pv = whole_stave_volume_a.placeVolume(module_assembly);
+              pv = placeInStave(module_assembly, Position(0.0, 0.0, -stave_motherVolThickness / 2. * side));
 
               pv.addPhysVolID("module", iModule_VolID);
               DetElement moduleDE(diskDE, module_name, iModule_tot);
@@ -576,11 +574,11 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
 
                 pv = module_assembly.placeVolume(m.sensor_volumes[i], pos + pos_i);
 
+                double surf_li = m.sensor_thicknesses[i] / 2. + m.insensitive_thicknesses_below[i];
+                double surf_lo = m.sensor_thicknesses[i] / 2. + m.insensitive_thicknesses_above[i];
                 SurfaceType type = m.sensor_sensitives[i] ? SurfaceType::Sensitive : SurfaceType::Helper;
-                VolPlane surf(m.sensor_volumes[i], type,
-                              m.sensor_thicknesses[i] / 2. + m.insensitive_thicknesses_below[i],
-                              m.sensor_thicknesses[i] / 2. + m.insensitive_thicknesses_above[i], Vector3D(1., 0., 0.),
-                              Vector3D(0., 1., 0.), Vector3D(0., 0., 1.));
+                VolPlane surf(m.sensor_volumes[i], type, surf_li, surf_lo, Vector3D(1., 0., 0.), Vector3D(0., 1., 0.),
+                              Vector3D(0., 0., 1.));
 
                 if (m.sensor_sensitives[i]) { // sensitive: keep DetElement and register surface on it
                   string sensor_name = module_name + _toString(iSensitive, "_sensor%d");
@@ -593,26 +591,21 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
                            std::string(m.sensor_volumes[i].name()).find("below") == std::string::npos) {
                   // Don't add surfaces for 'below' or 'above' sensor elements, as they are already accounted for
                   // using other_insensitive_thickness_above/below
-                  DetElement sensorDE(moduleDE, module_name + "_" + m.sensor_volumes[i].name()
-                                                  + _toString(iDetElementInsensitive, "_ins%d"), iDetElementInsensitive);
-                  sensorDE.setPlacement(pv);
+                  DetElement sensorDE = makeInsensitiveDE(moduleDE, module_name + "_" + m.sensor_volumes[i].name(), pv);
                   volSurfaceList(sensorDE)->push_back(surf);
-                  iDetElementInsensitive++;
                 }
               }
               iModule_tot++;
               module_assembly->GetShape()->ComputeBBox();
             }
-            if (stave_motherVolThickness > 0.0 && stave_motherVolWidth > 0.0) {
-            } else {
+            if (!hasStaveMother) {
               whole_stave_volume_a->GetShape()->ComputeBBox();
             }
           }
         }
         petal_assembly->GetShape()->ComputeBBox();
       }
-      if (disk_motherVolThickness > 0.0) {
-      } else {
+      if (disk_motherVolThickness <= 0.0) {
         whole_disk_volume_a->GetShape()->ComputeBBox();
       }
     }
