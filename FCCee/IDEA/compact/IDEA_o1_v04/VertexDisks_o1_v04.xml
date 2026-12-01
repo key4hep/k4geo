@@ -158,16 +158,16 @@
         <constant name="VTXD_disk3_zoffset_stave5B" value="0.25*mm"/>
 
         <comment> VTXD support and readout properties </comment>
-        <constant name="VTXD_support_thickness"     value="VTXO_support_fleece_thickness+VTXO_support_carbonFiber_thickness+VTXO_support_paperGraphite_thickness"/>
+        <constant name="VTXO_support_thickness"     value="VTXO_support_fleece_thickness+VTXO_support_carbonFiber_thickness+VTXO_support_paperGraphite_thickness"/>
         <constant name="VTXD_coolingPipe_offset"    value="5.42*mm/2.0"/> 
 
         <constant name="VTXD_terminalPart_length"   value="9.0*mm"/> <comment> Terminal part of VTXD, volume: Is between ~1700 and 4000 mm^3, depending on where on the stave. Let's assume 2500 mm^3. This is modelled by one volumes with thickness of 6.84 mm and length of 9 mm so that 6.84*9*40.6=2500 mm^3. In principle some of this material should be between the front and back of the stave, but in this simplified description it is just on the sides of the stave </comment>
         <constant name="VTXD_terminal_thickness"    value="5.84*mm"/> 
 
         <comment> Properties of VTXD global disk supports </comment>
-        <constant name="VTXD_support_thickness_disk1" value="3.3*mm"/>  <comment> Area of 1307*cm^2, with a thickness of 6 mm -> 784.2 cm^3. Use proxy volume with reduced thickness according to (VTXD_rmax1^2*pi-VTXD_rmin1^2*pi)*thickness =  784.2 cm^3 (VTXD_rmax1 = 27.5 cm), so 784/pi/(27.5^2-3.56^2) ~ 3.3 mm. Disk support is sandwich of 5% carbonFibre, 90% Rohacell and 5% carbonFibre </comment>
-        <constant name="VTXD_support_thickness_disk2" value="2.56*mm"/> <comment> Area of 1331*cm^2, with a thickness of 6 mm -> 798.6 cm^3. Use proxy volume with reduced thickness according to (VTXD_rmax3^2*pi-VTXD_rmin2^2*pi)*thickness =  798.6 cm^3 (VTXD_rmax2 = 32.25 cm), so 798.6/pi/(32.25^2-7^2) ~ 2.56 mm. Disk support is sandwich of 5% carbonFibre, 90% Rohacell and 5% carbonFibre </comment>
-        <constant name="VTXD_support_thickness_disk3" value="2.51*mm"/> <comment> Area of 1220*cm^2, with a thickness of 6 mm -> 732 cm^3. Use proxy volume with reduced thickness according to (VTXD_rmax3^2*pi-VTXD_rmin3^2*pi)*thickness =  732 cm^3 (VTXD_rmax3 = 32.25 cm), so 732/pi/(32.5^2-10.5^2) ~ 2.51 mm. Disk support is sandwich of 5% carbonFibre, 90% Rohacell and 5% carbonFibre </comment>
+        <constant name="VTXO_support_thickness_disk1" value="3.3*mm"/>  <comment> Area of 1307*cm^2, with a thickness of 6 mm -> 784.2 cm^3. Use proxy volume with reduced thickness according to (VTXD_rmax1^2*pi-VTXD_rmin1^2*pi)*thickness =  784.2 cm^3 (VTXD_rmax1 = 27.5 cm), so 784/pi/(27.5^2-3.56^2) ~ 3.3 mm. Disk support is sandwich of 5% carbonFibre, 90% Rohacell and 5% carbonFibre </comment>
+        <constant name="VTXO_support_thickness_disk2" value="2.56*mm"/> <comment> Area of 1331*cm^2, with a thickness of 6 mm -> 798.6 cm^3. Use proxy volume with reduced thickness according to (VTXD_rmax3^2*pi-VTXD_rmin2^2*pi)*thickness =  798.6 cm^3 (VTXD_rmax2 = 32.25 cm), so 798.6/pi/(32.25^2-7^2) ~ 2.56 mm. Disk support is sandwich of 5% carbonFibre, 90% Rohacell and 5% carbonFibre </comment>
+        <constant name="VTXO_support_thickness_disk3" value="2.51*mm"/> <comment> Area of 1220*cm^2, with a thickness of 6 mm -> 732 cm^3. Use proxy volume with reduced thickness according to (VTXD_rmax3^2*pi-VTXD_rmin3^2*pi)*thickness =  732 cm^3 (VTXD_rmax3 = 32.25 cm), so 732/pi/(32.5^2-10.5^2) ~ 2.51 mm. Disk support is sandwich of 5% carbonFibre, 90% Rohacell and 5% carbonFibre </comment>
         <constant name="VTXD_disk1_z" value="307.7*mm + 27.0*mm"/> <comment> Adding 27 mm so that disk support is after disk, to avoid overlaps. FIX when updated vertex disks are available </comment>
         <constant name="VTXD_disk2_z" value="620.0*mm"/>
         <constant name="VTXD_disk3_z" value="930.0*mm"/>
@@ -199,10 +199,10 @@
                 </sensor>
 
                 <components name="support_low_z" z_offset="VTXO_flex_thickness+VTXO_sensor_thickness">
-                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_z" z_offset="0.0*mm" material="CarbonFleece" vis="VTXSupportVis"/> 
-                    <component thickness="VTXO_support_carbonFiber_thickness"    width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness" material="CarbonFiberVtx" vis="VTXSupportVis"/>
-                    <component thickness="VTXO_support_paperGraphite_thickness"  width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness+VTXO_support_carbonFiber_thickness" material="CarbonFiberVtx" vis="VTXSupportVis"/> <comment> should be material="CarbonPaperGraphite", not implemented yet! </comment>
-                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness+VTXO_support_carbonFiber_thickness+VTXO_support_paperGraphite_thickness" material="CarbonFleece" vis="VTXSupportVis"/>
+                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_z" z_offset="0.0*mm" material="CarbonFleece" notPlaceSurface="True" vis="VTXSupportVis"/> 
+                    <component thickness="VTXO_support_carbonFiber_thickness"    width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness" material="CarbonFiberVtx" notPlaceSurface="True" vis="VTXSupportVis"/>
+                    <component thickness="VTXO_support_paperGraphite_thickness"  width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness+VTXO_support_carbonFiber_thickness" material="CarbonFiberVtx" notPlaceSurface="True" vis="VTXSupportVis"/> <comment> should be material="CarbonPaperGraphite", not implemented yet! </comment>
+                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness+VTXO_support_carbonFiber_thickness+VTXO_support_paperGraphite_thickness" material="CarbonFleece" notPlaceSurface="True" vis="VTXSupportVis"/>
                 </components>
 
                 <components name="cooling_pipes" z_offset="VTXO_flex_thickness+VTXO_sensor_thickness+VTXD_stave_dz/2.0-VTXO_coolingPipe_thickness-VTXO_coolingWater_thickness/2.0">
@@ -216,13 +216,13 @@
                 </components>
 
                 <components name="support_high_z" z_offset="VTXO_flex_thickness+VTXO_sensor_thickness+VTXD_stave_dz">
-                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_z" z_offset="0.0*mm" material="CarbonFleece" vis="VTXSupportVis"/>
-                    <component thickness="VTXO_support_paperGraphite_thickness"  width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness" material="CarbonFiberVtx" vis="VTXSupportVis"/> <comment> should be material="CarbonPaperGraphite", not implemented yet! </comment>
-                    <component thickness="VTXO_support_carbonFiber_thickness"    width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness+VTXO_support_paperGraphite_thickness" material="CarbonFiberVtx" vis="VTXSupportVis"/>
-                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness+VTXO_support_paperGraphite_thickness+VTXO_support_carbonFiber_thickness" material="CarbonFleece" vis="VTXSupportVis"/>
+                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_z" z_offset="0.0*mm" material="CarbonFleece" notPlaceSurface="True" vis="VTXSupportVis"/>
+                    <component thickness="VTXO_support_paperGraphite_thickness"  width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness" material="CarbonFiberVtx" notPlaceSurface="True" vis="VTXSupportVis"/> <comment> should be material="CarbonPaperGraphite", not implemented yet! </comment>
+                    <component thickness="VTXO_support_carbonFiber_thickness"    width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness+VTXO_support_paperGraphite_thickness" material="CarbonFiberVtx" notPlaceSurface="True" vis="VTXSupportVis"/>
+                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness+VTXO_support_paperGraphite_thickness+VTXO_support_carbonFiber_thickness" material="CarbonFleece" notPlaceSurface="True" vis="VTXSupportVis"/>
                 </components>
 
-                <components name="flex_high_z" z_offset="VTXO_flex_thickness+2.0*(VTXO_sensor_thickness+VTXD_support_thickness)+VTXD_stave_dz">
+                <components name="flex_high_z" z_offset="VTXO_flex_thickness+2.0*(VTXO_sensor_thickness+VTXO_support_thickness)+VTXD_stave_dz">
                     <component thickness="VTXO_flex_glue_thickness"         width="VTXO_flex_width" z_offset="0.0*mm" material="GlueEcobond45" vis="VTXCableVis"/> <comment> Need to update glue definition! </comment>
                     <component thickness="VTXO_flex_Kapton_thickness"       width="VTXO_flex_width" z_offset="VTXO_flex_glue_thickness" material="KaptonVtx" vis="VTXCableVis"/>
                     <component thickness="VTXO_flex_Aluminium_thickness"    width="VTXO_flex_width" z_offset="VTXO_flex_glue_thickness+VTXO_flex_Kapton_thickness" material="Al" vis="VTXCableVis"/>
@@ -243,75 +243,75 @@
             <comment> Here we construct the disks, all disks use the same base stave (VTXDStave) with different numbers of modules and other properties </comment>
             <layer id="0" z="VTXD_z1" nphi="2" dz="VTXD_dz1" rmin="VTXD_rmin1" rmax="VTXOB_r_max_layer-VTXOB_terminalPart2_thickness1-12.771*mm">
                 <comment> Face B, one half </comment>
-                <stave nmodules="2" z_offset="VTXD_disk1_zoffset_stave1B_1" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk1_roffset_stave1B" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
-                <stave nmodules="3" z_offset="VTXD_disk1_zoffset_stave2B_1" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk1_roffset_stave2B" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
-                <stave nmodules="4" z_offset="VTXD_disk1_zoffset_stave3B_1" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk1_roffset_stave3B" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
-                <stave nmodules="4" z_offset="VTXD_disk1_zoffset_stave4B_1" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk1_roffset_stave4B" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
-                <stave nmodules="5" z_offset="VTXD_disk1_zoffset_stave5B_1" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk1_roffset_stave5B" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
-                <stave nmodules="6" z_offset="VTXD_disk1_zoffset_stave6B_1" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk1_roffset_stave6B" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
-                <stave nmodules="6" z_offset="VTXD_disk1_zoffset_stave7B_1" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk1_roffset_stave7B" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
+                <stave nmodules="2" z_offset="VTXD_disk1_zoffset_stave1B_1" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk1_roffset_stave1B" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
+                <stave nmodules="3" z_offset="VTXD_disk1_zoffset_stave2B_1" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk1_roffset_stave2B" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
+                <stave nmodules="4" z_offset="VTXD_disk1_zoffset_stave3B_1" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk1_roffset_stave3B" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
+                <stave nmodules="4" z_offset="VTXD_disk1_zoffset_stave4B_1" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk1_roffset_stave4B" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
+                <stave nmodules="5" z_offset="VTXD_disk1_zoffset_stave5B_1" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk1_roffset_stave5B" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
+                <stave nmodules="6" z_offset="VTXD_disk1_zoffset_stave6B_1" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk1_roffset_stave6B" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
+                <stave nmodules="6" z_offset="VTXD_disk1_zoffset_stave7B_1" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk1_roffset_stave7B" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
 
                 <comment> Face B, other half </comment>
-                <stave nmodules="2" z_offset="8.5*mm+VTXD_disk1_zoffset_stave1B_2" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk1_roffset_stave1B" step="VTXDModOverlap" phi0="pi/2.0*rad+VTXD_phi1B" module="VTXDStave"/>
-                <stave nmodules="3" z_offset="8.5*mm+VTXD_disk1_zoffset_stave2B_2" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk1_roffset_stave2B" step="VTXDModOverlap" phi0="pi/2.0*rad+VTXD_phi1B" module="VTXDStave"/>
-                <stave nmodules="4" z_offset="8.5*mm+VTXD_disk1_zoffset_stave3B_2" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk1_roffset_stave3B" step="VTXDModOverlap" phi0="pi/2.0*rad+VTXD_phi1B" module="VTXDStave"/>
-                <stave nmodules="4" z_offset="8.5*mm+VTXD_disk1_zoffset_stave4B_2" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk1_roffset_stave4B" step="VTXDModOverlap" phi0="pi/2.0*rad+VTXD_phi1B" module="VTXDStave"/>
-                <stave nmodules="5" z_offset="8.5*mm+VTXD_disk1_zoffset_stave5B_2" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk1_roffset_stave5B" step="VTXDModOverlap" phi0="pi/2.0*rad+VTXD_phi1B" module="VTXDStave"/>
-                <stave nmodules="6" z_offset="8.5*mm+VTXD_disk1_zoffset_stave6B_2" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk1_roffset_stave6B" step="VTXDModOverlap" phi0="pi/2.0*rad+VTXD_phi1B" module="VTXDStave"/>
-                <stave nmodules="6" z_offset="8.5*mm+VTXD_disk1_zoffset_stave7B_2" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk1_roffset_stave7B" step="VTXDModOverlap" phi0="pi/2.0*rad+VTXD_phi1B" module="VTXDStave"/>
+                <stave nmodules="2" z_offset="8.5*mm+VTXD_disk1_zoffset_stave1B_2" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk1_roffset_stave1B" step="VTXDModOverlap" phi0="pi/2.0*rad+VTXD_phi1B" module="VTXDStave"/>
+                <stave nmodules="3" z_offset="8.5*mm+VTXD_disk1_zoffset_stave2B_2" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk1_roffset_stave2B" step="VTXDModOverlap" phi0="pi/2.0*rad+VTXD_phi1B" module="VTXDStave"/>
+                <stave nmodules="4" z_offset="8.5*mm+VTXD_disk1_zoffset_stave3B_2" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk1_roffset_stave3B" step="VTXDModOverlap" phi0="pi/2.0*rad+VTXD_phi1B" module="VTXDStave"/>
+                <stave nmodules="4" z_offset="8.5*mm+VTXD_disk1_zoffset_stave4B_2" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk1_roffset_stave4B" step="VTXDModOverlap" phi0="pi/2.0*rad+VTXD_phi1B" module="VTXDStave"/>
+                <stave nmodules="5" z_offset="8.5*mm+VTXD_disk1_zoffset_stave5B_2" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk1_roffset_stave5B" step="VTXDModOverlap" phi0="pi/2.0*rad+VTXD_phi1B" module="VTXDStave"/>
+                <stave nmodules="6" z_offset="8.5*mm+VTXD_disk1_zoffset_stave6B_2" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk1_roffset_stave6B" step="VTXDModOverlap" phi0="pi/2.0*rad+VTXD_phi1B" module="VTXDStave"/>
+                <stave nmodules="6" z_offset="8.5*mm+VTXD_disk1_zoffset_stave7B_2" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk1_roffset_stave7B" step="VTXDModOverlap" phi0="pi/2.0*rad+VTXD_phi1B" module="VTXDStave"/>
 
                 <comment> Face A, one half </comment>
-                <stave nmodules="2" z_offset="VTXD_zoffset_faceB1+VTXD_disk1_zoffset_stave1A_1" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk1_roffset_stave1A" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
-                <stave nmodules="3" z_offset="VTXD_zoffset_faceB1+VTXD_disk1_zoffset_stave2A_1" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk1_roffset_stave2A" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
-                <stave nmodules="4" z_offset="VTXD_zoffset_faceB1+VTXD_disk1_zoffset_stave3A_1" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk1_roffset_stave3A" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
-                <stave nmodules="5" z_offset="VTXD_zoffset_faceB1+VTXD_disk1_zoffset_stave4A_1" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk1_roffset_stave4A" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
-                <stave nmodules="5" z_offset="VTXD_zoffset_faceB1+VTXD_disk1_zoffset_stave5A_1" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk1_roffset_stave5A" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
-                <stave nmodules="6" z_offset="VTXD_zoffset_faceB1+VTXD_disk1_zoffset_stave6A_1" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk1_roffset_stave6A" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
-                <stave nmodules="6" z_offset="VTXD_zoffset_faceB1+VTXD_disk1_zoffset_stave7A_1" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk1_roffset_stave7A" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
+                <stave nmodules="2" z_offset="VTXD_zoffset_faceB1+VTXD_disk1_zoffset_stave1A_1" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk1_roffset_stave1A" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
+                <stave nmodules="3" z_offset="VTXD_zoffset_faceB1+VTXD_disk1_zoffset_stave2A_1" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk1_roffset_stave2A" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
+                <stave nmodules="4" z_offset="VTXD_zoffset_faceB1+VTXD_disk1_zoffset_stave3A_1" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk1_roffset_stave3A" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
+                <stave nmodules="5" z_offset="VTXD_zoffset_faceB1+VTXD_disk1_zoffset_stave4A_1" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk1_roffset_stave4A" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
+                <stave nmodules="5" z_offset="VTXD_zoffset_faceB1+VTXD_disk1_zoffset_stave5A_1" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk1_roffset_stave5A" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
+                <stave nmodules="6" z_offset="VTXD_zoffset_faceB1+VTXD_disk1_zoffset_stave6A_1" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk1_roffset_stave6A" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
+                <stave nmodules="6" z_offset="VTXD_zoffset_faceB1+VTXD_disk1_zoffset_stave7A_1" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk1_roffset_stave7A" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
 
                 <comment> Face A, other half </comment>
-                <stave nmodules="2" z_offset="VTXD_zoffset_faceB1+13.5*mm+VTXD_disk1_zoffset_stave1A_2" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk1_roffset_stave1A" step="VTXDModOverlap" phi0="pi/2.0*rad+VTXD_phi1A" module="VTXDStave"/>
-                <stave nmodules="3" z_offset="VTXD_zoffset_faceB1+13.5*mm+VTXD_disk1_zoffset_stave2A_2" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk1_roffset_stave2A" step="VTXDModOverlap" phi0="pi/2.0*rad+VTXD_phi1A" module="VTXDStave"/>
-                <stave nmodules="4" z_offset="VTXD_zoffset_faceB1+13.5*mm+VTXD_disk1_zoffset_stave3A_2" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk1_roffset_stave3A" step="VTXDModOverlap" phi0="pi/2.0*rad+VTXD_phi1A" module="VTXDStave"/>
-                <stave nmodules="5" z_offset="VTXD_zoffset_faceB1+13.5*mm+VTXD_disk1_zoffset_stave4A_2" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk1_roffset_stave4A" step="VTXDModOverlap" phi0="pi/2.0*rad+VTXD_phi1A" module="VTXDStave"/>
-                <stave nmodules="5" z_offset="VTXD_zoffset_faceB1+13.5*mm+VTXD_disk1_zoffset_stave5A_2" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk1_roffset_stave5A" step="VTXDModOverlap" phi0="pi/2.0*rad+VTXD_phi1A" module="VTXDStave"/>
-                <stave nmodules="6" z_offset="VTXD_zoffset_faceB1+13.5*mm+VTXD_disk1_zoffset_stave6A_2" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk1_roffset_stave6A" step="VTXDModOverlap" phi0="pi/2.0*rad+VTXD_phi1A" module="VTXDStave"/>
-                <stave nmodules="6" z_offset="VTXD_zoffset_faceB1+13.5*mm+VTXD_disk1_zoffset_stave7A_2" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk1_roffset_stave7A" step="VTXDModOverlap" phi0="pi/2.0*rad+VTXD_phi1A" module="VTXDStave"/>
+                <stave nmodules="2" z_offset="VTXD_zoffset_faceB1+13.5*mm+VTXD_disk1_zoffset_stave1A_2" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk1_roffset_stave1A" step="VTXDModOverlap" phi0="pi/2.0*rad+VTXD_phi1A" module="VTXDStave"/>
+                <stave nmodules="3" z_offset="VTXD_zoffset_faceB1+13.5*mm+VTXD_disk1_zoffset_stave2A_2" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk1_roffset_stave2A" step="VTXDModOverlap" phi0="pi/2.0*rad+VTXD_phi1A" module="VTXDStave"/>
+                <stave nmodules="4" z_offset="VTXD_zoffset_faceB1+13.5*mm+VTXD_disk1_zoffset_stave3A_2" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk1_roffset_stave3A" step="VTXDModOverlap" phi0="pi/2.0*rad+VTXD_phi1A" module="VTXDStave"/>
+                <stave nmodules="5" z_offset="VTXD_zoffset_faceB1+13.5*mm+VTXD_disk1_zoffset_stave4A_2" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk1_roffset_stave4A" step="VTXDModOverlap" phi0="pi/2.0*rad+VTXD_phi1A" module="VTXDStave"/>
+                <stave nmodules="5" z_offset="VTXD_zoffset_faceB1+13.5*mm+VTXD_disk1_zoffset_stave5A_2" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk1_roffset_stave5A" step="VTXDModOverlap" phi0="pi/2.0*rad+VTXD_phi1A" module="VTXDStave"/>
+                <stave nmodules="6" z_offset="VTXD_zoffset_faceB1+13.5*mm+VTXD_disk1_zoffset_stave6A_2" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk1_roffset_stave6A" step="VTXDModOverlap" phi0="pi/2.0*rad+VTXD_phi1A" module="VTXDStave"/>
+                <stave nmodules="6" z_offset="VTXD_zoffset_faceB1+13.5*mm+VTXD_disk1_zoffset_stave7A_2" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk1_roffset_stave7A" step="VTXDModOverlap" phi0="pi/2.0*rad+VTXD_phi1A" module="VTXDStave"/>
             </layer>
 
             <layer id="1" z="VTXD_z2" nphi="4" dz="VTXD_dz2" rmin="VTXD_rmin2" rmax="VTXD_r_max">
                 <comment> Face A </comment>
-                <stave nmodules="3" z_offset="VTXD_disk2_zoffset_stave1" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk2_roffset_stave1" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
-                <stave nmodules="4" z_offset="VTXD_disk2_zoffset_stave2" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk2_roffset_stave2" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
-                <stave nmodules="5" z_offset="VTXD_disk2_zoffset_stave3" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk2_roffset_stave3" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
-                <stave nmodules="6" z_offset="VTXD_disk2_zoffset_stave4" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk2_roffset_stave4" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
-                <stave nmodules="6" z_offset="VTXD_disk2_zoffset_stave5" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk2_roffset_stave5" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
-                <stave nmodules="7" z_offset="VTXD_disk2_zoffset_stave6" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk2_roffset_stave6" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
+                <stave nmodules="3" z_offset="VTXD_disk2_zoffset_stave1" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk2_roffset_stave1" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
+                <stave nmodules="4" z_offset="VTXD_disk2_zoffset_stave2" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk2_roffset_stave2" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
+                <stave nmodules="5" z_offset="VTXD_disk2_zoffset_stave3" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk2_roffset_stave3" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
+                <stave nmodules="6" z_offset="VTXD_disk2_zoffset_stave4" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk2_roffset_stave4" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
+                <stave nmodules="6" z_offset="VTXD_disk2_zoffset_stave5" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk2_roffset_stave5" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
+                <stave nmodules="7" z_offset="VTXD_disk2_zoffset_stave6" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk2_roffset_stave6" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
 
                 <comment> Face B </comment>
-                <stave nmodules="3" z_offset="VTXD_zoffset_faceB2-VTXD_disk2_zoffset_stave1" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk2_roffset_stave1" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
-                <stave nmodules="4" z_offset="VTXD_zoffset_faceB2-VTXD_disk2_zoffset_stave2" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk2_roffset_stave2" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
-                <stave nmodules="5" z_offset="VTXD_zoffset_faceB2-VTXD_disk2_zoffset_stave3" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk2_roffset_stave3" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
-                <stave nmodules="6" z_offset="VTXD_zoffset_faceB2-VTXD_disk2_zoffset_stave4" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk2_roffset_stave4" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
-                <stave nmodules="6" z_offset="VTXD_zoffset_faceB2-VTXD_disk2_zoffset_stave5" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk2_roffset_stave5" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
-                <stave nmodules="7" z_offset="VTXD_zoffset_faceB2-VTXD_disk2_zoffset_stave6" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk2_roffset_stave6" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
+                <stave nmodules="3" z_offset="VTXD_zoffset_faceB2-VTXD_disk2_zoffset_stave1" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk2_roffset_stave1" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
+                <stave nmodules="4" z_offset="VTXD_zoffset_faceB2-VTXD_disk2_zoffset_stave2" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk2_roffset_stave2" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
+                <stave nmodules="5" z_offset="VTXD_zoffset_faceB2-VTXD_disk2_zoffset_stave3" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk2_roffset_stave3" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
+                <stave nmodules="6" z_offset="VTXD_zoffset_faceB2-VTXD_disk2_zoffset_stave4" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk2_roffset_stave4" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
+                <stave nmodules="6" z_offset="VTXD_zoffset_faceB2-VTXD_disk2_zoffset_stave5" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk2_roffset_stave5" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
+                <stave nmodules="7" z_offset="VTXD_zoffset_faceB2-VTXD_disk2_zoffset_stave6" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk2_roffset_stave6" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
 
             </layer>         
 
             <layer id="2" z="VTXD_z3" nphi="4" dz="VTXD_dz3" rmin="VTXD_rmin3" rmax="VTXD_r_max">
                 <comment> Face A </comment>
-                <stave nmodules="4" z_offset="VTXD_disk3_zoffset_stave1A" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk3_roffset_stave1A" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
-                <stave nmodules="5" z_offset="VTXD_disk3_zoffset_stave2A" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk3_roffset_stave2A" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
-                <stave nmodules="5" z_offset="VTXD_disk3_zoffset_stave3A" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk3_roffset_stave3A" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
-                <stave nmodules="6" z_offset="VTXD_disk3_zoffset_stave4A" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk3_roffset_stave4A" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
-                <stave nmodules="7" z_offset="VTXD_disk3_zoffset_stave5A" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk3_roffset_stave5A" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
+                <stave nmodules="4" z_offset="VTXD_disk3_zoffset_stave1A" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk3_roffset_stave1A" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
+                <stave nmodules="5" z_offset="VTXD_disk3_zoffset_stave2A" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk3_roffset_stave2A" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
+                <stave nmodules="5" z_offset="VTXD_disk3_zoffset_stave3A" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk3_roffset_stave3A" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
+                <stave nmodules="6" z_offset="VTXD_disk3_zoffset_stave4A" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk3_roffset_stave4A" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
+                <stave nmodules="7" z_offset="VTXD_disk3_zoffset_stave5A" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk3_roffset_stave5A" step="VTXDModOverlap" phi0="VTXD_phi1A" module="VTXDStave"/>
 
                 <comment> Face B </comment>
-                <stave nmodules="4" z_offset="VTXD_zoffset_faceB3+VTXD_disk3_zoffset_stave1B" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk3_roffset_stave1B" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
-                <stave nmodules="5" z_offset="VTXD_zoffset_faceB3+VTXD_disk3_zoffset_stave2B" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk3_roffset_stave2B" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
-                <stave nmodules="5" z_offset="VTXD_zoffset_faceB3+VTXD_disk3_zoffset_stave3B" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk3_roffset_stave3B" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
-                <stave nmodules="6" z_offset="VTXD_zoffset_faceB3+VTXD_disk3_zoffset_stave4B" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk3_roffset_stave4B" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
-                <stave nmodules="7" z_offset="VTXD_zoffset_faceB3+VTXD_disk3_zoffset_stave5B" dz="VTXD_support_thickness+VTXD_stave_dz+VTXD_support_thickness" r="VTXD_disk3_roffset_stave5B" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
+                <stave nmodules="4" z_offset="VTXD_zoffset_faceB3+VTXD_disk3_zoffset_stave1B" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk3_roffset_stave1B" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
+                <stave nmodules="5" z_offset="VTXD_zoffset_faceB3+VTXD_disk3_zoffset_stave2B" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk3_roffset_stave2B" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
+                <stave nmodules="5" z_offset="VTXD_zoffset_faceB3+VTXD_disk3_zoffset_stave3B" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk3_roffset_stave3B" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
+                <stave nmodules="6" z_offset="VTXD_zoffset_faceB3+VTXD_disk3_zoffset_stave4B" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk3_roffset_stave4B" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
+                <stave nmodules="7" z_offset="VTXD_zoffset_faceB3+VTXD_disk3_zoffset_stave5B" dz="VTXO_support_thickness+VTXD_stave_dz+VTXO_support_thickness" r="VTXD_disk3_roffset_stave5B" step="VTXDModOverlap" phi0="VTXD_phi1B" module="VTXDStave"/>
             </layer>  
         </detector>
 
@@ -322,27 +322,27 @@
                 <shape type="Assembly"/>
             </envelope>
 
-            <stave name="VTXD_support_disk1" r="VTXD_disk1_rmin" length="VTXD_support_thickness_disk1">
-                <end_z name="support" r="0.0" length="VTXD_support_thickness_disk1/2.">
-                    <component thickness="VTXD_rmax1-VTXD_disk1_rmin" width="2.*pi*VTXD_disk1_rmin" length="0.05*VTXD_support_thickness_disk1" isCurved="true" vis="VTXDiskSupportVis" material="CarbonFiberVtx" side="+1" dz="-VTXD_support_thickness_disk1+0."/>
-                    <component thickness="VTXD_rmax1-VTXD_disk1_rmin" width="2.*pi*VTXD_disk1_rmin" length="0.90*VTXD_support_thickness_disk1" isCurved="true" vis="VTXDiskSupportVis" material="RohacellVtx"    side="+1" dz="-VTXD_support_thickness_disk1+0.05*VTXD_support_thickness_disk1"/>
-                    <component thickness="VTXD_rmax1-VTXD_disk1_rmin" width="2.*pi*VTXD_disk1_rmin" length="0.05*VTXD_support_thickness_disk1" isCurved="true" vis="VTXDiskSupportVis" material="CarbonFiberVtx" side="+1" dz="-VTXD_support_thickness_disk1+0.05*VTXD_support_thickness_disk1+0.90*VTXD_support_thickness_disk1"/>
+            <stave name="VTXD_support_disk1" r="VTXD_disk1_rmin" length="VTXO_support_thickness_disk1">
+                <end_z name="support" r="0.0" length="VTXO_support_thickness_disk1/2.">
+                    <component thickness="VTXD_rmax1-VTXD_disk1_rmin" width="2.*pi*VTXD_disk1_rmin" length="0.05*VTXO_support_thickness_disk1" isCurved="true" vis="VTXDiskSupportVis" material="CarbonFiberVtx" side="+1" dz="-VTXO_support_thickness_disk1+0."/>
+                    <component thickness="VTXD_rmax1-VTXD_disk1_rmin" width="2.*pi*VTXD_disk1_rmin" length="0.90*VTXO_support_thickness_disk1" isCurved="true" vis="VTXDiskSupportVis" material="RohacellVtx"    side="+1" dz="-VTXO_support_thickness_disk1+0.05*VTXO_support_thickness_disk1"/>
+                    <component thickness="VTXD_rmax1-VTXD_disk1_rmin" width="2.*pi*VTXD_disk1_rmin" length="0.05*VTXO_support_thickness_disk1" isCurved="true" vis="VTXDiskSupportVis" material="CarbonFiberVtx" side="+1" dz="-VTXO_support_thickness_disk1+0.05*VTXO_support_thickness_disk1+0.90*VTXO_support_thickness_disk1"/>
                 </end_z>
             </stave>
 
-            <stave name="VTXD_support_disk2" r="VTXD_disk2_rmin" length="VTXD_support_thickness_disk2">
-                <end_z name="support" r="0.0" length="VTXD_support_thickness_disk2/2.">
-                    <component thickness="VTXD_rmax2-VTXD_disk2_rmin" width="2.*pi*VTXD_disk2_rmin" length="0.05*VTXD_support_thickness_disk2" isCurved="true" vis="VTXDiskSupportVis" material="CarbonFiberVtx" side="+1" dz="-VTXD_support_thickness_disk2+0."/>
-                    <component thickness="VTXD_rmax2-VTXD_disk2_rmin" width="2.*pi*VTXD_disk2_rmin" length="0.90*VTXD_support_thickness_disk2" isCurved="true" vis="VTXDiskSupportVis" material="RohacellVtx"    side="+1" dz="-VTXD_support_thickness_disk2+0.05*VTXD_support_thickness_disk2"/>
-                    <component thickness="VTXD_rmax2-VTXD_disk2_rmin" width="2.*pi*VTXD_disk2_rmin" length="0.05*VTXD_support_thickness_disk2" isCurved="true" vis="VTXDiskSupportVis" material="CarbonFiberVtx" side="+1" dz="-VTXD_support_thickness_disk2+0.05*VTXD_support_thickness_disk2+0.90*VTXD_support_thickness_disk2"/>
+            <stave name="VTXD_support_disk2" r="VTXD_disk2_rmin" length="VTXO_support_thickness_disk2">
+                <end_z name="support" r="0.0" length="VTXO_support_thickness_disk2/2.">
+                    <component thickness="VTXD_rmax2-VTXD_disk2_rmin" width="2.*pi*VTXD_disk2_rmin" length="0.05*VTXO_support_thickness_disk2" isCurved="true" vis="VTXDiskSupportVis" material="CarbonFiberVtx" side="+1" dz="-VTXO_support_thickness_disk2+0."/>
+                    <component thickness="VTXD_rmax2-VTXD_disk2_rmin" width="2.*pi*VTXD_disk2_rmin" length="0.90*VTXO_support_thickness_disk2" isCurved="true" vis="VTXDiskSupportVis" material="RohacellVtx"    side="+1" dz="-VTXO_support_thickness_disk2+0.05*VTXO_support_thickness_disk2"/>
+                    <component thickness="VTXD_rmax2-VTXD_disk2_rmin" width="2.*pi*VTXD_disk2_rmin" length="0.05*VTXO_support_thickness_disk2" isCurved="true" vis="VTXDiskSupportVis" material="CarbonFiberVtx" side="+1" dz="-VTXO_support_thickness_disk2+0.05*VTXO_support_thickness_disk2+0.90*VTXO_support_thickness_disk2"/>
                 </end_z>
             </stave>
 
-            <stave name="VTXD_support_disk3" r="VTXD_disk3_rmin" length="VTXD_support_thickness_disk3">
-                <end_z name="support" r="0.0" length="VTXD_support_thickness_disk3/2.">
-                    <component thickness="VTXD_rmax3-VTXD_disk3_rmin" width="2.*pi*VTXD_disk3_rmin" length="0.05*VTXD_support_thickness_disk3" isCurved="true" vis="VTXDiskSupportVis" material="CarbonFiberVtx" side="+1" dz="-VTXD_support_thickness_disk3+0."/>
-                    <component thickness="VTXD_rmax3-VTXD_disk3_rmin" width="2.*pi*VTXD_disk3_rmin" length="0.90*VTXD_support_thickness_disk3" isCurved="true" vis="VTXDiskSupportVis" material="RohacellVtx"    side="+1" dz="-VTXD_support_thickness_disk3+0.05*VTXD_support_thickness_disk3"/>
-                    <component thickness="VTXD_rmax3-VTXD_disk3_rmin" width="2.*pi*VTXD_disk3_rmin" length="0.05*VTXD_support_thickness_disk3" isCurved="true" vis="VTXDiskSupportVis" material="CarbonFiberVtx" side="+1" dz="-VTXD_support_thickness_disk3+0.05*VTXD_support_thickness_disk3+0.90*VTXD_support_thickness_disk3"/>
+            <stave name="VTXD_support_disk3" r="VTXD_disk3_rmin" length="VTXO_support_thickness_disk3">
+                <end_z name="support" r="0.0" length="VTXO_support_thickness_disk3/2.">
+                    <component thickness="VTXD_rmax3-VTXD_disk3_rmin" width="2.*pi*VTXD_disk3_rmin" length="0.05*VTXO_support_thickness_disk3" isCurved="true" vis="VTXDiskSupportVis" material="CarbonFiberVtx" side="+1" dz="-VTXO_support_thickness_disk3+0."/>
+                    <component thickness="VTXD_rmax3-VTXD_disk3_rmin" width="2.*pi*VTXD_disk3_rmin" length="0.90*VTXO_support_thickness_disk3" isCurved="true" vis="VTXDiskSupportVis" material="RohacellVtx"    side="+1" dz="-VTXO_support_thickness_disk3+0.05*VTXO_support_thickness_disk3"/>
+                    <component thickness="VTXD_rmax3-VTXD_disk3_rmin" width="2.*pi*VTXD_disk3_rmin" length="0.05*VTXO_support_thickness_disk3" isCurved="true" vis="VTXDiskSupportVis" material="CarbonFiberVtx" side="+1" dz="-VTXO_support_thickness_disk3+0.05*VTXO_support_thickness_disk3+0.90*VTXO_support_thickness_disk3"/>
                 </end_z>
             </stave>
 

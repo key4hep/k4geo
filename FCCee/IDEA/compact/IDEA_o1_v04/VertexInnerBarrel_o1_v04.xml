@@ -82,12 +82,12 @@
             <comment> Definition of our "stave" object that is used to build the barrel </comment>
             <stave name="VTXIBStave1" length="2.*VTXIB_halfLength1">
                 <sensor name="ARCADIA" r="0.0*mm" thickness="VTXIB_sensor_thickness" material="Silicon">
-                    <component name="periphery" sensitive="False" vis="VTXPeripheryVis" xmin="-VTXIB_sensor_rphi/2.0" xmax="-VTXIB_sensor_rphi/2.0 + VTXIB_sensor_rphi_periphery" ymin="-VTXIB_sensor_z/2.0" ymax="+VTXIB_sensor_z/2.0"/>
-                    <component name="sensor"    sensitive="True"  vis="VTXSensitiveVis" xmin="-VTXIB_sensor_rphi/2.0 + VTXIB_sensor_rphi_periphery" xmax="VTXIB_sensor_rphi/2.0" ymin="-VTXIB_sensor_z/2.0" ymax="+VTXIB_sensor_z/2.0" sensor_insensitive_thickness_below="VTXIB_insensitive_thickness_below" thickness="VTXIB_sensitive_thickness" sensor_insensitive_thickness_above="VTXIB_insensitive_thickness_above"/>
+                    <component name="periphery" sensitive="False" vis="VTXPeripheryVis" xmin="-VTXIB_sensor_rphi/2.0" xmax="-VTXIB_sensor_rphi/2.0 + VTXIB_sensor_rphi_periphery" ymin="-VTXIB_sensor_z/2.0" ymax="+VTXIB_sensor_z/2.0" other_insensitive_thickness_above="VTXIB_glue_thickness"/>
+                    <component name="sensor"    sensitive="True"  vis="VTXSensitiveVis" xmin="-VTXIB_sensor_rphi/2.0 + VTXIB_sensor_rphi_periphery" xmax="VTXIB_sensor_rphi/2.0" ymin="-VTXIB_sensor_z/2.0" ymax="+VTXIB_sensor_z/2.0" sensor_insensitive_thickness_below="VTXIB_insensitive_thickness_below" thickness="VTXIB_sensitive_thickness" sensor_insensitive_thickness_above="VTXIB_insensitive_thickness_above" other_insensitive_thickness_above="VTXIB_glue_thickness"/>
                 </sensor>
 
                 <components name="support" r="VTXIB_sensor_thickness" length="VTXIB_halfLength1">
-                    <component thickness="VTXIB_glue_thickness" width="VTXIB_sensor_rphi" offset="0.0*mm" r="0.0*mm" material="GlueEcobond45" vis="VTXGlueVis"/>
+                    <component thickness="VTXIB_glue_thickness" width="VTXIB_sensor_rphi" offset="0.0*mm" r="0.0*mm" material="GlueEcobond45" vis="VTXGlueVis" notPlaceSurface="True"/>
                     <component thickness="VTXIB_support_thickness" width="VTXIB_support_width" offset="0.0*mm" r="VTXIB_glue_thickness" material="CarbonFiberVtx" vis="VTXSupportVis"/>
                     <component thickness="VTXIB_holder_thickness1"  width="VTXIB_holder_rohacell_width1" offset="0.0*mm" r="VTXIB_glue_thickness+VTXIB_support_thickness" material="RohacellVtx66D" vis="VTXRohacellVis"/> <!-- Holder structure -->
                     <component thickness="VTXIB_holder_thickness1"  width="VTXIB_holder_carbonFiber_width" offset="-VTXIB_holder_rohacell_width1/2.0-VTXIB_holder_carbonFiber_width/2.0" r="VTXIB_glue_thickness+VTXIB_support_thickness" material="CarbonFiberVtx66D" vis="VTXSupportVis"/> <!-- Holder structure -->
@@ -117,12 +117,12 @@
 
             <stave name="VTXIBStave2" length="2.*VTXIB_halfLength2">
                 <sensor name="ARCADIA" r="0.0*mm" thickness="VTXIB_sensor_thickness" material="Silicon">
-                    <component name="periphery" sensitive="False" vis="VTXPeripheryVis" xmin="-VTXIB_sensor_rphi/2.0" xmax="-VTXIB_sensor_rphi/2.0 + VTXIB_sensor_rphi_periphery" ymin="-VTXIB_sensor_z/2.0" ymax="+VTXIB_sensor_z/2.0"/>
+                    <component name="periphery" sensitive="False" vis="VTXPeripheryVis" xmin="-VTXIB_sensor_rphi/2.0" xmax="-VTXIB_sensor_rphi/2.0 + VTXIB_sensor_rphi_periphery" ymin="-VTXIB_sensor_z/2.0" ymax="+VTXIB_sensor_z/2.0" other_insensitive_thickness_above="VTXIB_glue_thickness"/>
                     <component name="sensor"    sensitive="True"  vis="VTXSensitiveVis" xmin="-VTXIB_sensor_rphi/2.0 + VTXIB_sensor_rphi_periphery" xmax="VTXIB_sensor_rphi/2.0" ymin="-VTXIB_sensor_z/2.0" ymax="+VTXIB_sensor_z/2.0" sensor_insensitive_thickness_below="VTXIB_insensitive_thickness_below" thickness="VTXIB_sensitive_thickness" sensor_insensitive_thickness_above="VTXIB_insensitive_thickness_above"/>
                 </sensor>
 
                 <components name="support" r="VTXIB_sensor_thickness" length="VTXIB_halfLength2">
-                    <component thickness="VTXIB_glue_thickness" width="VTXIB_sensor_rphi" offset="0.0*mm" r="0.0*mm" material="GlueEcobond45" vis="VTXGlueVis"/>
+                    <component thickness="VTXIB_glue_thickness" width="VTXIB_sensor_rphi" offset="0.0*mm" r="0.0*mm" material="GlueEcobond45" vis="VTXGlueVis" notPlaceSurface="True"/>
                     <component thickness="VTXIB_support_thickness" width="VTXIB_support_width" offset="0.0*mm" r="VTXIB_glue_thickness" material="CarbonFiberVtx" vis="VTXSupportVis"/>
                     <component thickness="VTXIB_holder_thickness2"  width="VTXIB_holder_rohacell_width2" offset="0.0*mm" r="VTXIB_glue_thickness+VTXIB_support_thickness" material="RohacellVtx66D" vis="VTXRohacellVis"/> <!-- Holder structure -->
                     <component thickness="VTXIB_holder_thickness2"  width="VTXIB_holder_carbonFiber_width" offset="-VTXIB_holder_rohacell_width2/2.0-VTXIB_holder_carbonFiber_width/2.0" r="VTXIB_glue_thickness+VTXIB_support_thickness" material="CarbonFiberVtx66D" vis="VTXSupportVis"/> <!-- Holder structure -->
@@ -152,12 +152,12 @@
 
             <stave name="VTXIBStave3" length="2.*VTXIB_halfLength3">
                 <sensor name="ARCADIA" r="0.0*mm" thickness="VTXIB_sensor_thickness" material="Silicon">
-                    <component name="periphery" sensitive="False" vis="VTXPeripheryVis" xmin="-VTXIB_sensor_rphi/2.0" xmax="-VTXIB_sensor_rphi/2.0 + VTXIB_sensor_rphi_periphery" ymin="-VTXIB_sensor_z/2.0" ymax="+VTXIB_sensor_z/2.0"/>
+                    <component name="periphery" sensitive="False" vis="VTXPeripheryVis" xmin="-VTXIB_sensor_rphi/2.0" xmax="-VTXIB_sensor_rphi/2.0 + VTXIB_sensor_rphi_periphery" ymin="-VTXIB_sensor_z/2.0" ymax="+VTXIB_sensor_z/2.0" other_insensitive_thickness_above="VTXIB_glue_thickness"/>
                     <component name="sensor"    sensitive="True"  vis="VTXSensitiveVis" xmin="-VTXIB_sensor_rphi/2.0 + VTXIB_sensor_rphi_periphery" xmax="VTXIB_sensor_rphi/2.0" ymin="-VTXIB_sensor_z/2.0" ymax="+VTXIB_sensor_z/2.0" sensor_insensitive_thickness_below="VTXIB_insensitive_thickness_below" thickness="VTXIB_sensitive_thickness" sensor_insensitive_thickness_above="VTXIB_insensitive_thickness_above"/>
                 </sensor>
 
                 <components name="support" r="VTXIB_sensor_thickness" length="VTXIB_halfLength3">
-                    <component thickness="VTXIB_glue_thickness" width="VTXIB_sensor_rphi" offset="0.0*mm" r="0.0*mm" material="GlueEcobond45" vis="VTXGlueVis"/>
+                    <component thickness="VTXIB_glue_thickness" width="VTXIB_sensor_rphi" offset="0.0*mm" r="0.0*mm" material="GlueEcobond45" vis="VTXGlueVis" notPlaceSurface="True"/>
                     <component thickness="VTXIB_support_thickness" width="VTXIB_support_width" offset="0.0*mm" r="VTXIB_glue_thickness" material="CarbonFiberVtx" vis="VTXSupportVis"/> 
                     <component thickness="VTXIB_holder_thickness3"  width="VTXIB_holder_rohacell_width3" offset="0.0*mm" r="VTXIB_glue_thickness+VTXIB_support_thickness" material="RohacellVtx66D" vis="VTXRohacellVis"/> <!-- Holder structure -->
                     <component thickness="VTXIB_holder_thickness3"  width="VTXIB_holder_carbonFiber_width" offset="-VTXIB_holder_rohacell_width3/2.0-VTXIB_holder_carbonFiber_width/2.0" r="VTXIB_glue_thickness+VTXIB_support_thickness" material="CarbonFiberVtx66D" vis="VTXSupportVis"/> <!-- Holder structure -->
