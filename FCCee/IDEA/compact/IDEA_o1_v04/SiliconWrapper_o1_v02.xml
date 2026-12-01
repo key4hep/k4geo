@@ -439,7 +439,7 @@
 
     <comment> Detailed silicon wrapper disks using tiles of ATLASPix3-sized modules </comment>
     <detectors>
-        <detector id="DetID_SiWr_Disks" name="SiWrD" vis="SiWrVis" type="VertexEndcap_detailed_o1_v03" readout="SiWrDCollection" reflect="true" region="SiWrDRegion">
+        <detector id="DetID_SiWr_Disks" name="SiWrD" vis="SiWrVis" type="VertexEndcap_detailed_o1_v04" readout="SiWrDCollection" reflect="true" region="SiWrDRegion">
             <envelope vis="SiWrVis">
                 <shape type="Assembly"/>
             </envelope>
@@ -614,7 +614,7 @@
             </layer>
         </detector>
 
-        <detector name="SiWrD_disk_support" type="VertexBarrel_detailed_o1_v03" vis="SiWrSupportVis" id="-1" readout="SiWrDummyCollection"  region="SiWrDRegion">
+        <detector name="SiWrD_disk_support" type="VertexBarrel_detailed_o1_v04" vis="SiWrSupportVis" id="-1" readout="SiWrDummyCollection"  region="SiWrDRegion">
             <envelope vis="SiWrSupportVis">
                 <shape type="Assembly"/>
             </envelope>
@@ -632,16 +632,5 @@
             <layer id="62" nLadders="1" r="SiWrD_inner_radius" name="SiWrD_support_disk" nmodules="1" motherVolThickness="SiWrD_support_outer_radius-SiWrD_inner_radius" side="+1" z_offset="+(SiWrD_z2+2.*SiWr_stave_thickness+SiWrD_support_disk_thickness/2.)" ignore="SiWr_nLayers==1"/>
             <layer id="63" nLadders="1" r="SiWrD_inner_radius" name="SiWrD_support_disk" nmodules="1" motherVolThickness="SiWrD_support_outer_radius-SiWrD_inner_radius" side="-1" z_offset="-(SiWrD_z2+2.*SiWr_stave_thickness+SiWrD_support_disk_thickness/2.)" ignore="SiWr_nLayers==1"/>
         </detector>
-    </detectors>   
-
-    <comment> Plugin to define the sensitive surfaces of the disks </comment>
-    <plugins>
-        <plugin name="DD4hep_GenericSurfaceInstallerPlugin">
-            <argument value="SiWrD"/> 
-            <argument value="dimension=2"/>
-            <argument value="u_y=1."/> <comment> The better measurement direction should be in u (by convention), which we want to be in phi for the track momentum measurement. In local sensor coordinates, this is in the y direction (along the SiWr tiles) </comment>
-            <argument value="v_x=1."/> <comment> The worse measurement direction should be in v (by convention), which we want to be in r. In local sensor coordinates, this is in the x direction (across the SiWr tiles) </comment>
-            <argument value="n_z=-1."/>
-        </plugin>
-    </plugins>
+    </detectors>
 </lccdd>

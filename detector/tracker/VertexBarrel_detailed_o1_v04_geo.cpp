@@ -457,6 +457,7 @@ static Ref_t create_element(Detector& theDetector, xml_h e, SensitiveDetector se
       nLayers++;
 
     int layer_id = x_layer.id();
+    std::string layer_name = _toString(layer_id, "layer_%d") + _toString(int(count(layer_ids.begin(), layer_ids.end(), layer_id)), "_%d"); // Add a counter to the layer name in case there are multiple layers with the same layer ID
     double dr = x_layer.dr(0); // Spacing in r for every second stave.
     double layer_offset = x_layer.offset(0);
     double z_offset = x_layer.z_offset(0);
@@ -479,8 +480,6 @@ static Ref_t create_element(Detector& theDetector, xml_h e, SensitiveDetector se
     double motherVolLength = getAttrOrDefault(x_layer, _Unicode(motherVolLength), double(m.stave_length));
     double motherVolOffset =
         getAttrOrDefault(x_layer, _Unicode(motherVolOffset), double(0.0)); // In case wafer/stave is asymmetric
-
-    std::string layer_name = _toString(layer_id, "layer%d");
 
     Volume whole_layer_volume_v;
     Assembly whole_layer_volume_a;
@@ -508,15 +507,13 @@ static Ref_t create_element(Detector& theDetector, xml_h e, SensitiveDetector se
       throw invalid_argument("Unknown layer_id encoding: " + m.stave_layer_encoding);
     }
 
-    layerDE = DetElement(sdet,
-                         _toString(layer_id, "layer_%d") +
-                             _toString(int(count(layer_ids.begin(), layer_ids.end(), layer_id)), "_%d"),
-                         layer_id);
+    layerDE = DetElement(sdet, layer_name, layer_id);
     layerDE.setPlacement(pv);
 
     int nLadders = x_layer.attr<int>(_Unicode(nLadders));
     double dphi = 2. * M_PI / double(nLadders);
     double phi0 = x_layer.phi0(0.);
+    int iDetElementInsensitive = 0; // Counter for the number of insensitive DetElements, used to give unique IDs to them
 
     //--------- loop over ladders ---------------------------
     for (int iStave = 0; iStave < nLadders; ++iStave) {
@@ -575,27 +572,35 @@ static Ref_t create_element(Detector& theDetector, xml_h e, SensitiveDetector se
             y_pos = r_component_curved * sin(phi) + r_offset_component * cos(phi);
             z_pos = component.z_offset + component.z_offsets[i] + motherVolOffset;
             Position pos(x_pos, y_pos, z_pos);
-            component_assembly.placeVolume(component.volumes[i],
+            pv = component_assembly.placeVolume(component.volumes[i],
                                            Transform3D(rot, stave_pos).Inverse() * Transform3D(rot, pos));
 
             // Helper surface for this non-sensitive component volume
             SurfaceType type = SurfaceType::Helper;
             type.setProperty(SurfaceType::Cylinder, true);
-            if (!component.notPlaceSurface[i])
-              volSurfaceList(sdet)->push_back(VolCylinder(component.volumes[i], type, component.thicknesses[i] / 2.,
-                                                          component.thicknesses[i] / 2., Vector3D(0., 0., 0.)));
+            if (!component.notPlaceSurface[i]){
+              DetElement componentDE(layerDE, layer_name + "_" + stave_name + "_" + component.name + _toString(iDetElementInsensitive, "_%d"), iDetElementInsensitive);
+              componentDE.setPlacement(pv);
+              volSurfaceList(componentDE)->push_back(VolCylinder(component.volumes[i], type, component.thicknesses[i] / 2.,
+                                                          component.thicknesses[i] / 2., Vector3D(-(r_component_curved + m.stave_r), 0., 0.)));
+              iDetElementInsensitive++;
+            }
           } else {
             x_pos = component.r + component.rs[i] + component.thicknesses[i] / 2.;
             y_pos = component.offset + component.offsets[i];
             z_pos = component.z_offset + component.z_offsets[i] + motherVolOffset;
             Position pos(x_pos, y_pos, z_pos);
-            component_assembly.placeVolume(component.volumes[i],
+            pv = component_assembly.placeVolume(component.volumes[i],
                                            Transform3D(RotationZYX(component.phis[i], 0, 0), pos));
 
-            if (!component.notPlaceSurface[i])
-              volSurfaceList(sdet)->push_back(VolPlane(
+            if (!component.notPlaceSurface[i]){
+              DetElement componentDE(layerDE, layer_name + "_" + stave_name + "_" + component.name + _toString(iDetElementInsensitive, "_%d"), iDetElementInsensitive);
+              componentDE.setPlacement(pv);
+              volSurfaceList(componentDE)->push_back(VolPlane(
                   component.volumes[i], SurfaceType::Helper, component.thicknesses[i] / 2.,
                   component.thicknesses[i] / 2., Vector3D(0., 1., 0.), Vector3D(0., 0., 1.), Vector3D(1., 0., 0.)));
+              iDetElementInsensitive++;
+            }
           }
         }
         component_assembly->GetShape()->ComputeBBox();
@@ -625,26 +630,34 @@ static Ref_t create_element(Detector& theDetector, xml_h e, SensitiveDetector se
               z_pos = m.stave_length / 2. + endOfStave.lengths[i] / 2. + endOfStave.dzs[i] + endOfStave.z_offset +
                       endOfStave.z_offsets[i];
               Position pos = Position(x_pos, y_pos, z_pos * endOfStave_side + motherVolOffset);
-              endOfStave_assembly.placeVolume(endOfStave.volumes[i],
+              pv = endOfStave_assembly.placeVolume(endOfStave.volumes[i],
                                               Transform3D(rot, stave_pos).Inverse() * Transform3D(rot, pos));
 
               SurfaceType type = SurfaceType::Helper;
               type.setProperty(SurfaceType::Cylinder, true);
-              if (!endOfStave.notPlaceSurface[i])
-                volSurfaceList(sdet)->push_back(VolCylinder(endOfStave.volumes[i], type, endOfStave.thicknesses[i] / 2.,
-                                                            endOfStave.thicknesses[i] / 2., Vector3D(0., 0., 0.)));
+              if (!endOfStave.notPlaceSurface[i]){
+                DetElement endOfStaveDE(layerDE, layer_name + "_" + stave_name + "_" + _toString(endOfStave_side, "_side_%d") + endOfStave.name + _toString(iDetElementInsensitive, "_%d"), iDetElementInsensitive);
+                endOfStaveDE.setPlacement(pv);
+                volSurfaceList(endOfStaveDE)->push_back(VolCylinder(endOfStave.volumes[i], type, endOfStave.thicknesses[i] / 2.,
+                                                            endOfStave.thicknesses[i] / 2., Vector3D(-(r_component_curved + m.stave_r), 0., 0.)));
+                iDetElementInsensitive++;
+              }
             } else {
               x_pos = endOfStave.r + endOfStave.rs[i] + endOfStave.thicknesses[i] / 2.;
               y_pos = endOfStave.offset + endOfStave.offsets[i];
               z_pos = m.stave_length / 2. + endOfStave.lengths[i] / 2. + endOfStave.dzs[i] + endOfStave.z_offset +
                       endOfStave.z_offsets[i];
               Position pos(x_pos, y_pos, z_pos * endOfStave_side + motherVolOffset);
-              endOfStave_assembly.placeVolume(endOfStave.volumes[i], pos);
+              pv = endOfStave_assembly.placeVolume(endOfStave.volumes[i], pos);
 
-              if (!endOfStave.notPlaceSurface[i])
-                volSurfaceList(sdet)->push_back(VolPlane(
+              if (!endOfStave.notPlaceSurface[i]){
+                DetElement endOfStaveDE(layerDE, layer_name + "_" + stave_name + "_" + _toString(endOfStave_side, "_side_%d") + endOfStave.name + _toString(iDetElementInsensitive, "_%d"), iDetElementInsensitive);
+                endOfStaveDE.setPlacement(pv);
+                volSurfaceList(endOfStaveDE)->push_back(VolPlane(
                     endOfStave.volumes[i], SurfaceType::Helper, endOfStave.thicknesses[i] / 2.,
                     endOfStave.thicknesses[i] / 2., Vector3D(0., 1., 0.), Vector3D(0., 0., 1.), Vector3D(1., 0., 0.)));
+                iDetElementInsensitive++;
+              }
             }
           }
         }
@@ -717,10 +730,9 @@ static Ref_t create_element(Detector& theDetector, xml_h e, SensitiveDetector se
 
                 SurfaceType type = sensor.sensitives[i] ? SurfaceType::Sensitive : SurfaceType::Helper;
                 type.setProperty(SurfaceType::Cylinder, true);
-                Vector3D ocyl(-(r_component_curved + m.stave_r + sensor.r), 0., 0.);
                 VolCylinder surf(sensor.volumes[i], type,
                                  sensor.thicknesses[i] / 2. + sensor.insensitive_thicknesses_below[i],
-                                 sensor.thicknesses[i] / 2. + sensor.insensitive_thicknesses_above[i], ocyl);
+                                 sensor.thicknesses[i] / 2. + sensor.insensitive_thicknesses_above[i], Vector3D(-(r_component_curved + m.stave_r + sensor.r), 0., 0.));
 
                 if (sensor.sensitives[i]) { // sensitive: keep DetElement and register surface on it
                   pv.addPhysVolID("sensor", iSensitive);
@@ -733,7 +745,10 @@ static Ref_t create_element(Detector& theDetector, xml_h e, SensitiveDetector se
                                std::string::npos) { // Don't add surfaces for 'below' or 'above' sensor elements, as
                                                     // they are already accounted for using
                                                     // other_insensitive_thickness_above/below
-                  volSurfaceList(sdet)->push_back(surf);
+                  DetElement sensorDE(moduleDE, stave_name + "_" + sensor.volumes[i].name() + _toString(iDetElementInsensitive, "_%d"), iDetElementInsensitive);
+                  sensorDE.setPlacement(pv);
+                  volSurfaceList(sensorDE)->push_back(surf);
+                  iDetElementInsensitive++;
                 }
               } else if (sensor.isCurved[i]) { // Approximated quasi-curved sensors, using sensor.nsegments[i] tapezoids
                 r_offset_component = m.motherVolThickness > 0.0 && m.motherVolWidth > 0.0 ? 0. : layer_offset;
@@ -778,7 +793,10 @@ static Ref_t create_element(Detector& theDetector, xml_h e, SensitiveDetector se
                                  std::string::npos) { // Don't add surfaces for 'below' or 'above' sensor elements, as
                                                       // they are already accounted for using
                                                       // other_insensitive_thickness_above/below
-                    volSurfaceList(sdet)->push_back(surf);
+                    DetElement sensorDE(moduleDE, stave_name + "_" + sensor.volumes[i].name() + _toString(iDetElementInsensitive, "_%d"), iDetElementInsensitive);
+                    sensorDE.setPlacement(pv);
+                    volSurfaceList(sensorDE)->push_back(surf);
+                    iDetElementInsensitive++;
                   }
                 }
               } else { // not curved (rectangular), use boxes
@@ -809,7 +827,10 @@ static Ref_t create_element(Detector& theDetector, xml_h e, SensitiveDetector se
                                std::string::npos) { // Don't add surfaces for 'below' or 'above' sensor elements, as
                                                     // they are already accounted for using
                                                     // other_insensitive_thickness_above/below
-                  volSurfaceList(sdet)->push_back(surf);
+                    DetElement sensorDE(moduleDE, stave_name + "_" + sensor.volumes[i].name() + _toString(iDetElementInsensitive, "_%d"), iDetElementInsensitive);
+                    sensorDE.setPlacement(pv);
+                    volSurfaceList(sensorDE)->push_back(surf);
+                    iDetElementInsensitive++;
                 }
               }
             }

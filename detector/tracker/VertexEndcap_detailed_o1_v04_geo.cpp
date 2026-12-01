@@ -380,6 +380,7 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
 
       DetElement diskDE(sideDE, disk_name, layer_id);
       diskDE.setPlacement(whole_disk_volume_placed);
+      int iDetElementInsensitive = 0; // Counter for unique IDs/names of insensitive DetElements
 
       int iModule_tot = 0;
       for (int iPetal = 0; iPetal < nPetals; iPetal++) {
@@ -483,10 +484,15 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
 
                 pv = component_assembly.placeVolume(ele_vol, pos);
 
-                if (!component.notPlaceSurface[i])
-                  volSurfaceList(sdet)->push_back(VolPlane(ele_vol, SurfaceType::Helper, component.thicknesses[i] / 2.,
-                                                           component.thicknesses[i] / 2., Vector3D(1., 0., 0.),
-                                                           Vector3D(0., 1., 0.), Vector3D(0., 0., 1.)));
+                if (!component.notPlaceSurface[i]) {
+                  DetElement componentDE(diskDE, disk_name + "_" + stave_name + "_" + component.name + _toString(i, "_%d")
+                                                     + _toString(iDetElementInsensitive, "_ins%d"), iDetElementInsensitive);
+                  componentDE.setPlacement(pv);
+                  volSurfaceList(componentDE)->push_back(VolPlane(ele_vol, SurfaceType::Helper, component.thicknesses[i] / 2.,
+                                                                  component.thicknesses[i] / 2., Vector3D(1., 0., 0.),
+                                                                  Vector3D(0., 1., 0.), Vector3D(0., 0., 1.)));
+                  iDetElementInsensitive++;
+                }
               }
               component_assembly->GetShape()->ComputeBBox();
             }
@@ -516,11 +522,16 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
                 pv = endOfStave_assembly.placeVolume(endOfStave.volumes[i], pos);
                 iEndOfStave++;
 
-                if (!endOfStave.notPlaceSurface[i])
-                  volSurfaceList(sdet)->push_back(VolPlane(endOfStave.volumes[i], SurfaceType::Helper,
-                                                           endOfStave.thicknesses[i] / 2.,
-                                                           endOfStave.thicknesses[i] / 2., Vector3D(1., 0., 0.),
-                                                           Vector3D(0., 1., 0.), Vector3D(0., 0., 1.)));
+                if (!endOfStave.notPlaceSurface[i]) {
+                  DetElement endOfStaveDE(diskDE, disk_name + "_" + stave_name + "_" + endOfStave.name + _toString(i, "_%d")
+                                                      + _toString(iDetElementInsensitive, "_ins%d"), iDetElementInsensitive);
+                  endOfStaveDE.setPlacement(pv);
+                  volSurfaceList(endOfStaveDE)->push_back(VolPlane(endOfStave.volumes[i], SurfaceType::Helper,
+                                                                   endOfStave.thicknesses[i] / 2.,
+                                                                   endOfStave.thicknesses[i] / 2., Vector3D(1., 0., 0.),
+                                                                   Vector3D(0., 1., 0.), Vector3D(0., 0., 1.)));
+                  iDetElementInsensitive++;
+                }
               }
               endOfStave_assembly->GetShape()->ComputeBBox();
             }
@@ -582,7 +593,11 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
                            std::string(m.sensor_volumes[i].name()).find("below") == std::string::npos) {
                   // Don't add surfaces for 'below' or 'above' sensor elements, as they are already accounted for
                   // using other_insensitive_thickness_above/below
-                  volSurfaceList(sdet)->push_back(surf);
+                  DetElement sensorDE(moduleDE, module_name + "_" + m.sensor_volumes[i].name()
+                                                  + _toString(iDetElementInsensitive, "_ins%d"), iDetElementInsensitive);
+                  sensorDE.setPlacement(pv);
+                  volSurfaceList(sensorDE)->push_back(surf);
+                  iDetElementInsensitive++;
                 }
               }
               iModule_tot++;
