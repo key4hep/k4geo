@@ -253,7 +253,7 @@
                     <include ref="../../../IDEA/compact/IDEA_o1_v04/SiliconWrapper_module.xml"/>
                 </sensor>
 
-                <components name="support" r="SiWr_flex_thickness+SiWr_Sensitive_Thickness" length="SiWrB_half_length">
+                <components name="inner_support" r="SiWr_flex_thickness+SiWr_Sensitive_Thickness" length="SiWrB_half_length">
                     <component thickness="SiWr_support_CarbonFiber_thickness/2."    width="SiWr_mod_rphi" r="0.0*mm" material="CarbonFiberVtx" notPlaceSurface="True" vis="SupportVis"/>
                 </components>
 
@@ -267,7 +267,7 @@
                     <component thickness="SiWr_Pipe_thickness"  width="SiWr_Pipe_rphi" offset="-SiWr_Pipe_offset" r="SiWr_Pipe_thickness+SiWr_Water_thickness" material="KaptonVtx" notPlaceSurface="True" vis="SiWrPipingVis"/>
                 </components>  
 
-                <components name="support" r="SiWr_flex_thickness+SiWr_Sensitive_Thickness+SiWr_support_CarbonFiber_thickness/2.+SiWr_Cooling_thickness" length="SiWrB_half_length">
+                <components name="outer_support" r="SiWr_flex_thickness+SiWr_Sensitive_Thickness+SiWr_support_CarbonFiber_thickness/2.+SiWr_Cooling_thickness" length="SiWrB_half_length">
                     <component thickness="SiWr_support_CarbonFiber_thickness/2."    width="SiWr_mod_rphi" r="0.0*mm" material="CarbonFiberVtx" notPlaceSurface="True" vis="SupportVis"/>
                 </components>
 
@@ -316,7 +316,7 @@
                     <include ref="../../../IDEA/compact/IDEA_o1_v04/SiliconWrapper_module.xml"/>
                 </sensor>
 
-                <components name="support" r="SiWr_flex_thickness+SiWr_Sensitive_Thickness" length="SiWrB_half_length">
+                <components name="inner_support" r="SiWr_flex_thickness+SiWr_Sensitive_Thickness" length="SiWrB_half_length">
                     <component thickness="SiWr_support_CarbonFiber_thickness/2."    width="SiWr_mod_rphi" r="0.0*mm" material="CarbonFiberVtx" notPlaceSurface="True" vis="SupportVis"/>
                 </components>
 
@@ -330,7 +330,7 @@
                     <component thickness="SiWr_Pipe_thickness"  width="SiWr_Pipe_rphi" offset="-SiWr_Pipe_offset" r="SiWr_Pipe_thickness+SiWr_Water_thickness" material="KaptonVtx" notPlaceSurface="True" vis="SiWrPipingVis"/>
                 </components>  
 
-                <components name="support" r="SiWr_flex_thickness+SiWr_Sensitive_Thickness+SiWr_support_CarbonFiber_thickness/2.+SiWr_Cooling_thickness" length="SiWrB_half_length">
+                <components name="outer_support" r="SiWr_flex_thickness+SiWr_Sensitive_Thickness+SiWr_support_CarbonFiber_thickness/2.+SiWr_Cooling_thickness" length="SiWrB_half_length">
                     <component thickness="SiWr_support_CarbonFiber_thickness/2."    width="SiWr_mod_rphi" r="0.0*mm" material="CarbonFiberVtx" notPlaceSurface="True" vis="SupportVis"/>
                 </components>
 
@@ -449,7 +449,7 @@
 
             <comment> Definition of our "stave" object that is used to build the disks. </comment>
             <module name="SiWrDStave_halfTile">
-                <components z_offset="0." name="flexes">
+                <components z_offset="0." name="low_flexes">
                     <component thickness="SiWr_flex_Aluminium_thickness"    width="SiWr_flex_width" offset="-SiWr_mod_rphi/2.+SiWr_flex_width/2." z_offset="0.0*mm" material="Al" notPlaceSurface="True" vis="SiWrCableVis"/>
                     <component thickness="SiWr_flex_Kapton_thickness"       width="SiWr_flex_width" offset="-SiWr_mod_rphi/2.+SiWr_flex_width/2." z_offset="SiWr_flex_Aluminium_thickness" material="KaptonVtx" notPlaceSurface="True" vis="SiWrCableVis"/>
                     <component thickness="SiWr_flex_Glue_thickness"         width="SiWr_flex_width" offset="-SiWr_mod_rphi/2.+SiWr_flex_width/2." z_offset="SiWr_flex_Aluminium_thickness+SiWr_flex_Kapton_thickness" material="GlueEcobond45" notPlaceSurface="True" vis="SiWrCableVis"/>
@@ -478,13 +478,13 @@
                     <component thickness="SiWr_Pipe_thickness"  width="SiWr_Pipe_rphi" offset="+SiWr_Pipe_offset" z_offset="SiWr_Pipe_thickness+SiWr_Water_thickness" notPlaceSurface="True" material="KaptonVtx" vis="SiWrPipingVis"/>
                 </components> 
 
-                <components name="support_low_z" z_offset="SiWr_flex_thickness+SiWr_Sensitive_Thickness+SiWr_support_CarbonFiber_thickness/2.+SiWr_Cooling_thickness">
+                <components name="support_high_z" z_offset="SiWr_flex_thickness+SiWr_Sensitive_Thickness+SiWr_support_CarbonFiber_thickness/2.+SiWr_Cooling_thickness">
                     <component thickness="SiWr_support_CarbonFiber_thickness/2." width="SiWr_mod_rphi" material="CarbonFiberVtx" notPlaceSurface="True" vis="SupportVis"/>
                 </components>
 
                 <comment> Second layer of sensor (inserted automatically) </comment>
 
-                <components z_offset="SiWr_flex_thickness+2.*SiWr_Sensitive_Thickness+SiWr_support_CarbonFiber_thickness+SiWr_Cooling_thickness" name="flexes">
+                <components z_offset="SiWr_flex_thickness+2.*SiWr_Sensitive_Thickness+SiWr_support_CarbonFiber_thickness+SiWr_Cooling_thickness" name="high_flexes">
                     <component thickness="SiWr_flex_Aluminium_thickness"    width="SiWr_flex_width" offset="-SiWr_flex_width/2.-SiWr_mod_quad_spacing/2." z_offset="0.0*mm" material="Al" notPlaceSurface="True" vis="SiWrCableVis"/>
                     <component thickness="SiWr_flex_Kapton_thickness"       width="SiWr_flex_width" offset="-SiWr_flex_width/2.-SiWr_mod_quad_spacing/2." z_offset="SiWr_flex_Aluminium_thickness" material="KaptonVtx" notPlaceSurface="True" vis="SiWrCableVis"/>
                     <component thickness="SiWr_flex_Glue_thickness"         width="SiWr_flex_width" offset="-SiWr_flex_width/2.-SiWr_mod_quad_spacing/2." z_offset="SiWr_flex_Aluminium_thickness+SiWr_flex_Kapton_thickness" material="GlueEcobond45" notPlaceSurface="True" vis="SiWrCableVis"/>
@@ -526,13 +526,13 @@
                     <component thickness="SiWr_Pipe_thickness"  width="SiWr_Pipe_rphi" offset="+SiWr_Pipe_offset" z_offset="SiWr_Pipe_thickness+SiWr_Water_thickness" material="KaptonVtx" notPlaceSurface="True" vis="SiWrPipingVis"/>
                 </components> 
 
-                <components name="support_low_z" z_offset="SiWr_flex_thickness+SiWr_Sensitive_Thickness+SiWr_support_CarbonFiber_thickness/2.+SiWr_Cooling_thickness">
+                <components name="support_high_z" z_offset="SiWr_flex_thickness+SiWr_Sensitive_Thickness+SiWr_support_CarbonFiber_thickness/2.+SiWr_Cooling_thickness">
                     <component thickness="SiWr_support_CarbonFiber_thickness/2." width="SiWr_mod_rphi" material="CarbonFiberVtx" notPlaceSurface="True" vis="SupportVis"/>
                 </components>
 
                 <comment> Second layer of sensor (inserted automatically) </comment>
 
-                <components z_offset="SiWr_flex_thickness+2.*SiWr_Sensitive_Thickness+SiWr_support_CarbonFiber_thickness+SiWr_Cooling_thickness" name="flexes">
+                <components z_offset="SiWr_flex_thickness+2.*SiWr_Sensitive_Thickness+SiWr_support_CarbonFiber_thickness+SiWr_Cooling_thickness" name="high_flexes">
                     <component thickness="SiWr_flex_Aluminium_thickness"    width="SiWr_flex_width" offset="-SiWr_flex_width/2.-SiWr_mod_quad_spacing/2." z_offset="0.0*mm" material="Al" notPlaceSurface="True" vis="SiWrCableVis"/>
                     <component thickness="SiWr_flex_Kapton_thickness"       width="SiWr_flex_width" offset="-SiWr_flex_width/2.-SiWr_mod_quad_spacing/2." z_offset="SiWr_flex_Aluminium_thickness" material="KaptonVtx" notPlaceSurface="True" vis="SiWrCableVis"/>
                     <component thickness="SiWr_flex_Glue_thickness"         width="SiWr_flex_width" offset="-SiWr_flex_width/2.-SiWr_mod_quad_spacing/2." z_offset="SiWr_flex_Aluminium_thickness+SiWr_flex_Kapton_thickness" material="GlueEcobond45" notPlaceSurface="True" vis="SiWrCableVis"/>

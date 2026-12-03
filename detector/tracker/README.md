@@ -17,6 +17,12 @@ Barrel: One can now have a partially insensitive sensor using 'sensor_insensitiv
 Disks: Added feature to ignore a layer using the 'ignore' boolean key. This is used in the SiliconWrapper_o1_v02.xml model to dynamically adjust the disk radii.
 For both detector builders, volumes with 0 thickness are ignored now and the naming scheme is more consistent. Some of these changes have been presented in this [FCC Full Sim Meeting](https://indico.cern.ch/event/1649968/#56-update-on-vtx-and-silicon-w).
 
+### o1_v04
+Changes compared to o1_v03:
+- By default assign DetElements and surfaces to also the insensitive volumes. This is needed for DDKalTest to correctly estimate the mat. budget (see https://github.com/key4hep/k4geo/issues/686). This can be disabled with the `notPlaceSurface` flag, e.g. if the material is already included using the `other_insensitive_thickness_below`/`above` flags.
+- Flipping the sensor stack (and `other_insensitive_thickness_below`/`other_insensitive_thickness_above`) for sensors on the back side of the stave.
+- Minor refactoring using lamdba functions.
+
 # Trackers
 
 ## WireTracker_info

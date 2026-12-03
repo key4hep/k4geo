@@ -21,9 +21,11 @@ ALLEGRO_o1_v03:
 - February 2026: The vertex detector and silicon wrapper are now taken from IDEA_o1_v04.
 - August 2026: The HCal segmentation logic was updated to guarantee at the same time more flexibility for v04 and the same functionality as before in v03. No impact on the actual resulting segmentation here.
 - August 2026: ALLEGRO no longer has the same vertex detector parameters as IDEA. Pixel pitch is changed to 20x20 µm2 everywhere. For the silicon wrapper, conversely to IDEA, only one layer is used. The pitch is changed to 50x50 µm2. The inner vertex detector can be changed to use the ultra-light or FCC-SEED inner vertex instead by modifying FCCee/IDEA/compact/IDEA_o1_v04/VertexComplete_o1_v04.xml accordingly.
+- December 2026: Fixing https://github.com/key4hep/k4geo/issues/686, so DDKalTest should correctly estimate the material budget of insensitive volumes in the vertex detector and silicon wrapper. In the silicon wrapper, this mat. estimation is simplified, potentially overestimating the material effect.
 
 ALLEGRO_o1_v04
 - Update on the HCal geometry, to fix some minor positioning bugs and make the detector structure more realistic. All other subdetectors are currently taken from ALLEGRO_o1_v03.
+- December 2026: Fixing https://github.com/key4hep/k4geo/issues/686, so DDKalTest should correctly estimate the material budget of insensitive volumes in the vertex detector and silicon wrapper. In the silicon wrapper, this mat. estimation is simplified, potentially overestimating the material effect.
 
 ALLEGRO_o2_v01:
 - The drift chamber is replaced with a straw tube tracker.
@@ -33,3 +35,4 @@ ALLEGRO_o2_v01:
 - The elongated wrapper is +660mm longer in both the positive and negative z directions with a 60mm buffer between the ends of the straw and the silicon wrapper endcap, to be filled later with straw RO/HV and support.
 - February 2026: The vertex detector and silicon wrapper are now taken from IDEA_o1_v04.
 - August 2026: ALLEGRO no longer has the same vertex detector parameters as IDEA. Pixel pitch is changed to 20x20 µm2 everywhere. For the silicon wrapper, conversely to IDEA, only one layer is used. The pitch is changed to 50x50 µm2. The inner vertex detector can be changed to use the ultra-light or FCC-SEED inner vertex instead by modifying FCCee/IDEA/compact/IDEA_o1_v04/VertexComplete_o1_v04.xml accordingly.
+- December 2026: Fixing https://github.com/key4hep/k4geo/issues/686, so DDKalTest should correctly estimate the material budget of insensitive volumes in the vertex detector and silicon wrapper. In the silicon wrapper, this mat. estimation is simplified, potentially overestimating the material effect.

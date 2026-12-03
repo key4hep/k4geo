@@ -577,6 +577,12 @@ static Ref_t create_element(Detector& theDetector, xml_h e, SensitiveDetector se
         whole_stave_volume_a = Assembly(stave_name);
         pv = placeInLayer(whole_stave_volume_a, Transform3D(rot, stave_pos));
       }
+      // DetElement for the stave. dd4hep computes a DetElement's world transform from its
+      // DetElement parents only, so the DetElement tree must mirror the volume tree: without
+      // this stave DetElement, the transforms of everything placed inside the stave would miss
+      // the stave placement (rotation + position) in the layer.
+      DetElement staveDE(layerDE, layer_name + "_" + stave_name, iStave);
+      staveDE.setPlacement(pv);
       // Place a volume either in the stave mother volume (if defined) or in the stave assembly
       auto placeInStave = [&](auto&& vol, auto&& t) -> PlacedVolume {
         return hasStaveMother ? whole_stave_volume_v.placeVolume(vol, t) : whole_stave_volume_a.placeVolume(vol, t);
@@ -586,6 +592,10 @@ static Ref_t create_element(Detector& theDetector, xml_h e, SensitiveDetector se
       for (auto& component : m.components_vec) {
         Assembly component_assembly(stave_name + "_" + component.name);
         pv = placeInStave(component_assembly, Position(-m.motherVolThickness / 2., 0., 0.));
+        // DetElement for the component assembly (child of the stave DetElement), so that the
+        // component DetElements below have a DetElement parent whose volume is their mother volume
+        DetElement componentAssemblyDE(staveDE, stave_name + "_" + component.name, iStave);
+        componentAssemblyDE.setPlacement(pv);
 
         for (int i = 0; i < int(component.thicknesses.size()); i++) {
           Transform3D t;
@@ -607,7 +617,7 @@ static Ref_t create_element(Detector& theDetector, xml_h e, SensitiveDetector se
 
           if (!component.notPlaceSurface[i]) {
             DetElement componentDE = makeInsensitiveDE(
-                layerDE, layer_name + "_" + stave_name + "_" + component.name + _toString(i, "_%d"), pv);
+                componentAssemblyDE, layer_name + "_" + stave_name + "_" + component.name + _toString(i, "_%d"), pv);
             pushSurface(componentDE, component.volumes[i], SurfaceType::Helper, component.thicknesses[i] / 2.,
                         component.thicknesses[i] / 2., component.isCurved[i], ocyl, Vector3D(0., 1., 0.),
                         Vector3D(0., 0., 1.), Vector3D(1., 0., 0.));
@@ -620,6 +630,9 @@ static Ref_t create_element(Detector& theDetector, xml_h e, SensitiveDetector se
       for (auto& endOfStave : m.endOfStaves_vec) {
         Assembly endOfStave_assembly(stave_name + "_" + endOfStave.name);
         pv = placeInStave(endOfStave_assembly, Position(-m.motherVolThickness / 2., 0., 0.));
+        // DetElement for the end-of-stave assembly (child of the stave DetElement)
+        DetElement endOfStaveAssemblyDE(staveDE, stave_name + "_" + endOfStave.name, iStave);
+        endOfStaveAssemblyDE.setPlacement(pv);
 
         for (int i = 0; i < int(endOfStave.volumes.size()); i++) {
           std::vector<int> endOfStave_sides = {1, -1};
@@ -650,7 +663,7 @@ static Ref_t create_element(Detector& theDetector, xml_h e, SensitiveDetector se
 
             if (!endOfStave.notPlaceSurface[i]) {
               DetElement endOfStaveDE =
-                  makeInsensitiveDE(layerDE,
+                  makeInsensitiveDE(endOfStaveAssemblyDE,
                                     layer_name + "_" + stave_name + "_" + _toString(endOfStave_side, "_side_%d") +
                                         endOfStave.name + _toString(i, "_%d"),
                                     pv);
@@ -694,7 +707,7 @@ static Ref_t create_element(Detector& theDetector, xml_h e, SensitiveDetector se
           }
 
           pv.addPhysVolID("module", iModule_VolID);
-          DetElement moduleDE(layerDE, module_name, iModuleTot);
+          DetElement moduleDE(staveDE, module_name, iModuleTot);
           moduleDE.setPlacement(pv);
 
           // Place all sensor parts
@@ -706,13 +719,8 @@ static Ref_t create_element(Detector& theDetector, xml_h e, SensitiveDetector se
           // Place one sensor part volume, create its surface and register it on the corresponding DetElement
           auto placeSensorPart = [&](int i, const Transform3D& t, const Vector3D& ocyl) {
             pv = module_assembly.placeVolume(sensor.volumes[i], t);
-            // For staves with sensors on both faces (stave_dr != 0), odd modules sit on the
-            // outer face of the stave, so below/above are swapped w.r.t. the even modules
-            bool flip = (m.stave_dr != 0.0) && (iModule % 2 == 1);
-            double li = sensor.thicknesses[i] / 2. +
-                        (flip ? sensor.insensitive_thicknesses_above[i] : sensor.insensitive_thicknesses_below[i]);
-            double lo = sensor.thicknesses[i] / 2. +
-                        (flip ? sensor.insensitive_thicknesses_below[i] : sensor.insensitive_thicknesses_above[i]);
+            double li = sensor.thicknesses[i] / 2. + sensor.insensitive_thicknesses_below[i];
+            double lo = sensor.thicknesses[i] / 2. + sensor.insensitive_thicknesses_above[i];
             SurfaceType type = sensor.sensitives[i] ? SurfaceType::Sensitive : SurfaceType::Helper;
             if (sensor.sensitives[i]) { // sensitive: keep DetElement and register surface on it
               pv.addPhysVolID("sensor", iSensitive);
@@ -775,11 +783,9 @@ static Ref_t create_element(Detector& theDetector, xml_h e, SensitiveDetector se
                   placeSensorPart(i, t, Vector3D(0., 0., 0.));
                 }
               } else { // not curved (rectangular), use boxes
-                // For staves with sensors on both faces (stave_dr != 0), odd modules sit on the
-                // outer face: mirror the sensor stack (below/sensitive/above) around the module
-                // origin so that 'above' ends up at lower r and 'below' at higher r
-                bool flip = (m.stave_dr != 0.0) && (iModule % 2 == 1);
-                x_pos = (flip ? -1. : 1.) * (sensor.rs[i] + sensor.thicknesses[i] / 2.);
+                // For staves with sensors on both faces (stave_dr != 0), odd modules are displaced
+                // outwards by stave_dr (set at module level above); the stack keeps its orientation
+                x_pos = sensor.rs[i] + sensor.thicknesses[i] / 2.;
                 y_pos = 0. + -(sensor.nx - 1) / 2. * sensor.width - (sensor.nx - 1) / 2. * step_rphi +
                         x_i * sensor.width + x_i * step_rphi;                        // Compute module centers in rphi
                 y_pos += sensor.xmin[i] + abs(sensor.xmax[i] - sensor.xmin[i]) / 2.; // Place volume within nth module
