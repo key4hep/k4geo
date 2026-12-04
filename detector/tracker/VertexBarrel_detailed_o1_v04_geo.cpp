@@ -726,8 +726,8 @@ static Ref_t create_element(Detector& theDetector, xml_h e, SensitiveDetector se
               pv.addPhysVolID("sensor", iSensitive);
               DetElement sensorDE(moduleDE, _toString(iSensitive, "_sensor%d"), iSensitive);
               sensorDE.setPlacement(pv);
-              pushSurface(sensorDE, sensor.volumes[i], type, li, lo, sensor.isCurved[i] && sensor.nsegments[i] == 1, ocyl, Vector3D(1., 0., 0.),
-                          Vector3D(0., 1., 0.), Vector3D(0., 0., 1.));
+              pushSurface(sensorDE, sensor.volumes[i], type, li, lo, sensor.isCurved[i] && sensor.nsegments[i] == 1,
+                          ocyl, Vector3D(1., 0., 0.), Vector3D(0., 1., 0.), Vector3D(0., 0., 1.));
               iSensitive++;
             } else if (std::string(sensor.volumes[i].name()).find("above") == std::string::npos &&
                        std::string(sensor.volumes[i].name()).find("below") ==
