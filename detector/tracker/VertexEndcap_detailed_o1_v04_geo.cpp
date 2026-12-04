@@ -23,8 +23,10 @@
 //  in DDKalTest and thus conformal tracking. This surface can be skipped
 //  with the 'notPlaceSurface' option, e.g. if the on-stave volumes have
 //  already been included in the 'other_insensitive_thickness_below'/above
-//  of the sensor definition. Insensitive volumes get their own DetElement
-//  so that the surfaces are correctly attached. The sensitive surfaces are
+//  of the sensor definition. For sensor elements, 'notPlaceSurface' is only
+//  allowed on non-sensitive parts, since a sensitive volume must carry a
+//  surface for hit association in tracking. Insensitive volumes get their own
+//  DetElement so that the surfaces are correctly attached. The sensitive surfaces are
 //  installed directly by this constructor, so the
 //  DD4hep_GenericSurfaceInstallerPlugin is no longer needed for this detector.
 //  Furthermore, the below/above insensitive thicknesses of the sensor are
@@ -128,6 +130,7 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
     vector<double> insensitive_thicknesses_below;
     vector<double> insensitive_thicknesses_above;
     vector<bool> sensor_sensitives;
+    vector<bool> sensor_notPlaceSurface; // Only honored for non-sensitive parts (enforced when reading the xml)
     vector<double> sensor_z_offsets;
     vector<double> sensor_xmin;
     vector<double> sensor_xmax;
@@ -270,15 +273,26 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
 
       double z_layer = m.sensor_z_offset + component.z_offset(0); // running z offset within this component
 
+      // 'notPlaceSurface' may only be used for non-sensitive sensor parts: a sensitive volume must
+      // carry a surface, otherwise its hits cannot be associated in tracking (DDKalTest)
+      bool notPlaceSurface = getAttrOrDefault(component, _Unicode(notPlaceSurface), bool(false));
+      if (notPlaceSurface && component.isSensitive()) {
+        printout(WARNING, det_name,
+                 "notPlaceSurface is not allowed for the sensitive sensor component '" + component.nameStr() +
+                     "' - placing the surface anyway");
+        notPlaceSurface = false;
+      }
+
       // Lambda function to add the sensitive part of the sensor and the insensitive parts below and above it
       auto addSensorPart = [&](double thickness, bool sensitive, double ins_below, double ins_above,
-                               const string& name_suffix) {
+                               const string& name_suffix, bool notPlaceSurface) {
         if (thickness == 0.)
           return; // Skip parts with zero thickness
         m.sensor_thicknesses.push_back(thickness);
         m.insensitive_thicknesses_below.push_back(ins_below); // Only non-zero for the sensitive part
         m.insensitive_thicknesses_above.push_back(ins_above); // Only non-zero for the sensitive part
         m.sensor_sensitives.push_back(sensitive);
+        m.sensor_notPlaceSurface.push_back(notPlaceSurface);
         m.sensor_xmin.push_back(component.xmin());
         m.sensor_xmax.push_back(component.xmax());
         m.sensor_ymin.push_back(component.ymin());
@@ -299,10 +313,10 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
 
       // Finally add all the sensor parts. The material of the insensitive sensor parts below/above the sensitive part
       // is included in the sensitive sensor part
-      addSensorPart(insensitive_sensor_below, false, 0., 0., "_insensitive_below");
+      addSensorPart(insensitive_sensor_below, false, 0., 0., "_insensitive_below", notPlaceSurface);
       addSensorPart(sensitive_thickness, component.isSensitive(), other_below + insensitive_sensor_below,
-                    other_above + insensitive_sensor_above, "");
-      addSensorPart(insensitive_sensor_above, false, 0., 0., "_insensitive_above");
+                    other_above + insensitive_sensor_above, "", notPlaceSurface);
+      addSensorPart(insensitive_sensor_above, false, 0., 0., "_insensitive_above", notPlaceSurface);
     }
     m.sensor_width = *max_element(m.sensor_xmax.begin(), m.sensor_xmax.end()) -
                      *min_element(m.sensor_xmin.begin(), m.sensor_xmin.end());
@@ -603,17 +617,19 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
                 VolPlane surf(m.sensor_volumes[i], type, surf_li, surf_lo, Vector3D(1., 0., 0.), Vector3D(0., 1., 0.),
                               Vector3D(0., 0., 1.));
 
-                if (m.sensor_sensitives[i]) { // sensitive: keep DetElement and register surface on it
+                if (m.sensor_sensitives[i]) { // sensitive: always keep DetElement and register surface on it
                   string sensor_name = module_name + _toString(iSensitive, "_sensor%d");
                   pv.addPhysVolID("sensor", iSensitive);
                   DetElement sensorDE(moduleDE, sensor_name, iSensitive);
                   sensorDE.setPlacement(pv);
                   volSurfaceList(sensorDE)->push_back(surf);
                   iSensitive++;
-                } else if (std::string(m.sensor_volumes[i].name()).find("above") == std::string::npos &&
+                } else if (!m.sensor_notPlaceSurface[i] &&
+                           std::string(m.sensor_volumes[i].name()).find("above") == std::string::npos &&
                            std::string(m.sensor_volumes[i].name()).find("below") == std::string::npos) {
                   // Don't add surfaces for 'below' or 'above' sensor elements, as they are already accounted for
-                  // using other_insensitive_thickness_above/below
+                  // using other_insensitive_thickness_above/below, and skip parts with notPlaceSurface (only allowed
+                  // for non-sensitive parts)
                   DetElement sensorDE = makeInsensitiveDE(moduleDE, module_name + "_" + m.sensor_volumes[i].name(), pv);
                   volSurfaceList(sensorDE)->push_back(surf);
                 }
