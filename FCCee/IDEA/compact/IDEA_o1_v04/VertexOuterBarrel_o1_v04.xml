@@ -31,7 +31,8 @@
 
         <constant name="VTXO_coolingPipe_thickness"     value="0.0955*mm"/>
         <constant name="VTXO_coolingPipe_width"         value="2.0*mm"/>
-        <constant name="VTXO_coolingWater_thickness"    value="2.0*mm"/>
+        <constant name="VTXO_coolingWater_thickness"    value="2.0*mm"/> <comment> Cooling pipes do not get a helper surface for DDKalTest to limit total amount of surfaces. This will underestimate the impact of mat. budget slightly </comment>
+
 
         <constant name="VTXO_flex_width"                value="16.2*mm"/>
         <constant name="VTXO_flex_Aluminium_thickness"  value="0.100*mm"/>
@@ -116,22 +117,22 @@
                 </sensor>
 
                 <components name="support" r="VTXO_flex_thickness+VTXO_sensor_thickness" length="VTXOB_halfLength1">
-                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_rphi" r="0.0*mm" material="CarbonFleece" notPlaceSurface="True" vis="VTXSupportVis"/>
-                    <component thickness="VTXO_support_paperGraphite_thickness"  width="VTXO_mod_rphi" r="VTXO_support_fleece_thickness" material="CarbonFiberVtx" notPlaceSurface="True" vis="VTXSupportVis"/> <!-- Thin stave holder: should be material="PaperGraphite", not implemented yet, but only marginal difference in X0 -->
-                    <component thickness="VTXO_support_carbonFiber_thickness"    width="VTXO_mod_rphi" r="VTXO_support_fleece_thickness+VTXO_support_paperGraphite_thickness" material="CarbonFiberVtx" notPlaceSurface="True" vis="VTXSupportVis"/> <!-- Thin stave holder: should be material="K13D2U", but not implemented yet, but only marginal difference in X0 -->
-                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_rphi" r="VTXO_support_fleece_thickness+VTXO_support_paperGraphite_thickness+VTXO_support_carbonFiber_thickness" material="CarbonFleece" notPlaceSurface="True" vis="VTXSupportVis"/>
+                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_rphi" r="0.0*mm" material="CarbonFleece" vis="VTXSupportVis"/>
+                    <component thickness="VTXO_support_paperGraphite_thickness"  width="VTXO_mod_rphi" r="VTXO_support_fleece_thickness" material="CarbonFiberVtx" vis="VTXSupportVis"/> <!-- Thin stave holder: should be material="PaperGraphite", not implemented yet, but only marginal difference in X0 -->
+                    <component thickness="VTXO_support_carbonFiber_thickness"    width="VTXO_mod_rphi" r="VTXO_support_fleece_thickness+VTXO_support_paperGraphite_thickness" material="CarbonFiberVtx" vis="VTXSupportVis"/> <!-- Thin stave holder: should be material="K13D2U", but not implemented yet, but only marginal difference in X0 -->
+                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_rphi" r="VTXO_support_fleece_thickness+VTXO_support_paperGraphite_thickness+VTXO_support_carbonFiber_thickness" material="CarbonFleece" vis="VTXSupportVis"/>
 
                     <component thickness="VTXOB_trussStructure_thickness1" width="VTXO_mod_rphi"     r="VTXO_support_thickness+VTXOB_trussStructure_distance" material="CarbonFiberVtx" vis="VTXtrussStructureVis"/> <!-- Proxy for the lightweight truss structure -->
                 </components>
 
                 <components name="coolingPipes" r="VTXO_flex_thickness+VTXO_sensor_thickness+VTXO_support_thickness" length="VTXOB_halfLength1">
-                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="0.0*mm" material="KaptonVtx" vis="VTXPipingVis"/> 
-                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="VTXO_coolingPipe_thickness" material="Water" vis="VTXWaterVis"/>
-                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="VTXO_coolingPipe_thickness+VTXO_coolingWater_thickness" material="KaptonVtx" vis="VTXPipingVis"/>
+                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="0.0*mm" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/> 
+                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="VTXO_coolingPipe_thickness" material="Water" notPlaceSurface="True" vis="VTXWaterVis"/>
+                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="VTXO_coolingPipe_thickness+VTXO_coolingWater_thickness" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/>
 
-                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="0.0*mm" material="KaptonVtx" vis="VTXPipingVis"/> 
-                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="VTXO_coolingPipe_thickness" material="Water" vis="VTXWaterVis"/>
-                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="VTXO_coolingPipe_thickness+VTXO_coolingWater_thickness" material="KaptonVtx" vis="VTXPipingVis"/>
+                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="0.0*mm" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/> 
+                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="VTXO_coolingPipe_thickness" material="Water" notPlaceSurface="True" vis="VTXWaterVis"/>
+                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="VTXO_coolingPipe_thickness+VTXO_coolingWater_thickness" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/>
                 </components>
 
                 <end_z name="endOfStave" r="0.0*mm">
@@ -146,41 +147,26 @@
             <comment> Definition of our "stave" object that is used to build the barrel, here for the outer layer </comment>
             <stave name="VTXOBStave2" length="2.*VTXOB_halfLength2">
                 <components name="support" r="0.0*mm" length="VTXOB_halfLength2">
-                    <component thickness="VTXOB_trussStructure_thickness2" width="VTXO_mod_rphi"     r="-VTXOB_trussStructure_distance" material="CarbonFiberVtx" notPlaceSurface="True" vis="VTXtrussStructureVis"/>   <!--Proxy for the lightweight truss structure -->
+                    <component thickness="VTXOB_trussStructure_thickness2" width="VTXO_mod_rphi"     r="-VTXOB_trussStructure_distance" material="CarbonFiberVtx" vis="VTXtrussStructureVis"/>   <!--Proxy for the lightweight truss structure -->
 
-                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_rphi" r="0.0*mm" material="CarbonFleece" notPlaceSurface="True" vis="VTXSupportVis"/>
-                    <component thickness="VTXO_support_paperGraphite_thickness"  width="VTXO_mod_rphi" r="VTXO_support_fleece_thickness" material="CarbonFiberVtx" notPlaceSurface="True" vis="VTXSupportVis"/>   <!--Thin stave holder: should be material="PaperGraphite", not implemented yet! -->
-                    <component thickness="VTXO_support_carbonFiber_thickness"    width="VTXO_mod_rphi" r="VTXO_support_fleece_thickness+VTXO_support_paperGraphite_thickness" material="CarbonFiberVtx" notPlaceSurface="True" vis="VTXSupportVis"/>
-                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_rphi" r="VTXO_support_fleece_thickness+VTXO_support_paperGraphite_thickness+VTXO_support_carbonFiber_thickness" material="CarbonFleece" notPlaceSurface="True" vis="VTXSupportVis"/>
+                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_rphi" r="0.0*mm" material="CarbonFleece" vis="VTXSupportVis"/>
+                    <component thickness="VTXO_support_paperGraphite_thickness"  width="VTXO_mod_rphi" r="VTXO_support_fleece_thickness" material="CarbonFiberVtx" vis="VTXSupportVis"/>   <!--Thin stave holder: should be material="PaperGraphite", not implemented yet! -->
+                    <component thickness="VTXO_support_carbonFiber_thickness"    width="VTXO_mod_rphi" r="VTXO_support_fleece_thickness+VTXO_support_paperGraphite_thickness" material="CarbonFiberVtx" vis="VTXSupportVis"/>
+                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_rphi" r="VTXO_support_fleece_thickness+VTXO_support_paperGraphite_thickness+VTXO_support_carbonFiber_thickness" material="CarbonFleece" vis="VTXSupportVis"/>
                 </components>
 
                 <components name="coolingPipes" r="-VTXO_coolingPipe_thickness" length="VTXOB_halfLength2">
-                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="0.0*mm" material="KaptonVtx" vis="VTXPipingVis"/> 
-                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="-VTXO_coolingWater_thickness" material="Water" vis="VTXWaterVis"/>
-                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="-VTXO_coolingWater_thickness-VTXO_coolingPipe_thickness" material="KaptonVtx" vis="VTXPipingVis"/>
+                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="0.0*mm" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/> 
+                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="-VTXO_coolingWater_thickness" material="Water" notPlaceSurface="True" vis="VTXWaterVis"/>
+                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="-VTXO_coolingWater_thickness-VTXO_coolingPipe_thickness" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/>
 
-                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="0.0*mm" material="KaptonVtx" vis="VTXPipingVis"/> 
-                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="-VTXO_coolingWater_thickness" material="Water" vis="VTXWaterVis"/>
-                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="-VTXO_coolingWater_thickness-VTXO_coolingPipe_thickness" material="KaptonVtx" vis="VTXPipingVis"/>
+                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="0.0*mm" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/> 
+                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="-VTXO_coolingWater_thickness" material="Water" notPlaceSurface="True" vis="VTXWaterVis"/>
+                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="-VTXO_coolingWater_thickness-VTXO_coolingPipe_thickness" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/>
                 </components>
 
-                <comment> Different from stave1: The sensors are placed on the other side of the support structure, so 'other_insensitive_thickness_below' and 'other_insensitive_thickness_above' are swapped </comment>
                 <sensor name="ATLASPix3Quad" r="VTXO_support_thickness" thickness="VTXO_sensor_thickness" material="Silicon">
-                    <component sensitive="False" name="topQuadPeriphery"    ymin="-(VTXO_sens_z_sensitive+VTXO_sens_z_periphery+VTXO_sens_z_sens_spacing/2.0)" ymax="-(VTXO_sens_z_sensitive+VTXO_sens_z_sens_spacing/2.0)"                    xmin="-(VTXO_sens_rphi_sensitive+VTXO_sens_rphi_periphery+VTXO_sens_rphi_sens_spacing/2.0)" xmax="VTXO_sens_rphi_sensitive+VTXO_sens_rphi_periphery+VTXO_sens_rphi_sens_spacing/2.0" other_insensitive_thickness_below="VTXO_support_thickness" vis="VTXPeripheryVis"/>
-                    <component sensitive="False" name="bottomQuadPeriphery" ymin="VTXO_sens_z_sensitive+VTXO_sens_z_sens_spacing/2.0"                          ymax="VTXO_sens_z_sensitive+VTXO_sens_z_periphery+VTXO_sens_z_sens_spacing/2.0" xmin="-(VTXO_sens_rphi_sensitive+VTXO_sens_rphi_periphery+VTXO_sens_rphi_sens_spacing/2.0)" xmax="VTXO_sens_rphi_sensitive+VTXO_sens_rphi_periphery+VTXO_sens_rphi_sens_spacing/2.0" other_insensitive_thickness_below="VTXO_support_thickness" vis="VTXPeripheryVis"/>   
-                    <component sensitive="False" name="leftQuadPeriphery"   ymin="-(VTXO_sens_z_sensitive+VTXO_sens_z_sens_spacing/2.0)"                       ymax="VTXO_sens_z_sensitive+VTXO_sens_z_sens_spacing/2.0"                       xmin="-(VTXO_sens_rphi_sensitive+VTXO_sens_rphi_periphery+VTXO_sens_rphi_sens_spacing/2.0)" xmax="-(VTXO_sens_rphi_sensitive+VTXO_sens_rphi_sens_spacing/2.0)"                       other_insensitive_thickness_below="VTXO_support_thickness" vis="VTXPeripheryVis"/>   
-                    <component sensitive="False" name="rightQuadPeriphery"  ymin="-(VTXO_sens_z_sensitive+VTXO_sens_z_sens_spacing/2.0)"                       ymax="VTXO_sens_z_sensitive+VTXO_sens_z_sens_spacing/2.0"                       xmin="VTXO_sens_rphi_sensitive+VTXO_sens_rphi_sens_spacing/2.0"                             xmax="VTXO_sens_rphi_sensitive+VTXO_sens_rphi_periphery+VTXO_sens_rphi_sens_spacing/2.0" other_insensitive_thickness_below="VTXO_support_thickness" vis="VTXPeripheryVis"/>   
-
-                    <component sensitive="False" name="middleRightPeriphery"  ymin="VTXO_sens_z_sens_spacing/2.0"                            ymax="VTXO_sens_z_sensitive+VTXO_sens_z_sens_spacing/2.0"   xmin="-VTXO_sens_rphi_sens_spacing/2.0"                             xmax="VTXO_sens_rphi_sens_spacing/2.0"                          other_insensitive_thickness_below="VTXO_support_thickness" vis="VTXPeripheryVis"/>
-                    <component sensitive="False" name="middleLeftPeriphery"   ymin="-(VTXO_sens_z_sensitive+VTXO_sens_z_sens_spacing/2.0)"   ymax="-VTXO_sens_z_sens_spacing/2.0"                        xmin="-VTXO_sens_rphi_sens_spacing/2.0"                             xmax="VTXO_sens_rphi_sens_spacing/2.0"                          other_insensitive_thickness_below="VTXO_support_thickness" vis="VTXPeripheryVis"/>
-                    <component sensitive="False" name="middleTopPeriphery"    ymin="-VTXO_sens_z_sens_spacing/2.0"                           ymax="VTXO_sens_z_sens_spacing/2.0"                         xmin="VTXO_sens_rphi_sens_spacing/2.0"                              xmax="VTXO_sens_rphi_sens_spacing/2.0+VTXO_sens_rphi_sensitive" other_insensitive_thickness_below="VTXO_support_thickness" vis="VTXPeripheryVis"/>
-                    <component sensitive="False" name="middleBottomPeriphery" ymin="-VTXO_sens_z_sens_spacing/2.0"                           ymax="VTXO_sens_z_sens_spacing/2.0"                         xmin="-(VTXO_sens_rphi_sens_spacing/2.0+VTXO_sens_rphi_sensitive)"  xmax="-VTXO_sens_rphi_sens_spacing/2.0"                         other_insensitive_thickness_below="VTXO_support_thickness" vis="VTXPeripheryVis"/>
-                    <component sensitive="False" name="middleCenterPeriphery" ymin="-VTXO_sens_z_sens_spacing/2.0"                           ymax="VTXO_sens_z_sens_spacing/2.0"                         xmin="-VTXO_sens_rphi_sens_spacing/2.0"                             xmax="VTXO_sens_rphi_sens_spacing/2.0"                          other_insensitive_thickness_below="VTXO_support_thickness" vis="VTXPeripheryVis"/>
-
-                    <component sensitive="True" name="sensor" ymin="-VTXO_sens_z_sensitive-VTXO_sens_z_sens_spacing/2.0"  ymax="-VTXO_sens_z_sens_spacing/2.0"                        xmin="VTXO_sens_rphi_sens_spacing/2.0"                              xmax="VTXO_sens_rphi_sens_spacing/2.0+VTXO_sens_rphi_sensitive" sensor_insensitive_thickness_below="VTXO_insensitive_thickness_below" thickness="VTXO_sensitive_thickness" sensor_insensitive_thickness_above="VTXO_insensitive_thickness_above" other_insensitive_thickness_below="VTXO_support_thickness" vis="VTXSensitiveVis"/>
-                    <component sensitive="True" name="sensor" ymin="VTXO_sens_z_sens_spacing/2.0"                         ymax="VTXO_sens_z_sensitive+VTXO_sens_z_sens_spacing/2.0"   xmin="VTXO_sens_rphi_sens_spacing/2.0"                              xmax="VTXO_sens_rphi_sens_spacing/2.0+VTXO_sens_rphi_sensitive" sensor_insensitive_thickness_below="VTXO_insensitive_thickness_below" thickness="VTXO_sensitive_thickness" sensor_insensitive_thickness_above="VTXO_insensitive_thickness_above" other_insensitive_thickness_below="VTXO_support_thickness" vis="VTXSensitiveVis"/>               
-                    <component sensitive="True" name="sensor" ymin="-VTXO_sens_z_sensitive-VTXO_sens_z_sens_spacing/2.0"  ymax="-VTXO_sens_z_sens_spacing/2.0"                        xmin="-VTXO_sens_rphi_sens_spacing/2.0-VTXO_sens_rphi_sensitive"    xmax="-VTXO_sens_rphi_sens_spacing/2.0"                         sensor_insensitive_thickness_below="VTXO_insensitive_thickness_below" thickness="VTXO_sensitive_thickness" sensor_insensitive_thickness_above="VTXO_insensitive_thickness_above" other_insensitive_thickness_below="VTXO_support_thickness" vis="VTXSensitiveVis"/>
-                    <component sensitive="True" name="sensor" ymin="VTXO_sens_z_sens_spacing/2.0"                         ymax="VTXO_sens_z_sensitive+VTXO_sens_z_sens_spacing/2.0"   xmin="-VTXO_sens_rphi_sens_spacing/2.0-VTXO_sens_rphi_sensitive"    xmax="-VTXO_sens_rphi_sens_spacing/2.0"                         sensor_insensitive_thickness_below="VTXO_insensitive_thickness_below" thickness="VTXO_sensitive_thickness" sensor_insensitive_thickness_above="VTXO_insensitive_thickness_above" other_insensitive_thickness_below="VTXO_support_thickness" vis="VTXSensitiveVis"/>                
+                    <include ref="../../../IDEA/compact/IDEA_o1_v04/Vertex_outerVertex_module.xml"/>
                 </sensor>
 
                 <components name="flexes" r="VTXO_support_thickness+VTXO_sensor_thickness" length="VTXOB_halfLength2">

@@ -31,7 +31,7 @@
 
         <constant name="VTXO_coolingPipe_thickness"     value="0.0955*mm"/>
         <constant name="VTXO_coolingPipe_width"         value="2.0*mm"/>
-        <constant name="VTXO_coolingWater_thickness"    value="2.0*mm"/>
+        <constant name="VTXO_coolingWater_thickness"    value="2.0*mm"/> <comment> Cooling pipes do not get a helper surface for DDKalTest to limit total amount of surfaces. This will underestimate the impact of mat. budget slightly </comment>
 
         <constant name="VTXO_flex_width"                value="16.2*mm"/>
         <constant name="VTXO_flex_Aluminium_thickness"  value="0.100*mm"/>
@@ -199,27 +199,27 @@
                 </sensor>
 
                 <components name="support_low_z" z_offset="VTXO_flex_thickness+VTXO_sensor_thickness">
-                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_z" z_offset="0.0*mm" material="CarbonFleece" notPlaceSurface="True" vis="VTXSupportVis"/> 
-                    <component thickness="VTXO_support_carbonFiber_thickness"    width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness" material="CarbonFiberVtx" notPlaceSurface="True" vis="VTXSupportVis"/>
-                    <component thickness="VTXO_support_paperGraphite_thickness"  width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness+VTXO_support_carbonFiber_thickness" material="CarbonFiberVtx" notPlaceSurface="True" vis="VTXSupportVis"/> <comment> should be material="CarbonPaperGraphite", not implemented yet! </comment>
-                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness+VTXO_support_carbonFiber_thickness+VTXO_support_paperGraphite_thickness" material="CarbonFleece" notPlaceSurface="True" vis="VTXSupportVis"/>
+                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_z" z_offset="0.0*mm" material="CarbonFleece" vis="VTXSupportVis"/> 
+                    <component thickness="VTXO_support_carbonFiber_thickness"    width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness" material="CarbonFiberVtx" vis="VTXSupportVis"/>
+                    <component thickness="VTXO_support_paperGraphite_thickness"  width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness+VTXO_support_carbonFiber_thickness" material="CarbonFiberVtx" vis="VTXSupportVis"/> <comment> should be material="CarbonPaperGraphite", not implemented yet! </comment>
+                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness+VTXO_support_carbonFiber_thickness+VTXO_support_paperGraphite_thickness" material="CarbonFleece" vis="VTXSupportVis"/>
                 </components>
 
                 <components name="cooling_pipes" z_offset="VTXO_flex_thickness+VTXO_sensor_thickness+VTXD_stave_dz/2.0-VTXO_coolingPipe_thickness-VTXO_coolingWater_thickness/2.0">
-                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="-VTXD_coolingPipe_offset" z_offset="0.0*mm" material="KaptonVtx" vis="VTXPipingVis"/> 
-                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="-VTXD_coolingPipe_offset" z_offset="VTXO_coolingPipe_thickness" material="Water" vis="VTXWaterVis"/>
-                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="-VTXD_coolingPipe_offset" z_offset="VTXO_coolingPipe_thickness+VTXO_coolingWater_thickness" material="KaptonVtx" vis="VTXPipingVis"/>
+                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="-VTXD_coolingPipe_offset" z_offset="0.0*mm" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/> 
+                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="-VTXD_coolingPipe_offset" z_offset="VTXO_coolingPipe_thickness" material="Water" notPlaceSurface="True" vis="VTXWaterVis"/>
+                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="-VTXD_coolingPipe_offset" z_offset="VTXO_coolingPipe_thickness+VTXO_coolingWater_thickness" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/>
 
-                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="VTXD_coolingPipe_offset" z_offset="0.0*mm" material="KaptonVtx" vis="VTXPipingVis"/> 
-                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="VTXD_coolingPipe_offset" z_offset="VTXO_coolingPipe_thickness" material="Water" vis="VTXWaterVis"/>
-                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="VTXD_coolingPipe_offset" z_offset="VTXO_coolingPipe_thickness+VTXO_coolingWater_thickness" material="KaptonVtx" vis="VTXPipingVis"/>
+                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="VTXD_coolingPipe_offset" z_offset="0.0*mm" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/> 
+                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="VTXD_coolingPipe_offset" z_offset="VTXO_coolingPipe_thickness" material="Water" notPlaceSurface="True" vis="VTXWaterVis"/>
+                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="VTXD_coolingPipe_offset" z_offset="VTXO_coolingPipe_thickness+VTXO_coolingWater_thickness" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/>
                 </components>
 
                 <components name="support_high_z" z_offset="VTXO_flex_thickness+VTXO_sensor_thickness+VTXD_stave_dz">
-                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_z" z_offset="0.0*mm" material="CarbonFleece" notPlaceSurface="True" vis="VTXSupportVis"/>
-                    <component thickness="VTXO_support_paperGraphite_thickness"  width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness" material="CarbonFiberVtx" notPlaceSurface="True" vis="VTXSupportVis"/> <comment> should be material="CarbonPaperGraphite", not implemented yet! </comment>
-                    <component thickness="VTXO_support_carbonFiber_thickness"    width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness+VTXO_support_paperGraphite_thickness" material="CarbonFiberVtx" notPlaceSurface="True" vis="VTXSupportVis"/>
-                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness+VTXO_support_paperGraphite_thickness+VTXO_support_carbonFiber_thickness" material="CarbonFleece" notPlaceSurface="True" vis="VTXSupportVis"/>
+                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_z" z_offset="0.0*mm" material="CarbonFleece" vis="VTXSupportVis"/>
+                    <component thickness="VTXO_support_paperGraphite_thickness"  width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness" material="CarbonFiberVtx" vis="VTXSupportVis"/> <comment> should be material="CarbonPaperGraphite", not implemented yet! </comment>
+                    <component thickness="VTXO_support_carbonFiber_thickness"    width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness+VTXO_support_paperGraphite_thickness" material="CarbonFiberVtx" vis="VTXSupportVis"/>
+                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness+VTXO_support_paperGraphite_thickness+VTXO_support_carbonFiber_thickness" material="CarbonFleece" vis="VTXSupportVis"/>
                 </components>
 
                 <components name="flex_high_z" z_offset="VTXO_flex_thickness+2.0*(VTXO_sensor_thickness+VTXO_support_thickness)+VTXD_stave_dz">
