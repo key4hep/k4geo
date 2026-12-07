@@ -313,10 +313,10 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
 
       // Finally add all the sensor parts. The material of the insensitive sensor parts below/above the sensitive part
       // is included in the sensitive sensor part
-      addSensorPart(insensitive_sensor_below, false, 0., 0., "_insensitive_below", notPlaceSurface);
+      addSensorPart(insensitive_sensor_below, false, 0., 0., "_insensitive_below");
       addSensorPart(sensitive_thickness, component.isSensitive(), other_below + insensitive_sensor_below,
-                    other_above + insensitive_sensor_above, "", notPlaceSurface);
-      addSensorPart(insensitive_sensor_above, false, 0., 0., "_insensitive_above", notPlaceSurface);
+                    other_above + insensitive_sensor_above, "");
+      addSensorPart(insensitive_sensor_above, false, 0., 0., "_insensitive_above");
     }
     m.sensor_width = *max_element(m.sensor_xmax.begin(), m.sensor_xmax.end()) -
                      *min_element(m.sensor_xmin.begin(), m.sensor_xmin.end());
