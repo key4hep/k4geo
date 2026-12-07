@@ -285,7 +285,7 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
 
       // Lambda function to add the sensitive part of the sensor and the insensitive parts below and above it
       auto addSensorPart = [&](double thickness, bool sensitive, double ins_below, double ins_above,
-                               const string& name_suffix, bool notPlaceSurface) {
+                               const string& name_suffix) {
         if (thickness == 0.)
           return; // Skip parts with zero thickness
         m.sensor_thicknesses.push_back(thickness);
