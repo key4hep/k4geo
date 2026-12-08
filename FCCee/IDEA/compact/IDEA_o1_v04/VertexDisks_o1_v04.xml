@@ -31,7 +31,7 @@
 
         <constant name="VTXO_coolingPipe_thickness"     value="0.0955*mm"/>
         <constant name="VTXO_coolingPipe_width"         value="2.0*mm"/>
-        <constant name="VTXO_coolingWater_thickness"    value="2.0*mm"/> <comment> Cooling pipes do not get a helper surface for DDKalTest to limit total amount of surfaces. This will underestimate the impact of mat. budget slightly </comment>
+        <constant name="VTXO_coolingWater_thickness"    value="2.0*mm"/> <comment> Only the water of the cooling pipes gets a helper surface for DDKalTest, to limit the total amount of surfaces: the Kapton walls (about 10% of the material of a pipe) are not seen by the track fit </comment>
 
         <constant name="VTXO_flex_width"                value="16.2*mm"/>
         <constant name="VTXO_flex_Aluminium_thickness"  value="0.100*mm"/>
@@ -159,6 +159,7 @@
 
         <comment> VTXD support and readout properties </comment>
         <constant name="VTXO_support_thickness"     value="VTXO_support_fleece_thickness+VTXO_support_carbonFiber_thickness+VTXO_support_paperGraphite_thickness"/>
+        <constant name="VTXD_support_fold_thickness" value="2*VTXO_support_fleece_thickness+VTXO_support_carbonFiber_thickness+VTXO_support_paperGraphite_thickness+0.1*mm"/> <comment> Thickness beyond the sensor in which DDKalTest takes the material of the stave support, which is included in the sensor surfaces (Vertex_outerVertex_module_disks.xml): the support stack (with its two fleece layers) and 0.1 mm more, since the sensors on the back face of the staves are 0.09 mm away from it (the air in between is negligible) </comment>
         <constant name="VTXD_coolingPipe_offset"    value="5.42*mm/2.0"/> 
 
         <constant name="VTXD_terminalPart_length"   value="9.0*mm"/> <comment> Terminal part of VTXD, volume: Is between ~1700 and 4000 mm^3, depending on where on the stave. Let's assume 2500 mm^3. This is modelled by one volumes with thickness of 6.84 mm and length of 9 mm so that 6.84*9*40.6=2500 mm^3. In principle some of this material should be between the front and back of the stave, but in this simplified description it is just on the sides of the stave </comment>
@@ -195,31 +196,31 @@
                 </components>
 
                 <sensor name="ATLASPix3Quad" z_offset="VTXO_flex_thickness" thickness="VTXO_sensor_thickness" material="Silicon">
-                    <include ref="../../../IDEA/compact/IDEA_o1_v04/Vertex_outerVertex_module.xml"/>
+                    <include ref="../../../IDEA/compact/IDEA_o1_v04/Vertex_outerVertex_module_disks.xml"/>
                 </sensor>
 
                 <components name="support_low_z" z_offset="VTXO_flex_thickness+VTXO_sensor_thickness">
-                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_z" z_offset="0.0*mm" material="CarbonFleece" vis="VTXSupportVis"/> 
-                    <component thickness="VTXO_support_carbonFiber_thickness"    width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness" material="CarbonFiberVtx" vis="VTXSupportVis"/>
-                    <component thickness="VTXO_support_paperGraphite_thickness"  width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness+VTXO_support_carbonFiber_thickness" material="CarbonFiberVtx" vis="VTXSupportVis"/> <comment> should be material="CarbonPaperGraphite", not implemented yet! </comment>
-                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness+VTXO_support_carbonFiber_thickness+VTXO_support_paperGraphite_thickness" material="CarbonFleece" vis="VTXSupportVis"/>
+                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_z" z_offset="0.0*mm" material="CarbonFleece" notPlaceSurface="True" vis="VTXSupportVis"/>
+                    <component thickness="VTXO_support_carbonFiber_thickness"    width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness" material="CarbonFiberVtx" notPlaceSurface="True" vis="VTXSupportVis"/>
+                    <component thickness="VTXO_support_paperGraphite_thickness"  width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness+VTXO_support_carbonFiber_thickness" material="CarbonFiberVtx" notPlaceSurface="True" vis="VTXSupportVis"/> <comment> should be material="CarbonPaperGraphite", not implemented yet! </comment>
+                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness+VTXO_support_carbonFiber_thickness+VTXO_support_paperGraphite_thickness" material="CarbonFleece" notPlaceSurface="True" vis="VTXSupportVis"/>
                 </components>
 
                 <components name="cooling_pipes" z_offset="VTXO_flex_thickness+VTXO_sensor_thickness+VTXD_stave_dz/2.0-VTXO_coolingPipe_thickness-VTXO_coolingWater_thickness/2.0">
                     <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="-VTXD_coolingPipe_offset" z_offset="0.0*mm" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/> 
-                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="-VTXD_coolingPipe_offset" z_offset="VTXO_coolingPipe_thickness" material="Water" notPlaceSurface="True" vis="VTXWaterVis"/>
+                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="-VTXD_coolingPipe_offset" z_offset="VTXO_coolingPipe_thickness" material="Water" vis="VTXWaterVis"/>
                     <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="-VTXD_coolingPipe_offset" z_offset="VTXO_coolingPipe_thickness+VTXO_coolingWater_thickness" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/>
 
                     <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="VTXD_coolingPipe_offset" z_offset="0.0*mm" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/> 
-                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="VTXD_coolingPipe_offset" z_offset="VTXO_coolingPipe_thickness" material="Water" notPlaceSurface="True" vis="VTXWaterVis"/>
+                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="VTXD_coolingPipe_offset" z_offset="VTXO_coolingPipe_thickness" material="Water" vis="VTXWaterVis"/>
                     <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="VTXD_coolingPipe_offset" z_offset="VTXO_coolingPipe_thickness+VTXO_coolingWater_thickness" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/>
                 </components>
 
                 <components name="support_high_z" z_offset="VTXO_flex_thickness+VTXO_sensor_thickness+VTXD_stave_dz">
-                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_z" z_offset="0.0*mm" material="CarbonFleece" vis="VTXSupportVis"/>
-                    <component thickness="VTXO_support_paperGraphite_thickness"  width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness" material="CarbonFiberVtx" vis="VTXSupportVis"/> <comment> should be material="CarbonPaperGraphite", not implemented yet! </comment>
-                    <component thickness="VTXO_support_carbonFiber_thickness"    width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness+VTXO_support_paperGraphite_thickness" material="CarbonFiberVtx" vis="VTXSupportVis"/>
-                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness+VTXO_support_paperGraphite_thickness+VTXO_support_carbonFiber_thickness" material="CarbonFleece" vis="VTXSupportVis"/>
+                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_z" z_offset="0.0*mm" material="CarbonFleece" notPlaceSurface="True" vis="VTXSupportVis"/>
+                    <component thickness="VTXO_support_paperGraphite_thickness"  width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness" material="CarbonFiberVtx" notPlaceSurface="True" vis="VTXSupportVis"/> <comment> should be material="CarbonPaperGraphite", not implemented yet! </comment>
+                    <component thickness="VTXO_support_carbonFiber_thickness"    width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness+VTXO_support_paperGraphite_thickness" material="CarbonFiberVtx" notPlaceSurface="True" vis="VTXSupportVis"/>
+                    <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_z" z_offset="VTXO_support_fleece_thickness+VTXO_support_paperGraphite_thickness+VTXO_support_carbonFiber_thickness" material="CarbonFleece" notPlaceSurface="True" vis="VTXSupportVis"/>
                 </components>
 
                 <components name="flex_high_z" z_offset="VTXO_flex_thickness+2.0*(VTXO_sensor_thickness+VTXO_support_thickness)+VTXD_stave_dz">
@@ -315,7 +316,7 @@
             </layer>  
         </detector>
 
-        <comment> Disk support proxy volumes  </comment>
+        <comment> Disk support proxy volumes. Flat rings built as curved components: their helper surface would be a cylinder carrying the radial extent of the ring as thickness, so they get no surface (a disk support would need a planar surface) </comment>
         <detector name="VertexDisks_support" type="VertexBarrel_detailed_o1_v04" vis="VXDVis" id="-1" readout="VertexDummyCollection"  region="VertexEndcapRegion">
             <type_flags type="DetType_SUPPORT"/>
             <envelope vis="VXDVis">
@@ -324,25 +325,25 @@
 
             <stave name="VTXD_support_disk1" r="VTXD_disk1_rmin" length="VTXO_support_thickness_disk1">
                 <end_z name="support" r="0.0" length="VTXO_support_thickness_disk1/2.">
-                    <component thickness="VTXD_rmax1-VTXD_disk1_rmin" width="2.*pi*VTXD_disk1_rmin" length="0.05*VTXO_support_thickness_disk1" isCurved="true" vis="VTXDiskSupportVis" material="CarbonFiberVtx" side="+1" dz="-VTXO_support_thickness_disk1+0."/>
-                    <component thickness="VTXD_rmax1-VTXD_disk1_rmin" width="2.*pi*VTXD_disk1_rmin" length="0.90*VTXO_support_thickness_disk1" isCurved="true" vis="VTXDiskSupportVis" material="RohacellVtx"    side="+1" dz="-VTXO_support_thickness_disk1+0.05*VTXO_support_thickness_disk1"/>
-                    <component thickness="VTXD_rmax1-VTXD_disk1_rmin" width="2.*pi*VTXD_disk1_rmin" length="0.05*VTXO_support_thickness_disk1" isCurved="true" vis="VTXDiskSupportVis" material="CarbonFiberVtx" side="+1" dz="-VTXO_support_thickness_disk1+0.05*VTXO_support_thickness_disk1+0.90*VTXO_support_thickness_disk1"/>
+                    <component thickness="VTXD_rmax1-VTXD_disk1_rmin" width="2.*pi*VTXD_disk1_rmin" length="0.05*VTXO_support_thickness_disk1" isCurved="true" notPlaceSurface="True" vis="VTXDiskSupportVis" material="CarbonFiberVtx" side="+1" dz="-VTXO_support_thickness_disk1+0."/>
+                    <component thickness="VTXD_rmax1-VTXD_disk1_rmin" width="2.*pi*VTXD_disk1_rmin" length="0.90*VTXO_support_thickness_disk1" isCurved="true" notPlaceSurface="True" vis="VTXDiskSupportVis" material="RohacellVtx"    side="+1" dz="-VTXO_support_thickness_disk1+0.05*VTXO_support_thickness_disk1"/>
+                    <component thickness="VTXD_rmax1-VTXD_disk1_rmin" width="2.*pi*VTXD_disk1_rmin" length="0.05*VTXO_support_thickness_disk1" isCurved="true" notPlaceSurface="True" vis="VTXDiskSupportVis" material="CarbonFiberVtx" side="+1" dz="-VTXO_support_thickness_disk1+0.05*VTXO_support_thickness_disk1+0.90*VTXO_support_thickness_disk1"/>
                 </end_z>
             </stave>
 
             <stave name="VTXD_support_disk2" r="VTXD_disk2_rmin" length="VTXO_support_thickness_disk2">
                 <end_z name="support" r="0.0" length="VTXO_support_thickness_disk2/2.">
-                    <component thickness="VTXD_rmax2-VTXD_disk2_rmin" width="2.*pi*VTXD_disk2_rmin" length="0.05*VTXO_support_thickness_disk2" isCurved="true" vis="VTXDiskSupportVis" material="CarbonFiberVtx" side="+1" dz="-VTXO_support_thickness_disk2+0."/>
-                    <component thickness="VTXD_rmax2-VTXD_disk2_rmin" width="2.*pi*VTXD_disk2_rmin" length="0.90*VTXO_support_thickness_disk2" isCurved="true" vis="VTXDiskSupportVis" material="RohacellVtx"    side="+1" dz="-VTXO_support_thickness_disk2+0.05*VTXO_support_thickness_disk2"/>
-                    <component thickness="VTXD_rmax2-VTXD_disk2_rmin" width="2.*pi*VTXD_disk2_rmin" length="0.05*VTXO_support_thickness_disk2" isCurved="true" vis="VTXDiskSupportVis" material="CarbonFiberVtx" side="+1" dz="-VTXO_support_thickness_disk2+0.05*VTXO_support_thickness_disk2+0.90*VTXO_support_thickness_disk2"/>
+                    <component thickness="VTXD_rmax2-VTXD_disk2_rmin" width="2.*pi*VTXD_disk2_rmin" length="0.05*VTXO_support_thickness_disk2" isCurved="true" notPlaceSurface="True" vis="VTXDiskSupportVis" material="CarbonFiberVtx" side="+1" dz="-VTXO_support_thickness_disk2+0."/>
+                    <component thickness="VTXD_rmax2-VTXD_disk2_rmin" width="2.*pi*VTXD_disk2_rmin" length="0.90*VTXO_support_thickness_disk2" isCurved="true" notPlaceSurface="True" vis="VTXDiskSupportVis" material="RohacellVtx"    side="+1" dz="-VTXO_support_thickness_disk2+0.05*VTXO_support_thickness_disk2"/>
+                    <component thickness="VTXD_rmax2-VTXD_disk2_rmin" width="2.*pi*VTXD_disk2_rmin" length="0.05*VTXO_support_thickness_disk2" isCurved="true" notPlaceSurface="True" vis="VTXDiskSupportVis" material="CarbonFiberVtx" side="+1" dz="-VTXO_support_thickness_disk2+0.05*VTXO_support_thickness_disk2+0.90*VTXO_support_thickness_disk2"/>
                 </end_z>
             </stave>
 
             <stave name="VTXD_support_disk3" r="VTXD_disk3_rmin" length="VTXO_support_thickness_disk3">
                 <end_z name="support" r="0.0" length="VTXO_support_thickness_disk3/2.">
-                    <component thickness="VTXD_rmax3-VTXD_disk3_rmin" width="2.*pi*VTXD_disk3_rmin" length="0.05*VTXO_support_thickness_disk3" isCurved="true" vis="VTXDiskSupportVis" material="CarbonFiberVtx" side="+1" dz="-VTXO_support_thickness_disk3+0."/>
-                    <component thickness="VTXD_rmax3-VTXD_disk3_rmin" width="2.*pi*VTXD_disk3_rmin" length="0.90*VTXO_support_thickness_disk3" isCurved="true" vis="VTXDiskSupportVis" material="RohacellVtx"    side="+1" dz="-VTXO_support_thickness_disk3+0.05*VTXO_support_thickness_disk3"/>
-                    <component thickness="VTXD_rmax3-VTXD_disk3_rmin" width="2.*pi*VTXD_disk3_rmin" length="0.05*VTXO_support_thickness_disk3" isCurved="true" vis="VTXDiskSupportVis" material="CarbonFiberVtx" side="+1" dz="-VTXO_support_thickness_disk3+0.05*VTXO_support_thickness_disk3+0.90*VTXO_support_thickness_disk3"/>
+                    <component thickness="VTXD_rmax3-VTXD_disk3_rmin" width="2.*pi*VTXD_disk3_rmin" length="0.05*VTXO_support_thickness_disk3" isCurved="true" notPlaceSurface="True" vis="VTXDiskSupportVis" material="CarbonFiberVtx" side="+1" dz="-VTXO_support_thickness_disk3+0."/>
+                    <component thickness="VTXD_rmax3-VTXD_disk3_rmin" width="2.*pi*VTXD_disk3_rmin" length="0.90*VTXO_support_thickness_disk3" isCurved="true" notPlaceSurface="True" vis="VTXDiskSupportVis" material="RohacellVtx"    side="+1" dz="-VTXO_support_thickness_disk3+0.05*VTXO_support_thickness_disk3"/>
+                    <component thickness="VTXD_rmax3-VTXD_disk3_rmin" width="2.*pi*VTXD_disk3_rmin" length="0.05*VTXO_support_thickness_disk3" isCurved="true" notPlaceSurface="True" vis="VTXDiskSupportVis" material="CarbonFiberVtx" side="+1" dz="-VTXO_support_thickness_disk3+0.05*VTXO_support_thickness_disk3+0.90*VTXO_support_thickness_disk3"/>
                 </end_z>
             </stave>
 

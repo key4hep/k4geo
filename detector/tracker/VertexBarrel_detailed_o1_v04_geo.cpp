@@ -548,6 +548,15 @@ static Ref_t create_element(Detector& theDetector, xml_h e, SensitiveDetector se
       iDetElementInsensitive++;
       return de;
     };
+    // Origin of the cylinder surface of a curved component (tube segment, in its local frame): middle of the tube in
+    // radius, so that the surface is inside its volume and its material is that of the volume, and in phi, since the
+    // segment may not cover the full circle
+    auto curvedSurfaceOrigin = [](const Volume& vol) {
+      const Tube tube = vol.solid();
+      const double r = (tube.rMin() + tube.rMax()) / 2.;
+      const double phi = (tube.startPhi() + tube.endPhi()) / 2.;
+      return Vector3D(r * cos(phi), r * sin(phi), 0.);
+    };
     // Push a surface (cylinder if curved, plane otherwise) onto a DetElement's surface list
     auto pushSurface = [](DetElement& de, const Volume& vol, SurfaceType type, double li, double lo, bool curved,
                           const Vector3D& ocyl, const Vector3D& u, const Vector3D& v, const Vector3D& n) {
@@ -620,7 +629,7 @@ static Ref_t create_element(Detector& theDetector, xml_h e, SensitiveDetector se
             y_pos = 0.0 * sin(phi) + r_offset_component * cos(phi);
             z_pos = component.z_offset + component.z_offsets[i] + motherVolOffset;
             t = Transform3D(rot, stave_pos).Inverse() * Transform3D(rot, Position(x_pos, y_pos, z_pos));
-            ocyl = Vector3D(-(m.stave_r), 0., 0.);
+            ocyl = curvedSurfaceOrigin(component.volumes[i]);
           } else {
             Position pos(component.r + component.rs[i] + component.thicknesses[i] / 2.,
                          component.offset + component.offsets[i],
@@ -663,7 +672,7 @@ static Ref_t create_element(Detector& theDetector, xml_h e, SensitiveDetector se
                       endOfStave.z_offsets[i];
               Position pos(x_pos, y_pos, z_pos * endOfStave_side + motherVolOffset);
               t = Transform3D(rot, stave_pos).Inverse() * Transform3D(rot, pos);
-              ocyl = Vector3D(-(m.stave_r), 0., 0.);
+              ocyl = curvedSurfaceOrigin(endOfStave.volumes[i]);
             } else {
               Position pos(endOfStave.r + endOfStave.rs[i] + endOfStave.thicknesses[i] / 2.,
                            endOfStave.offset + endOfStave.offsets[i],
