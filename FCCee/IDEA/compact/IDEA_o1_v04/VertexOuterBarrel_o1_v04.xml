@@ -31,7 +31,7 @@
 
         <constant name="VTXO_coolingPipe_thickness"     value="0.0955*mm"/>
         <constant name="VTXO_coolingPipe_width"         value="2.0*mm"/>
-        <constant name="VTXO_coolingWater_thickness"    value="2.0*mm"/> <comment> Cooling pipes do not get a helper surface for DDKalTest to limit total amount of surfaces. This will underestimate the impact of mat. budget slightly </comment>
+        <constant name="VTXO_coolingWater_thickness"    value="2.0*mm"/> <comment> Only the water of the cooling pipes gets a helper surface for DDKalTest, to limit the total amount of surfaces: the Kapton walls (about 10% of the material of a pipe) are not seen by the track fit </comment>
 
 
         <constant name="VTXO_flex_width"                value="16.2*mm"/>
@@ -127,11 +127,11 @@
 
                 <components name="coolingPipes" r="VTXO_flex_thickness+VTXO_sensor_thickness+VTXO_support_thickness" length="VTXOB_halfLength1">
                     <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="0.0*mm" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/> 
-                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="VTXO_coolingPipe_thickness" material="Water" notPlaceSurface="True" vis="VTXWaterVis"/>
+                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="VTXO_coolingPipe_thickness" material="Water" vis="VTXWaterVis"/>
                     <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="VTXO_coolingPipe_thickness+VTXO_coolingWater_thickness" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/>
 
                     <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="0.0*mm" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/> 
-                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="VTXO_coolingPipe_thickness" material="Water" notPlaceSurface="True" vis="VTXWaterVis"/>
+                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="VTXO_coolingPipe_thickness" material="Water" vis="VTXWaterVis"/>
                     <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="VTXO_coolingPipe_thickness+VTXO_coolingWater_thickness" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/>
                 </components>
 
@@ -157,11 +157,11 @@
 
                 <components name="coolingPipes" r="-VTXO_coolingPipe_thickness" length="VTXOB_halfLength2">
                     <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="0.0*mm" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/> 
-                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="-VTXO_coolingWater_thickness" material="Water" notPlaceSurface="True" vis="VTXWaterVis"/>
+                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="-VTXO_coolingWater_thickness" material="Water" vis="VTXWaterVis"/>
                     <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="-VTXO_coolingWater_thickness-VTXO_coolingPipe_thickness" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/>
 
                     <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="0.0*mm" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/> 
-                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="-VTXO_coolingWater_thickness" material="Water" notPlaceSurface="True" vis="VTXWaterVis"/>
+                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="-VTXO_coolingWater_thickness" material="Water" vis="VTXWaterVis"/>
                     <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="-VTXO_coolingWater_thickness-VTXO_coolingPipe_thickness" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/>
                 </components>
 

@@ -40,6 +40,7 @@
 #include "XMLHandlerDB.h"
 
 #include <list>
+#include <utility>
 
 using namespace std;
 
@@ -613,6 +614,13 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
 
                 double surf_li = m.sensor_thicknesses[i] / 2. + m.insensitive_thicknesses_below[i];
                 double surf_lo = m.sensor_thicknesses[i] / 2. + m.insensitive_thicknesses_above[i];
+                // The surface normal is always +z. 'above' is towards +z for the modules on the front face of the stave
+                // on the +z side, but towards -z for the modules on the back face (the stack keeps its orientation, so
+                // e.g. the stave support is below them) and for the -z side (positions are mirrored in z)
+                const bool backFace = (iModule % 2 != 0) && stave_dz != 0.;
+                if (backFace != (side == -1)) {
+                  std::swap(surf_li, surf_lo);
+                }
                 SurfaceType type = m.sensor_sensitives[i] ? SurfaceType::Sensitive : SurfaceType::Helper;
                 VolPlane surf(m.sensor_volumes[i], type, surf_li, surf_lo, Vector3D(1., 0., 0.), Vector3D(0., 1., 0.),
                               Vector3D(0., 0., 1.));
