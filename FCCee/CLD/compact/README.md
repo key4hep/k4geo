@@ -75,3 +75,4 @@ CLD_o5_v01
 ----------
 
 This model is based on CLD_o2_v09. The vertex detector is replaced with the FCC-SEED vertex detector hosted in ILD_common_FCCee.
+December 2026: Fixing https://github.com/key4hep/k4geo/issues/686, so DDKalTest should correctly estimate the material budget of insensitive volumes in the FCC-SEED barrel.

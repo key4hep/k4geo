@@ -31,7 +31,8 @@
 
         <constant name="VTXO_coolingPipe_thickness"     value="0.0955*mm"/>
         <constant name="VTXO_coolingPipe_width"         value="2.0*mm"/>
-        <constant name="VTXO_coolingWater_thickness"    value="2.0*mm"/>
+        <constant name="VTXO_coolingWater_thickness"    value="2.0*mm"/> <comment> Cooling pipes do not get a helper surface for DDKalTest to limit total amount of surfaces. This will underestimate the impact of mat. budget slightly </comment>
+
 
         <constant name="VTXO_flex_width"                value="16.2*mm"/>
         <constant name="VTXO_flex_Aluminium_thickness"  value="0.100*mm"/>
@@ -63,7 +64,7 @@
         <constant name="VTXOB_zoffset2" value="+1.0*mm"/>
 
         <comment> VTXOB support and readout properties </comment>
-        <constant name="VTXOB_support_thickness"            value="2.0*VTXO_support_fleece_thickness+VTXO_support_carbonFiber_thickness+VTXO_support_paperGraphite_thickness"/>
+        <constant name="VTXO_support_thickness"            value="2.0*VTXO_support_fleece_thickness+VTXO_support_carbonFiber_thickness+VTXO_support_paperGraphite_thickness"/>
         <constant name="VTXOB_coolingPipe_offset"           value="21.18*mm/2.0"/>
         <constant name="VTXOB_trussStructure_thickness1"    value="0.501*mm"/> <comment> 326 mm length * 8.4 mm width / 5464.3 mm^3 volume = 0.501 mm of proxy carbon fiber thickness for light-weight truss structure </comment>
         <constant name="VTXOB_trussStructure_thickness2"    value="0.477*mm"/> <comment> 652 mm length * 8.4 mm width / 11473.8 mm^3 volume = 0.477 mm of proxy carbon fiber thickness for light-weight truss structure </comment>
@@ -94,7 +95,7 @@
     </define>
 
     <detectors>
-        <detector name="VertexOuterBarrel" type="VertexBarrel_detailed_o1_v03" vis="VXDVis" id="DetID_VXD_OuterBarrel" readout="VertexBarrelCollection"  region="VertexBarrelRegion">
+        <detector name="VertexOuterBarrel" type="VertexBarrel_detailed_o1_v04" vis="VXDVis" id="DetID_VXD_OuterBarrel" readout="VertexBarrelCollection"  region="VertexBarrelRegion">
             <envelope vis="VXDVis">
                 <shape type="Assembly"/>
             </envelope>
@@ -121,17 +122,17 @@
                     <component thickness="VTXO_support_carbonFiber_thickness"    width="VTXO_mod_rphi" r="VTXO_support_fleece_thickness+VTXO_support_paperGraphite_thickness" material="CarbonFiberVtx" vis="VTXSupportVis"/> <!-- Thin stave holder: should be material="K13D2U", but not implemented yet, but only marginal difference in X0 -->
                     <component thickness="VTXO_support_fleece_thickness"         width="VTXO_mod_rphi" r="VTXO_support_fleece_thickness+VTXO_support_paperGraphite_thickness+VTXO_support_carbonFiber_thickness" material="CarbonFleece" vis="VTXSupportVis"/>
 
-                    <component thickness="VTXOB_trussStructure_thickness1" width="VTXO_mod_rphi"     r="VTXOB_support_thickness+VTXOB_trussStructure_distance" material="CarbonFiberVtx" vis="VTXtrussStructureVis"/> <!-- Proxy for the lightweight truss structure -->
+                    <component thickness="VTXOB_trussStructure_thickness1" width="VTXO_mod_rphi"     r="VTXO_support_thickness+VTXOB_trussStructure_distance" material="CarbonFiberVtx" vis="VTXtrussStructureVis"/> <!-- Proxy for the lightweight truss structure -->
                 </components>
 
-                <components name="coolingPipes" r="VTXO_flex_thickness+VTXO_sensor_thickness+VTXOB_support_thickness" length="VTXOB_halfLength1">
-                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="0.0*mm" material="KaptonVtx" vis="VTXPipingVis"/> 
-                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="VTXO_coolingPipe_thickness" material="Water" vis="VTXWaterVis"/>
-                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="VTXO_coolingPipe_thickness+VTXO_coolingWater_thickness" material="KaptonVtx" vis="VTXPipingVis"/>
+                <components name="coolingPipes" r="VTXO_flex_thickness+VTXO_sensor_thickness+VTXO_support_thickness" length="VTXOB_halfLength1">
+                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="0.0*mm" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/> 
+                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="VTXO_coolingPipe_thickness" material="Water" notPlaceSurface="True" vis="VTXWaterVis"/>
+                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="VTXO_coolingPipe_thickness+VTXO_coolingWater_thickness" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/>
 
-                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="0.0*mm" material="KaptonVtx" vis="VTXPipingVis"/> 
-                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="VTXO_coolingPipe_thickness" material="Water" vis="VTXWaterVis"/>
-                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="VTXO_coolingPipe_thickness+VTXO_coolingWater_thickness" material="KaptonVtx" vis="VTXPipingVis"/>
+                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="0.0*mm" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/> 
+                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="VTXO_coolingPipe_thickness" material="Water" notPlaceSurface="True" vis="VTXWaterVis"/>
+                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="VTXO_coolingPipe_thickness+VTXO_coolingWater_thickness" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/>
                 </components>
 
                 <end_z name="endOfStave" r="0.0*mm">
@@ -155,26 +156,26 @@
                 </components>
 
                 <components name="coolingPipes" r="-VTXO_coolingPipe_thickness" length="VTXOB_halfLength2">
-                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="0.0*mm" material="KaptonVtx" vis="VTXPipingVis"/> 
-                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="-VTXO_coolingWater_thickness" material="Water" vis="VTXWaterVis"/>
-                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="-VTXO_coolingWater_thickness-VTXO_coolingPipe_thickness" material="KaptonVtx" vis="VTXPipingVis"/>
+                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="0.0*mm" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/> 
+                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="-VTXO_coolingWater_thickness" material="Water" notPlaceSurface="True" vis="VTXWaterVis"/>
+                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="VTXOB_coolingPipe_offset" r="-VTXO_coolingWater_thickness-VTXO_coolingPipe_thickness" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/>
 
-                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="0.0*mm" material="KaptonVtx" vis="VTXPipingVis"/> 
-                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="-VTXO_coolingWater_thickness" material="Water" vis="VTXWaterVis"/>
-                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="-VTXO_coolingWater_thickness-VTXO_coolingPipe_thickness" material="KaptonVtx" vis="VTXPipingVis"/>
+                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="0.0*mm" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/> 
+                    <component thickness="VTXO_coolingWater_thickness" width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="-VTXO_coolingWater_thickness" material="Water" notPlaceSurface="True" vis="VTXWaterVis"/>
+                    <component thickness="VTXO_coolingPipe_thickness"  width="VTXO_coolingPipe_width" offset="-VTXOB_coolingPipe_offset" r="-VTXO_coolingWater_thickness-VTXO_coolingPipe_thickness" material="KaptonVtx" notPlaceSurface="True" vis="VTXPipingVis"/>
                 </components>
 
-                <sensor name="ATLASPix3Quad" r="VTXOB_support_thickness" thickness="VTXO_sensor_thickness" material="Silicon">
+                <sensor name="ATLASPix3Quad" r="VTXO_support_thickness" thickness="VTXO_sensor_thickness" material="Silicon">
                     <include ref="../../../IDEA/compact/IDEA_o1_v04/Vertex_outerVertex_module.xml"/>
                 </sensor>
 
-                <components name="flexes" r="VTXOB_support_thickness+VTXO_sensor_thickness" length="VTXOB_halfLength2">
+                <components name="flexes" r="VTXO_support_thickness+VTXO_sensor_thickness" length="VTXOB_halfLength2">
                     <component thickness="VTXO_flex_Aluminium_thickness" width="VTXO_flex_width" r="0.0*mm"                                                                  material="Al" vis="VTXCableVis"/>
                     <component thickness="VTXO_flex_Kapton_thickness"    width="VTXO_flex_width" r="VTXO_flex_Aluminium_thickness"                                    material="KaptonVtx" vis="VTXCableVis"/>
                     <component thickness="VTXO_flex_glue_thickness"      width="VTXO_flex_width" r="VTXO_flex_Aluminium_thickness+VTXO_flex_Kapton_thickness"  material="GlueEcobond45" vis="VTXCableVis"/>
                 </components>
 
-                <end_z name="endOfStave" r="VTXOB_support_thickness+VTXO_sensor_thickness">
+                <end_z name="endOfStave" r="VTXO_support_thickness+VTXO_sensor_thickness">
                     <component thickness="VTXO_hybrid_thickness" width="VTXO_mod_rphi" length="VTXO_hybrid_length" dz="VTXOB_mod_z_spacing" r="0.0*mm" material="PCB" vis="VTXHybridVis"/>
 
                     <component thickness="VTXOB_terminalPart2_thickness1" width="VTXOB_terminalPart2_width1" length="VTXOB_terminalPart2_length1" dz="VTXOB_mod_z_spacing+VTXO_hybrid_length" r="-VTXOB_terminalPart2_thickness1"                                 material="PEEK" vis="VTXPEEKVis"/>
