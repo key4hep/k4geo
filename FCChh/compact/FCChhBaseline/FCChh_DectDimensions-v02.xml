@@ -3,6 +3,8 @@
   xmlns:xs="http://www.w3.org/2001/XMLSchema"
   xs:noNamespaceSchemaLocation="http://www.lcsim.org/schemas/compact/1.0/compact.xsd">
 
+  <!-- Disabled: only the master compact file may carry an <info> element. An
+       included one overwrites the detector header, whose name selects the ACTS geometry.
   <info name="FCCDectDimensions"
     title="master file with includes and world dimension"
     author="C. Helsens, J. Lingemann"
@@ -16,6 +18,7 @@
                  Reference Geometry v7, can be found: /eos/experiment/fcc/hh/simulation/reference_geometry_5m_4T_v7.pdf
     </comment>
   </info>
+  -->
 
 
   <define>

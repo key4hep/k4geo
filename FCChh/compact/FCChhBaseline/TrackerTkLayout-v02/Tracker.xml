@@ -1,16 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <lccdd xmlns:compact="http://www.lcsim.org/schemas/compact/1.0" xmlns:xs="http://www.w3.org/2001/XMLSchema" xs:noNamespaceSchemaLocation="http://www.lcsim.org/schemas/compact/1.0/compact.xsd">
+    <!-- Disabled: only the master compact file may carry an <info> element. An
+         included one overwrites the detector header, whose name selects the ACTS geometry.
     <info name="TkLayoutTracker" title="TkLayoutTracker" author="Z.Drasal" url="http://fcc-tklayout.web.cern.ch/fcc-tklayout" status="optimization" version="FCChh_v3.03">
         <comment>The tracker geometry as designed and optimized by tkLayout software - design version: FCChh_v3.03</comment>
     </info>
+    -->
+    <define>
+        <!-- Common cellID encoding of the barrel and endcap readouts, so that
+             tracking can decode every tracker hit with a single decoder.
+             The endcaps store the disc in "layer" and the sensor in "module";
+             "posneg" (0: +z, 1: -z) and "ring" are always 0 in the barrels.
+             Largest values: system 29, layer 5, ring 15, module 4511 -->
+        <constant name="GlobalTrackerReadoutID" type="string" value="system:5,posneg:1,layer:5,ring:5,module:14,x:32:-15,z:-15"/>
+    </define>
     <readouts>
         <readout name="TrackerBarrelReadout">
             <segmentation type="CartesianGridXZ" grid_size_x="0.005*mm" grid_size_z="0.010*mm"/>
-            <id>system:4,layer:5,module:18,x:-15,z:-15</id>
+            <id>${GlobalTrackerReadoutID}</id>
         </readout>
         <readout name="TrackerEndcapReadout">
             <segmentation type="CartesianGridXZ" grid_size_x="0.005*mm" grid_size_z="0.010*mm"/>
-            <id>system:4,posneg:1,disc:5,ring:4,component:17,x:-15,z:-15</id>
+            <id>${GlobalTrackerReadoutID}</id>
         </readout>
     </readouts>
     <include ref="FCChh_v3.03_Definitions.xml"/>

@@ -151,7 +151,9 @@ static dd4hep::Ref_t createTkLayoutTrackerEndcap(dd4hep::Detector& lcdd,
             PlacedVolume placedComponentVolume =
                 ringAssembly.placeVolume(componentVolume, lRotation_PhiPos * myTrafo);
             if (xComp.isSensitive()) {
-              placedComponentVolume.addPhysVolID("component", compCounter);
+              // "module" and "layer" (for the disc) are shared with the barrel, so that
+              // both can use the same cellID encoding
+              placedComponentVolume.addPhysVolID("module", compCounter);
               componentVolume.setSensitiveDetector(sensDet);
               DetElement moduleDetElement(ringElement, "comp" + std::to_string(compCounter), compCounter); //added ringElement in place of discDetElementVec.back()
               moduleDetElement.setPlacement(placedComponentVolume);
@@ -171,7 +173,7 @@ static dd4hep::Ref_t createTkLayoutTrackerEndcap(dd4hep::Detector& lcdd,
       posEcapDetElement.add(discDetElementVec.back());
     }
     PlacedVolume placedDiscVolume = envelopeVolume.placeVolume(discVolumeVec.back(), dd4hep::Position(0, 0, currentZ));
-    placedDiscVolume.addPhysVolID("disc", discCounter);
+    placedDiscVolume.addPhysVolID("layer", discCounter);
     ++discCounter;
 
     discDetElementVec.back().setPlacement(placedDiscVolume);

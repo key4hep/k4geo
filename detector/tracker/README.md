@@ -118,3 +118,4 @@ Original version taken from [FCCDetectors](https://github.com/HEP-FCC/FCCDetecto
 
 ### o1_v02
 Version taken from Mehrunnisa's [fork](https://github.com/mehrunnisamirza2/FCCDetectors/tree/feature-acts-gen1) of the `FCCDetectors` repository, branch `feature-acts-gen1`.
+The disc and the sensor are stored in the `layer` and `module` volume ID fields (instead of `disc` and `component`), so that the barrel and the endcaps can share a single cellID encoding.

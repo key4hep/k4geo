@@ -8,8 +8,8 @@
     <gdmlFile  ref="Common/materials.xml"/>
   </includes>  
 
-  <info name="FCCDectMaster"
-    title="master file with includes and world dimension"
+  <info name="FCChh_TrackerOnly"
+    title="FCChh tkLayout tracker (FCChh_v3.03) without the other subdetectors"
     author="C. Helsens"
     url="no"
     status="development"
