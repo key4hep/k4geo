@@ -17,8 +17,7 @@ static dd4hep::Ref_t create_element(dd4hep::Detector& lcdd, xml_h e, dd4hep::Sen
   DetElement beamtube(det_name, x_det.id());
 
   dd4hep::xml::setDetectorTypeFlag(e, beamtube);
-  auto &params = FCCHelper::ensureExtension<dd4hep::rec::VariantParameters>(
-    beamtube);
+  FCCHelper::ensureExtension<dd4hep::rec::VariantParameters>(beamtube);
   
   dd4hep::xml::Dimension x_det_dim(x_det.dimensions());
   Tube tube_shape(x_det_dim.rmin(), x_det_dim.rmax(), x_det_dim.z());
