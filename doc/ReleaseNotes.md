@@ -1,3 +1,62 @@
+# v00-28
+
+* 2026-12-09 Juan Miguel Carceller ([PR#684](https://github.com/key4hep/k4geo/pull/684))
+  - Require DD4hep 1.39.
+
+* 2026-12-08 Giovanni Marchiori ([PR#698](https://github.com/key4hep/k4geo/pull/698))
+  - improve the material seen by DDKalTest in IDEA_o1_v04 / ALLEGRO_o1_v03
+
+* 2026-12-08 armin-ilg ([PR#696](https://github.com/key4hep/k4geo/pull/696))
+  - Updating vertex/silicon wrapper detailed builders to also assign DetElements and surfaces to insensitive volumes. This fixes https://github.com/key4hep/k4geo/issues/686.
+
+* 2026-11-25 Juan Miguel Carceller ([PR#693](https://github.com/key4hep/k4geo/pull/693))
+  - Remove legacy simulation and reconstruction examples that are no longer referenced. Keep the steering files and visualization macro used by tests and scripts.
+
+* 2026-11-25 Joshua Beirer ([PR#685](https://github.com/key4hep/k4geo/pull/685))
+  - ALLEGRO_o1_v04, ALLEGRO_o2_v01, IDEA_o1_v04, IDEA_o2_v01: reduce the world volume from a cube of 25 m half-length to the extent of the outermost volumes plus a 50 cm margin.
+
+* 2026-11-24 Ulrich Einhaus ([PR#694](https://github.com/key4hep/k4geo/pull/694))
+  - Bug fix to #681 : adds <fields> environment around simple antisolenoid field.
+
+* 2026-11-23 andread3vita ([PR#690](https://github.com/key4hep/k4geo/pull/690))
+  - Updated the `tracking_volume` in the parallel world geometry: changed the material from `Air` to `Vacuum` and set `connected` to `false` instead of `true`. This ensures the tracking volume is defined as a vacuum region and is no longer connected to the surrounding geometry.
+  - Add `tracking_volume` to IDEA_o2_v01
+
+* 2026-11-20 Ulrich Einhaus ([PR#681](https://github.com/key4hep/k4geo/pull/681))
+  Introduces MDI options with simple antisolenoid:
+  - adds a v02 to both shape- and CAD-based FCCee MDIs, by adding a corresponding folder and a collection.xml
+  - the difference: v02 uses the simple antisolenoid (copied from CLD) instead of the detailed antisolenoid field map 
+  
+  Adapts the ILD FCCee_v01 and v02 geometry:
+  - to use the shape-based MDI rather than the CAD-based one
+  - to use the new version with the simple antisolenoid field
+  
+  This fixes the tracking issue in ILD, as it cannot handle inhomogeneous magnetic fields.
+  In addition, the CAD-based MDI computes a lot slower than the shape-based one and it handles material budget incorrectly, see issue #680 .
+
+* 2026-11-19 Juan Miguel Carceller ([PR#692](https://github.com/key4hep/k4geo/pull/692))
+  - Put the file-local helpers in several detector constructors in unnamed namespaces, so they are not exported from the plugin libraries.
+   - Remove the unused `tForArcLength` from `ECalEndcap_Turbine_o1_v0{1,2,3}` and an unused counter from `ECalEndcap_Turbine_o1_v03`.
+
+* 2026-11-19 Juan Miguel Carceller ([PR#689](https://github.com/key4hep/k4geo/pull/689))
+  - Put the file-local helpers in several detector constructors in unnamed namespaces, so they are not exported from the plugin libraries.
+   - Remove the unused `tForArcLength` from `ECalEndcap_Turbine_o1_v0{1,2,3}` and an unused counter from `ECalEndcap_Turbine_o1_v03`.
+
+* 2026-11-17 andread3vita ([PR#683](https://github.com/key4hep/k4geo/pull/683))
+  - Set the magnetic field outside the muon systems to zero for IDEA, ALLEGRO, CLD_o5_v01 and CLD_o2_v09.
+
+* 2026-11-10 Sanghyun Ko ([PR#682](https://github.com/key4hep/k4geo/pull/682))
+  - Fix bug that the IDEA o2 HCAL endcap cell ID metadata is encoded with the barrel one
+
+* 2026-11-10 Giovanni Marchiori ([PR#676](https://github.com/key4hep/k4geo/pull/676))
+  - Place the turbine ECAL endcap cells of each wheel in a dedicated mother volume to reduce memory and initialisation time
+
+* 2026-11-10 Giovanni Marchiori ([PR#672](https://github.com/key4hep/k4geo/pull/672))
+  - Install helper surfaces at the inner face of the ECal, used by the tracking (e.g. ConformalTracking in k4Reco) to extrapolate the tracks to the calorimeter
+
+* 2026-11-02 Juan Miguel Carceller ([PR#678](https://github.com/key4hep/k4geo/pull/678))
+  - Fix the install RPATH changing to lib64 after rerunning CMake.
+
 # v00-27
 
 * 2026-10-29 Juan Miguel Carceller ([PR#625](https://github.com/key4hep/k4geo/pull/625))
