@@ -1,12 +1,5 @@
 #include "detectorCommon/DetUtils_k4geo.h"
 
-// DD4hep
-#include "DDG4/Geant4Mapping.h"
-#include "DDG4/Geant4VolumeManager.h"
-
-// Geant
-#include "G4NavigationHistory.hh"
-
 // ROOT
 #include "TGeoBBox.h"
 
