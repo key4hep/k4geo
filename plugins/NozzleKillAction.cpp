@@ -91,7 +91,7 @@ namespace sim {
   public:
     /// Standard constructor
     NozzleKillAction(Geant4Context* ctxt, const std::string& nam) : Geant4SteppingAction(ctxt, nam) {
-      declareProperty("TipZ", m_killZ);
+      declareProperty("TipZ", m_tipZ);
       declareProperty("OpeningAngle", m_openingAngle);
       declareProperty("NozzleMargin", m_nozzleMargin);
       declareProperty("NozzleRegion", m_nozzleRegion);
@@ -112,15 +112,15 @@ namespace sim {
     /// Begin-of-run callback: validate the properties and derive the cuts.
     /// Runs after the steering-file properties have been applied.
     void beginRun(const G4Run* /* run */) {
-      if (m_killZ <= 0.0)
-        except("NozzleKill: TipZ must be positive, got %.1f cm.", m_killZ / CLHEP::cm);
+      if (m_tipZ <= 0.0)
+        except("NozzleKill: TipZ must be positive, got %.1f cm.", m_tipZ / CLHEP::cm);
       if (m_openingAngle < 0.0 || m_openingAngle >= 90.0 * CLHEP::deg)
         except("NozzleKill: OpeningAngle must be in [0, 90) deg, got %.3f deg.", m_openingAngle / CLHEP::deg);
 
       const Sides sides = collectNozzleSegments();
       for (int side : {0, 1})
-        if (m_zEnd[side] <= m_killZ)
-          except("NozzleKill: TipZ = %.1f cm is beyond the %s end of the nozzle (|z| = %.1f cm).", m_killZ / CLHEP::cm,
+        if (m_zEnd[side] <= m_tipZ)
+          except("NozzleKill: TipZ = %.1f cm is beyond the %s end of the nozzle (|z| = %.1f cm).", m_tipZ / CLHEP::cm,
                  kSideName[side], m_zEnd[side] / CLHEP::cm);
 
       double angle = m_openingAngle;
@@ -137,7 +137,7 @@ namespace sim {
 
       info("NozzleKill: active - killing tracks in cones from |z| = %.1f cm "
            "with opening angle %.2f deg",
-           m_killZ / CLHEP::cm, angle / CLHEP::deg);
+           m_tipZ / CLHEP::cm, angle / CLHEP::deg);
       info("NozzleKill: cones end with the nozzle at z = %.1f cm and z = -%.1f cm", m_zEnd[0] / CLHEP::cm,
            m_zEnd[1] / CLHEP::cm);
     }
@@ -149,7 +149,7 @@ namespace sim {
 
       // Cheap test first: most steps are nowhere near the nozzle.
       const double absZ = std::fabs(pos.z());
-      const double dz = absZ - m_killZ;
+      const double dz = absZ - m_tipZ;
       if (dz <= 0.0 || absZ >= m_zEnd[sideOf(pos.z())])
         return;
 
@@ -248,11 +248,11 @@ namespace sim {
 
         // Sample the outer radius on a fine grid plus every segment end point.
         std::vector<double> zs;
-        for (double z = m_killZ + step; z < zEnd; z += step)
+        for (double z = m_tipZ + step; z < zEnd; z += step)
           zs.push_back(z);
         for (const Segment& s : segs)
           for (double z : {s.z1, s.z2})
-            if (z > m_killZ)
+            if (z > m_tipZ)
               zs.push_back(z);
 
         for (double z : zs) {
@@ -267,7 +267,7 @@ namespace sim {
                    "nozzle (|z| = %.1f cm), so they would run through the gap and kill tracks in whatever "
                    "sits in it; NozzleKillAction cannot be used with this nozzle geometry.",
                    z / CLHEP::cm, rOut / CLHEP::cm, m_nozzleMargin / CLHEP::cm, zEnd / CLHEP::cm);
-          const double t = room / (z - m_killZ);
+          const double t = room / (z - m_tipZ);
           if (t < maxTan) {
             maxTan = t;
             limitZ = side == 0 ? z : -z;
@@ -281,7 +281,7 @@ namespace sim {
     }
 
     /// Position of the cone tips on the beam axis (+-TipZ)
-    double m_killZ = 200.0 * CLHEP::cm;
+    double m_tipZ = 200.0 * CLHEP::cm;
     /// Cone half-angle, measured from the beam axis
     double m_openingAngle = 5.0 * CLHEP::deg;
     /// Minimum distance between the cone and the nozzle outer radius; < 0 skips the check
