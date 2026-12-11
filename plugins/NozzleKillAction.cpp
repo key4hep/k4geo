@@ -24,10 +24,12 @@
 //
 //  Nozzle geometry
 //  ---------------
-//  At the beginning of each run the action collects the polycone volumes of
-//  the Geant4 region NozzleRegion (the MuColl compact files put every nozzle
+//  At the beginning of each run the action collects the volumes of the
+//  Geant4 region NozzleRegion (the MuColl compact files put every nozzle
 //  piece in "NozzleRegion"), and builds the outer radius of the nozzle as a
 //  function of |z| on each side.  zEnd is the largest |z| of those volumes.
+//  Every volume in the region must be a polycone coaxial with the beam axis,
+//  otherwise the run stops with an error.
 //
 //  Clearance check: the action computes the widest opening angle for which
 //  the cones stay at least NozzleMargin inside the nozzle outer radius
@@ -200,10 +202,11 @@ namespace sim {
         if (!reg.isValid() || reg.name() != m_nozzleRegion)
           continue;
         const TGeoPcon* pcon = dynamic_cast<const TGeoPcon*>(vol.solid().ptr());
-        if (!pcon) {
-          warning("NozzleKill: %s is in %s but is not a polycone; ignored.", de.name(), m_nozzleRegion.c_str());
-          continue;
-        }
+        if (!pcon)
+          except("NozzleKill: %s is in region %s but is not a polycone. NozzleKillAction reads the nozzle shape "
+                 "from the polycones in that region, so every volume in it must be a nozzle polycone; skipping "
+                 "this one could leave part of the nozzle unchecked.",
+                 de.name(), m_nozzleRegion.c_str());
 
         // World position of the local beam axis: the piece must be coaxial with z.
         const Alignment nominal = de.nominal(); // named, so the matrix reference below outlives no temporary
