@@ -12,12 +12,12 @@
 //
 //  Kill region
 //  -----------
-//  Two cones with their tips on the beam axis at z = +KillZ and z = -KillZ,
+//  Two cones with their tips on the beam axis at z = +TipZ and z = -TipZ,
 //  each opening away from the interaction point with half-angle OpeningAngle
 //  (measured from the beam axis), and ending at the end of the nozzle on
 //  that side, zEnd.  A track whose post-step point satisfies
 //
-//      KillZ < |z| < zEnd   and   r < (|z| - KillZ) * tan(OpeningAngle)
+//      TipZ < |z| < zEnd   and   r < (|z| - TipZ) * tan(OpeningAngle)
 //
 //  is stopped, whatever it is and whatever material it is in (bore, tungsten,
 //  borated polyethylene).  Nothing is killed beyond the end of the nozzle.
@@ -31,13 +31,13 @@
 //
 //  Clearance check: the action computes the widest opening angle for which
 //  the cones stay at least NozzleMargin inside the nozzle outer radius
-//  everywhere between KillZ and zEnd.  If OpeningAngle is wider, it is
+//  everywhere between TipZ and zEnd.  If OpeningAngle is wider, it is
 //  reduced to that limit and a warning is printed.  Set NozzleMargin < 0 to
 //  skip the check (the cones are still capped at zEnd).
 //
 //  Configuration (from the ddsim steering file, using g4units):
 //      SIM.action.step = ("NozzleKillAction", {
-//          "KillZ":        200 * cm,        # cone tips at +-KillZ
+//          "TipZ":        200 * cm,        # cone tips at +-TipZ
 //          "OpeningAngle": 5 * deg,         # cone half-angle from the beam axis
 //          "NozzleMargin": 5 * cm,          # min. distance to the nozzle outer radius
 //          "NozzleRegion": "NozzleRegion",  # region holding the nozzle volumes
@@ -91,7 +91,7 @@ namespace sim {
   public:
     /// Standard constructor
     NozzleKillAction(Geant4Context* ctxt, const std::string& nam) : Geant4SteppingAction(ctxt, nam) {
-      declareProperty("KillZ", m_killZ);
+      declareProperty("TipZ", m_killZ);
       declareProperty("OpeningAngle", m_openingAngle);
       declareProperty("NozzleMargin", m_nozzleMargin);
       declareProperty("NozzleRegion", m_nozzleRegion);
@@ -113,14 +113,14 @@ namespace sim {
     /// Runs after the steering-file properties have been applied.
     void beginRun(const G4Run* /* run */) {
       if (m_killZ <= 0.0)
-        except("NozzleKill: KillZ must be positive, got %.1f cm.", m_killZ / CLHEP::cm);
+        except("NozzleKill: TipZ must be positive, got %.1f cm.", m_killZ / CLHEP::cm);
       if (m_openingAngle < 0.0 || m_openingAngle >= 90.0 * CLHEP::deg)
         except("NozzleKill: OpeningAngle must be in [0, 90) deg, got %.3f deg.", m_openingAngle / CLHEP::deg);
 
       const Sides sides = collectNozzleSegments();
       for (int side : {0, 1})
         if (m_zEnd[side] <= m_killZ)
-          except("NozzleKill: KillZ = %.1f cm is beyond the %s end of the nozzle (|z| = %.1f cm).", m_killZ / CLHEP::cm,
+          except("NozzleKill: TipZ = %.1f cm is beyond the %s end of the nozzle (|z| = %.1f cm).", m_killZ / CLHEP::cm,
                  kSideName[side], m_zEnd[side] / CLHEP::cm);
 
       double angle = m_openingAngle;
@@ -280,7 +280,7 @@ namespace sim {
       return maxAngle;
     }
 
-    /// Position of the cone tips on the beam axis (+-KillZ)
+    /// Position of the cone tips on the beam axis (+-TipZ)
     double m_killZ = 200.0 * CLHEP::cm;
     /// Cone half-angle, measured from the beam axis
     double m_openingAngle = 5.0 * CLHEP::deg;

@@ -1,7 +1,7 @@
 """ddsim steering for Muon Collider detectors using the NozzleKillAction plugin.
 
 NozzleKillAction (plugins/NozzleKillAction.cpp) stops every track inside two cones
-with their tips on the beam axis at z = +-KillZ, opening away from the interaction
+with their tips on the beam axis at z = +-TipZ, opening away from the interaction
 point with half-angle OpeningAngle, and ending at the end of the nozzle.
 Values are Geant4 internal units; use g4units to express them.
 
@@ -20,7 +20,7 @@ SIM = DD4hepSimulation()
 SIM.action.step = (
     "NozzleKillAction",
     {
-        "KillZ": 200 * cm,  # cone tips at +-KillZ
+        "TipZ": 200 * cm,  # cone tips at +-TipZ
         "OpeningAngle": 4 * deg,  # cone half-angle from the beam axis
         "NozzleMargin": 5 * cm,  # keep the cones this far inside the nozzle outer radius
         "NozzleRegion": "NozzleRegion",  # region holding the nozzle volumes
