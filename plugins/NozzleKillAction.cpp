@@ -208,18 +208,29 @@ namespace sim {
                  "this one could leave part of the nozzle unchecked.",
                  de.name(), m_nozzleRegion.c_str());
 
-        // World position of the local beam axis: the piece must be coaxial with z.
+        // The piece must be coaxial with the beam: its local origin lies on the world z axis
+        // and its local z axis maps onto the world z axis.
         const Alignment nominal = de.nominal(); // named, so the matrix reference below outlives no temporary
         const TGeoHMatrix& m = nominal.worldTransformation();
-        const double* rot = m.GetRotationMatrix();
-        const double* tr = m.GetTranslation();
-        if (std::hypot(rot[2], rot[5]) > 1e-9 || std::hypot(tr[0], tr[1]) > 1e-6 * dd4hep::mm)
+        const double localOrigin[3] = {0.0, 0.0, 0.0}, localAxis[3] = {0.0, 0.0, 1.0};
+        double worldOrigin[3], worldAxis[3];
+        m.LocalToMaster(localOrigin, worldOrigin);
+        m.LocalToMasterVect(localAxis, worldAxis);
+        if (std::hypot(worldAxis[0], worldAxis[1]) > 1e-9 ||
+            std::hypot(worldOrigin[0], worldOrigin[1]) > 1e-6 * dd4hep::mm)
           except("NozzleKill: %s is not coaxial with the beam axis; NozzleKillAction needs it to be.", de.name());
+        // World z (Geant4 units) of a point on the piece's local z axis
+        const auto worldZ = [&m, toG4](double localZ) {
+          const double local[3] = {0.0, 0.0, localZ};
+          double world[3];
+          m.LocalToMaster(local, world);
+          return world[2] * toG4;
+        };
 
         ++nVolumes;
         for (int i = 0; i + 1 < pcon->GetNz(); ++i) {
-          double za = (tr[2] + rot[8] * pcon->GetZ(i)) * toG4, ra = pcon->GetRmax(i) * toG4;
-          double zb = (tr[2] + rot[8] * pcon->GetZ(i + 1)) * toG4, rb = pcon->GetRmax(i + 1) * toG4;
+          double za = worldZ(pcon->GetZ(i)), ra = pcon->GetRmax(i) * toG4;
+          double zb = worldZ(pcon->GetZ(i + 1)), rb = pcon->GetRmax(i + 1) * toG4;
           if (za * zb < 0.0)
             continue; // crosses the interaction point, not a forward nozzle piece
           if (std::fabs(za) > std::fabs(zb)) {
