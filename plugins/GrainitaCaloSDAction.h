@@ -3,6 +3,8 @@
 
 #include "DDG4/Geant4SensDetAction.h"
 
+#include "G4ThreeVector.hh"
+
 #include <cmath>
 #include <string>
 #include <vector>
@@ -38,6 +40,12 @@ namespace sim {
     double slope = 0.93;
     double intersect = 0.206;
     double norm = 1. / std::exp(-1. * x0 / AttLength);
+
+    // Per-step work buffers, kept to avoid reallocating them for every step
+    std::vector<CellID> cellIDs;
+    std::vector<CellID> neighbourIDs;
+    std::vector<G4ThreeVector> cellPositions;
+    std::vector<G4double> responses;
 
     double lightResponse(double distance) const {
       if (distance < x0) {

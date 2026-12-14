@@ -166,9 +166,12 @@ namespace sim {
     rawContrib.z = global.z();
     rawHit->truth.emplace_back(rawContrib);
 
-    std::vector<CellID> cellIDvec;
-    std::vector<G4ThreeVector> cellPosVec;
-    std::vector<G4double> responseVec;
+    std::vector<CellID>& cellIDvec = m_userData.cellIDs;
+    std::vector<G4ThreeVector>& cellPosVec = m_userData.cellPositions;
+    std::vector<G4double>& responseVec = m_userData.responses;
+    cellIDvec.clear();
+    cellPosVec.clear();
+    responseVec.clear();
 
     auto addCell = [&](CellID id) {
       auto pos = m_segmentation->position(id);
@@ -181,7 +184,7 @@ namespace sim {
     // The hit cell must stay first: only it receives the truth contribution below.
     addCell(cellID);
     if (m_userData.useLightResponseFunction) {
-      std::set<CellID> neighbourIDs;
+      std::vector<CellID>& neighbourIDs = m_userData.neighbourIDs;
       m_userData.segmentation->neighboursInWindow(cellID, neighbourIDs, m_userData.neighborRadius,
                                                   m_userData.neighborRadius, 0);
       for (const CellID id : neighbourIDs)
@@ -252,13 +255,12 @@ namespace sim {
     // Create the hits and accumulate contributions from multiple steps
     //
     Geant4HitCollection* coll = collection(m_collectionID);
+    G4double longitudinalAttenuation = 1.;
+    if (m_userData.fiberAttenuationLength > 0. && m_userData.useLightResponseFunction) {
+      longitudinalAttenuation = std::exp(-(m_userData.outerRadius - global.perp()) / m_userData.fiberAttenuationLength);
+    }
     for (std::size_t i = 0; i < cellIDvec.size(); ++i) {
       const CellID hitCellID = cellIDvec[i];
-      G4double longitudinalAttenuation = 1.;
-      if (m_userData.fiberAttenuationLength > 0. && m_userData.useLightResponseFunction) {
-        longitudinalAttenuation =
-            std::exp(-(m_userData.outerRadius - global.perp()) / m_userData.fiberAttenuationLength);
-      }
       // std::cout<<"  Response for cell "<<cellIDvec[i]<<": "<<responseVec[i]<<" /
       // "<<longitudinalAttenuation<<std::endl;
 
