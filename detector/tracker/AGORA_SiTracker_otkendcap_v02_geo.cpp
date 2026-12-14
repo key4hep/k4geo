@@ -1,4 +1,4 @@
-// AGORA tracking geometry; adapted from CEPCSW tdr25.8.0, Tracker/SiTracker_otkendcap_v02_geo.cpp.
+// Adapted from CEPCSW tdr25.8.0, Detector/DetCRD/src/Tracker/SiTracker_otkendcap_v02_geo.cpp
 #include "DD4hep/DetFactoryHelper.h"
 #include "DD4hep/DetType.h"
 #include "DDRec/DetectorData.h"

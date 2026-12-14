@@ -1,11 +1,11 @@
+// Adapted from CEPCSW tdr25.8.0, Detector/DetCEPCv4/src/calorimeter/SHcalSc04_Barrel_v04.cpp
+
 //====================================================================
-//  DD4hep Geometry driver for HcalBarrel
-//--------------------------------------------------------------------
-//  S.Lu, DESY
-//  F. Gaede, DESY :  v04 : prepare for multi segmentation
-//     18.04.2017            - copied from SHcalSc04_Barrel_v01.cpp
-//                           - add optional parameter <subsegmentation key="" value=""/>
-//                             defines the segmentation to be used in reconstruction
+//  Original DD4hep HCAL barrel driver by S. Lu (DESY).
+//  F. Gaede (DESY) adapted SHcalSc04_Barrel_v01.cpp for multiple
+//  segmentations in v04 (18 April 2017). The optional
+//  <subsegmentation key="" value=""/> selects the segmentation
+//  used in reconstruction.
 //====================================================================
 #include "DD4hep/DetFactoryHelper.h"
 #include "DD4hep/Printout.h"

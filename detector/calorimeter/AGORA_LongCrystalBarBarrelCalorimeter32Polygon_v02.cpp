@@ -1,9 +1,9 @@
+// Adapted from CEPCSW tdr25.8.0, Detector/DetCRD/src/Calorimeter/LongCrystalBarBarrelCalorimeter32Polygon_v02.cpp
+
 //==========================================================================
 // LongCrystalBarBarrelCalorimeter32Polygon_v02 implementation
 //--------------------------------------------------------------------------
-// Author: Song Weizheng, IHEP
-//--------------------------------------------------------------------------
-// Data: 2024.7.1
+// Original CEPCSW driver by Song Weizheng (IHEP), 1 July 2024.
 //==========================================================================
 
 #include "DD4hep/DetFactoryHelper.h"

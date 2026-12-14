@@ -1,4 +1,4 @@
-// AGORA tracking geometry; adapted from CEPCSW tdr25.8.0, Tracker/ITK_EndCap_v01.cpp.
+// Adapted from CEPCSW tdr25.8.0, Detector/DetCRD/src/Tracker/ITK_EndCap_v01.cpp
 #include "AGORATrackerData.h"
 #include "DD4hep/DetFactoryHelper.h"
 #include "DDRec/Surface.h"

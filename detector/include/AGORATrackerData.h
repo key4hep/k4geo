@@ -1,3 +1,4 @@
+// Adapted from CEPCSW tdr25.8.0, Detector/DetIdentifier/include/DetIdentifier/CEPCDetectorData.h
 //==========================================================================
 //  AIDA Detector description implementation
 //--------------------------------------------------------------------------
@@ -6,8 +7,6 @@
 //
 // For the licensing terms see $DD4hepINSTALL/LICENSE.
 // For the list of contributors see $DD4hepINSTALL/doc/CREDITS.
-//
-// Author     :
 //
 //==========================================================================
 #ifndef AGORA_TRACKER_DATA_H
@@ -26,7 +25,6 @@ using dd4hep::rec::ZPlanarStruct;
 /** Simple data structure with key parameters for
  *  reconstruction of a cylindrical detector
  *
- * @author
  * @date Sep, 02 2024
  * @version $Id: $
  */
@@ -103,7 +101,6 @@ inline std::ostream& operator<<(std::ostream& io, const CylindricalData& d) {
 /** Simple data structure with key parameters for
  *  reconstruction of a composite of cylindrical and planar detector
  *
- * @author
  * @date Sep, 02 2024
  * @version $Id: $
  */
@@ -166,7 +163,6 @@ inline std::ostream& operator<<(std::ostream& io, const CompositeData& d) {
 /** Simple data structure with key parameters for
  *  zdisk by multi rings
  *
- * @author
  * @date Feb, 26, 2025
  * @version $Id: $
  */

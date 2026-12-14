@@ -1,4 +1,4 @@
-// AGORA tracking geometry; adapted from CEPCSW tdr25.8.0, Other/CRDBeamPipe_v01_geo.cpp.
+// Adapted from CEPCSW tdr25.8.0, Detector/DetCRD/src/Other/CRDBeamPipe_v01_geo.cpp
 //====================================================================
 // CepC BeamPipe models in DD4hep
 //--------------------------------------------------------------------

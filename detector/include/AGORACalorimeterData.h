@@ -1,8 +1,8 @@
+// Adapted from CEPCSW tdr25.8.0, Detector/DetIdentifier/include/DetIdentifier/CEPCDetectorData.h
 //==========================================================================
-// Adapted from CEPCSW tdr25.8.0 DetIdentifier/CEPCDetectorData.h.
 // Copyright (C) Organisation europeenne pour la Recherche nucleaire (CERN).
 // All rights reserved. For licensing terms see $DD4hepINSTALL/LICENSE.
-// ECAL metadata author: Weizheng Song, November 20, 2024.
+// Original ECAL metadata by Weizheng Song, 20 November 2024.
 //==========================================================================
 #ifndef K4GEO_AGORA_CALORIMETER_DATA_H
 #define K4GEO_AGORA_CALORIMETER_DATA_H

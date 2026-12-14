@@ -1,7 +1,9 @@
+// Adapted from CEPCSW tdr25.8.0, Detector/DetCEPCv4/src/calorimeter/SHcalSc04_Endcaps_v02.cpp
+
 //================================================================================
 // Description — End-Cap AHCAL
 //--------------------------------------------------------------------------------
-// Author: Ji-Yuan CHEN (SJTU; jy_chen@sjtu.edu.cn)
+// Original endcap driver by Ji-Yuan CHEN (SJTU, jy_chen@sjtu.edu.cn).
 //--------------------------------------------------------------------------------
 //
 // End-cap AHCAL with 40×40×3 mm³ scintillator tiles.

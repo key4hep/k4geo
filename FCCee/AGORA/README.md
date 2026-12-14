@@ -18,6 +18,14 @@ The installed headers `k4geo/AGORATrackerData.h` and
 `k4geo/AGORACalorimeterData.h` provide reconstruction metadata for the
 vertex detector, inner tracker endcaps and ECAL endcaps.
 
+## Source credits
+
+The names in the driver histories and compact XML `author` fields credit the
+original components and their earlier revisions. For example, S. Lu wrote
+the original DD4hep HCAL barrel driver and F. Gaede added support for multiple
+segmentations in v04. The AGORA port uses the CEPCSW version of that driver
+and registers it as `AGORA_SHcalSc04_Barrel_v04` in k4geo.
+
 ## FCC-ee machine-detector interface
 
 The FCC-ee entry uses k4geo's [shared dimensions and materials](../MDI/compact/MDI_o1_ShapeBased_v01/MDI_Dimensions_Materials_o1_v01.xml),

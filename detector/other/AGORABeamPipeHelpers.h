@@ -1,3 +1,5 @@
+// Adapted from CEPCSW tdr25.8.0, Detector/DetCRD/src/Other/OtherDetectorHelpers.h
+
 #ifndef AGORA_BEAM_PIPE_HELPERS_H
 #define AGORA_BEAM_PIPE_HELPERS_H 1
 

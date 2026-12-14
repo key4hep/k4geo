@@ -1,11 +1,6 @@
-// AGORA tracking geometry; adapted from CEPCSW tdr25.8.0, Tracker/TPC_ModularEndcap_o1_v01.cpp.
-/*********************************************************************
- * Author           : Lan-sx & origin author: F. Gaede, Desy
- * Email            : shexin@ihep.ac.cn
- * Last modified    : 2024-06-02 20:37
- * Filename         : TPC_ModularEndcap_o1_v01.cpp
- * Description      :
- * ******************************************************************/
+// Adapted from CEPCSW tdr25.8.0, Detector/DetCRD/src/Tracker/TPC_ModularEndcap_o1_v01.cpp
+// Original DD4hep TPC driver by F. Gaede (DESY).
+// CEPCSW source author Lan-sx (shexin@ihep.ac.cn), last updated 2 June 2024.
 
 #include "DD4hep/DD4hepUnits.h"
 #include "DD4hep/DetFactoryHelper.h"
@@ -43,10 +38,9 @@ using dd4hep::rec::volSurfaceList;
  * - implemented new GEAR interface -- K. Harder, T. Pinto Jayawardena                2007-07-31
  * - TPC10 implemented readout within the Gas volume and layered inner and outer wall -- SJA -- 2010-11-19
  *
- *  @author: F.Gaede, DESY, Nov 2013
- *
- * - Modular Endcap TPC Geo implemention for CEPC TDR TPC
- *  @author: X.She, IHEP, May 2024
+ * DD4hep and CEPCSW history
+ * - F. Gaede (DESY) ported the TPC driver to DD4hep in November 2013.
+ * - X. She (IHEP) implemented the CEPC TDR modular endcap in May 2024.
  */
 
 static Ref_t create_element(Detector& theDetector, xml_h e, SensitiveDetector sens) {

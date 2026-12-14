@@ -1,8 +1,8 @@
-// AGORA tracking geometry; adapted from CEPCSW tdr25.8.0, Tracker/SiTrackerComposite_v03_geo.cpp.
+// Adapted from CEPCSW tdr25.8.0, Detector/DetCRD/src/Tracker/SiTrackerComposite_v03_geo.cpp
 //====================================================================
 //  cepcgeo - CEPC silicon detector models in DD4hep
 //--------------------------------------------------------------------
-//  Chengdong FU and Tianyuan ZHANG, IHEP
+//  CEPCSW composite tracker driver by Chengdong FU and Tianyuan ZHANG (IHEP).
 //  email: fucd@ihep.ac.cn
 //  $Id$
 //====================================================================
@@ -37,7 +37,7 @@ using dd4hep::rec::ZPlanarData;
 
 /** Construction of the VXD detector, ported from Mokka driver SIT_Simple_Pixel.cc
  *
- *  Mokka History:
+ *  Driver history before the AGORA port (Mokka, DD4hep and CEPCSW)
  *  Feb 7th 2011, Steve Aplin - original version
  *  F.Gaede, DESY, Jan 2014   - dd4hep SIT pixel
  *  Hao Zeng, IHEP, July 2021

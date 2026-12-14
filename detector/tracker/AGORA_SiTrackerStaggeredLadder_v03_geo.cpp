@@ -1,8 +1,8 @@
-// AGORA tracking geometry; adapted from CEPCSW tdr25.8.0, Tracker/SiTrackerStaggeredLadder_v03_geo.cpp.
+// Adapted from CEPCSW tdr25.8.0, Detector/DetCRD/src/Tracker/SiTrackerStaggeredLadder_v03_geo.cpp
 //====================================================================
 //  cepcgeo - CEPC silicon tracker detector models in DD4hep
 //--------------------------------------------------------------------
-//  FU Chengdong, IHEP
+//  CEPCSW staggered ladder driver by FU Chengdong (IHEP), January 2025.
 //  email: fucd@ihep.ac.cn
 //  $Id$
 //====================================================================
@@ -53,7 +53,6 @@ using dd4hep::rec::ZPlanarData;
  *    | |               | |
  *    | |_______________| |
  *    |_________s_ _______|
- *  @author FU Chengdong, IHEP, Jan 2025
  */
 static dd4hep::Ref_t create_element(dd4hep::Detector& theDetector, xml_h e, dd4hep::SensitiveDetector sens) {
 

@@ -1,3 +1,5 @@
+// Adapted from CEPCSW tdr25.8.0, Detector/DetCRD/src/Calorimeter/LongCrystalBarEndcapCalorimeter_v04.cpp
+
 #include "AGORACalorimeterData.h"
 #include "DD4hep/DetFactoryHelper.h"
 #include "DD4hep/DetType.h"
