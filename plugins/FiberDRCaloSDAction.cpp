@@ -75,6 +75,9 @@ namespace sim {
       return i;
     }
 
+    // index of the "c" (Cherenkov/scintillation) field in the readout, set in defineCollections()
+    std::size_t fCerenFieldIndex = 0;
+
     // default constructor
     DRCData() : fWavBin(120), fTimeBin(2000), fWavlenStart(900.), fWavlenEnd(300.), fTimeStart(-100.), fTimeEnd(100.) {
       fWavlenStep = (fWavlenStart - fWavlenEnd) / (float)fWavBin;
@@ -106,6 +109,7 @@ namespace sim {
   void Geant4SensitiveAction<DRCData>::defineCollections() {
     std::string readout_name = m_sensitive.readout().name();
     m_collectionID = defineCollection<Geant4DRCalorimeter::Hit>(m_sensitive.readout().name());
+    m_userData.fCerenFieldIndex = m_segmentation->decoder()->index("c");
     std::cout << "defineCollection Geant4DRCalorimeter readout_name   : " << readout_name << std::endl;
     std::cout << "defineCollection Geant4DRCalorimeter m_collectionID : " << m_collectionID << std::endl;
 
@@ -184,7 +188,8 @@ namespace sim {
 
       // retrieve cellID and distinguish Cherenkov & scintillation fibers
       auto cID = m_segmentation->cellID(loc, glob, volID);
-      auto ceren = static_cast<dd4hep::DDSegmentation::VolumeID>(m_segmentation->decoder()->get(cID, "c"));
+      auto ceren = static_cast<dd4hep::DDSegmentation::VolumeID>(
+          m_segmentation->decoder()->get(cID, m_userData.fCerenFieldIndex));
       bool IsCeren = static_cast<bool>(ceren);
 
       Geant4HitCollection* coll = collection(m_collectionID);
