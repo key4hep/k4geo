@@ -60,7 +60,9 @@ namespace DDSegmentation {
 
   /// determine the local based on the cell ID
   Vector3D FCCSWGridRhoPhiTheta_k4geo::position(const CellID& cID) const {
-    return positionFromRThetaPhi(rho(cID) * std::sin(theta(cID)), theta(cID), phi(cID));
+    const double lTheta = theta(cID);
+    const double sinTheta = std::sin(lTheta);
+    return positionFromRThetaPhi(rho(cID, sinTheta) * sinTheta, lTheta, phi(cID));
   }
 
   /// determine the cell ID based on the position
@@ -113,9 +115,10 @@ namespace DDSegmentation {
   }
 
   /// determine the distance to IP rho based on the cell ID
-  double FCCSWGridRhoPhiTheta_k4geo::rho(const CellID cID) const {
+  double FCCSWGridRhoPhiTheta_k4geo::rho(const CellID cID) const { return rho(cID, std::sin(theta(cID))); }
+
+  double FCCSWGridRhoPhiTheta_k4geo::rho(const CellID cID, double sinTheta) const {
     CellID rhoValue = decoder()->get(cID, m_rhoIndex);
-    double m_theta = theta(cID);
 
     // dd4hep::Segmentation::binToPosition: bin * cellSize + offset;
 
@@ -127,9 +130,9 @@ namespace DDSegmentation {
     // "<<0.5*(m_rhoBins[rhoValue] + m_rhoBins[rhoValue+1])<<std::endl;
 
     if (m_rhoBins.size() < 2)
-      return binToPosition(rhoValue, m_grid_rho, m_offsetR / std::sin(m_theta) + m_grid_rho / 2.);
+      return binToPosition(rhoValue, m_grid_rho, m_offsetR / sinTheta + m_grid_rho / 2.);
     else
-      return m_offsetR / std::sin(m_theta) + 0.5 * (m_rhoBins[rhoValue] + m_rhoBins[rhoValue + 1]);
+      return m_offsetR / sinTheta + 0.5 * (m_rhoBins[rhoValue] + m_rhoBins[rhoValue + 1]);
   }
 
   int FCCSWGridRhoPhiTheta_k4geo::wrapPhiBin(int bin) const {
@@ -156,6 +159,14 @@ namespace DDSegmentation {
 
   void FCCSWGridRhoPhiTheta_k4geo::neighboursInWindow(const CellID& cID, std::set<CellID>& neighbours, int rPhi,
                                                       int rTheta, int rRho) const {
+    std::vector<CellID> window;
+    neighboursInWindow(cID, window, rPhi, rTheta, rRho);
+    neighbours.insert(window.begin(), window.end());
+  }
+
+  void FCCSWGridRhoPhiTheta_k4geo::neighboursInWindow(const CellID& cID, std::vector<CellID>& neighbours, int rPhi,
+                                                      int rTheta, int rRho) const {
+    neighbours.clear();
     const int phiBin = static_cast<int>(decoder()->get(cID, m_phiIndex));
     const int thetaBin = static_cast<int>(decoder()->get(cID, m_thetaIndex));
     const int rhoBin = static_cast<int>(decoder()->get(cID, m_rhoIndex));
@@ -218,10 +229,12 @@ namespace DDSegmentation {
           decoder()->set(neighbour, m_rhoIndex, r);
           // A phi window wider than the full circle wraps back onto the cell itself.
           if (neighbour != base)
-            neighbours.insert(neighbour);
+            neighbours.push_back(neighbour);
         }
       }
     }
+    std::sort(neighbours.begin(), neighbours.end());
+    neighbours.erase(std::unique(neighbours.begin(), neighbours.end()), neighbours.end());
   }
 
 } // namespace DDSegmentation

@@ -51,6 +51,11 @@ namespace DDSegmentation {
      *  theta do not.  The cell itself is never added.
      */
     void neighboursInWindow(const CellID& cellID, std::set<CellID>& neighbours, int rPhi, int rTheta, int rRho) const;
+    /** Same window, returned in a vector (cleared first) in ascending cellID order, i.e. the
+     *  order of the std::set version, without allocating per neighbour.
+     */
+    void neighboursInWindow(const CellID& cellID, std::vector<CellID>& neighbours, int rPhi, int rTheta,
+                            int rRho) const;
 
     /// First/last theta bin inside the physical coverage [min_theta, max_theta] (and the theta field range).
     int firstThetaBin() const;
@@ -73,6 +78,8 @@ namespace DDSegmentation {
   protected:
     /// Get rho from cellID
     double rho(const CellID cID) const;
+    /// Get rho from cellID, given sin(theta) of the cell
+    double rho(const CellID cID, double sinTheta) const;
 
   private:
     /// Clear all CellID fields except system, phi, theta and rho when enabled.
