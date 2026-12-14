@@ -36,8 +36,6 @@ static dd4hep::Ref_t create_detector(dd4hep::Detector& theDetector, xml_h e, dd4
   double radius_outer = theDetector.constant<double>("ecalbarrel_outer_radius");
   double length_z = theDetector.constant<double>("ecalbarrel_zlength");
 
-  double X024 = theDetector.constant<double>("ecalbarrel_24X0");
-
   int Nlayers = theDetector.constant<double>("ecalbarrel_layer");
   int n_module = theDetector.constant<double>("ecalbarrel_phimodule_number");
   int Nblock_z = theDetector.constant<double>("ecalbarrel_Zmodule_number");
@@ -163,7 +161,6 @@ static dd4hep::Ref_t create_detector(dd4hep::Detector& theDetector, xml_h e, dd4
 
   double dead_material_l = dead_material_p + electronics;
   double dead_material_r = dead_material_n + electronics;
-  double dead_material_z = dead_material_zz + electronics;
 
   dd4hep::Trap left_trap(pZ, size_posi_crystal, dead_material_p + size_posi_crystal * tan(alice_angle),
                          (dead_material_p));
@@ -236,10 +233,8 @@ static dd4hep::Ref_t create_detector(dd4hep::Detector& theDetector, xml_h e, dd4
 
   dd4hep::Volume backPlate("back_plate", dd4hep::Box(back_plate * 13, back_plate * 13, back_plate / 2), mat_PCB);
   backPlate.setVisAttributes(theDetector, "GrayVis");
-  std::string blockname = "back_plate_positive";
-  dd4hep::DetElement sd(stavedet, blockname, detid);
-  dd4hep::PlacedVolume plv = subtrap_positive_vol.placeVolume(backPlate, Position(0, 0, dim_z_p - back_plate / 2));
-  sd.setPlacement(plv);
+  dd4hep::DetElement backPlateDet(stavedet, "back_plate_positive", detid);
+  backPlateDet.setPlacement(subtrap_positive_vol.placeVolume(backPlate, Position(0, 0, dim_z_p - back_plate / 2)));
   // maybe posi and nega bakplate height is different!!!
 
   for (int ilayer = 0; ilayer < Nlayers; ilayer = ilayer + 1) {

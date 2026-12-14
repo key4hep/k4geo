@@ -73,11 +73,6 @@ static Ref_t create_detector(Detector& theDetector, xml_h element, SensitiveDete
 
   DetElement stave_det("module0stave0part0", det_id);
 
-  double EcalEndcap_inner_radius = theDetector.constant<double>("Ecal_endcap_inner_radius");
-  double EcalEndcap_outer_radius = theDetector.constant<double>("Ecal_endcap_outer_radius");
-  double EcalEndcap_min_z = theDetector.constant<double>("Ecal_endcap_zmin");
-  double EcalEndcap_max_z = theDetector.constant<double>("Ecal_endcap_zmax");
-
   double EcalEndcap_carbonfiber_thickness = theDetector.constant<double>("Ecal_endcap_carbonfiber_thickness");
   double EcalEndcap_cu_thickness = theDetector.constant<double>("Ecal_endcap_cu_thickness");
   double EcalEndcap_electronics_thickness = theDetector.constant<double>("Ecal_endcap_electronics_thickness");
@@ -117,11 +112,6 @@ static Ref_t create_detector(Detector& theDetector, xml_h element, SensitiveDete
   double EndcapModule_center_pos_x = 0;
   double EndcapModule_center_pos_y = 0;
   double EndcapModule_center_pos_z = 0;
-
-  int all_module0 = 0;
-  int all_module1 = 0;
-  int all_module2 = 0;
-  int all_module3 = 0;
 
   for (xml_coll_t c(x_det.child(_U(dimensions)), _U(dimensions)); c; ++c) {
     xml_comp_t l(c);
@@ -234,8 +224,6 @@ static Ref_t create_detector(Detector& theDetector, xml_h element, SensitiveDete
                               ? envelopeVolTrapRight_name + _toString(2, "_Layer%d")
                               : envelopeVolPrism_name + _toString(3, "_Layer%d");
       DetElement layer(stave_det, layer_name, det_id);
-      Material layer_material = theDetector.material(x_layer.materialStr());
-      string hardware_name = layer_name + "_hardware";
 
       if (module_type == 0 || module_type == 20) { // for cube first place bar then place layer
         double rot_layer = 0;
@@ -245,6 +233,7 @@ static Ref_t create_detector(Detector& theDetector, xml_h element, SensitiveDete
 
         Volume layer_vol(layer_name, Box(active_layer_dim_x, active_layer_dim_y, active_layer_dim_z), mat_Air);
 
+        const string hardware_name = layer_name + "_hardware";
         Volume hardware_vol(hardware_name, Box(active_layer_dim_x, layer_thickness / 2.0, layer_thickness / 2.0),
                             mat_Air);
         Volume esr_vol(hardware_name + "_ESR",
@@ -277,26 +266,24 @@ static Ref_t create_detector(Detector& theDetector, xml_h element, SensitiveDete
         electronics_vol.setVisAttributes(theDetector, "RedVis");
         cooling_vol.setVisAttributes(theDetector, "GreenVis");
 
-        PlacedVolume esr_phv = hardware_vol.placeVolume(esr_vol, Position(0, 0, 0));
-        PlacedVolume crystal_phv = esr_vol.placeVolume(crystal_vol, Position(0, 0, 0));
-        PlacedVolume sipm_phv_left = hardware_vol.placeVolume(
-            sipm_vol, Position(active_layer_dim_x - EcalEndcap_cu_thickness - EcalEndcap_electronics_thickness -
-                                   EcalEndcap_sipm_thickness / 2.0,
-                               0, 0));
-        PlacedVolume sipm_phv_right = hardware_vol.placeVolume(
-            sipm_vol, Position(-active_layer_dim_x + EcalEndcap_cu_thickness + EcalEndcap_electronics_thickness +
-                                   EcalEndcap_sipm_thickness / 2.0,
-                               0, 0));
-        PlacedVolume electronics_phv_left = hardware_vol.placeVolume(
+        hardware_vol.placeVolume(esr_vol, Position(0, 0, 0));
+        esr_vol.placeVolume(crystal_vol, Position(0, 0, 0));
+        hardware_vol.placeVolume(sipm_vol,
+                                 Position(active_layer_dim_x - EcalEndcap_cu_thickness -
+                                              EcalEndcap_electronics_thickness - EcalEndcap_sipm_thickness / 2.0,
+                                          0, 0));
+        hardware_vol.placeVolume(sipm_vol,
+                                 Position(-active_layer_dim_x + EcalEndcap_cu_thickness +
+                                              EcalEndcap_electronics_thickness + EcalEndcap_sipm_thickness / 2.0,
+                                          0, 0));
+        hardware_vol.placeVolume(
             electronics_vol,
             Position(active_layer_dim_x - EcalEndcap_cu_thickness - EcalEndcap_electronics_thickness / 2.0, 0, 0));
-        PlacedVolume electronics_phv_right = hardware_vol.placeVolume(
+        hardware_vol.placeVolume(
             electronics_vol,
             Position(-active_layer_dim_x + EcalEndcap_cu_thickness + EcalEndcap_electronics_thickness / 2.0, 0, 0));
-        PlacedVolume cooling_phv_left =
-            hardware_vol.placeVolume(cooling_vol, Position(active_layer_dim_x - EcalEndcap_cu_thickness / 2.0, 0, 0));
-        PlacedVolume cooling_phv_right =
-            hardware_vol.placeVolume(cooling_vol, Position(-active_layer_dim_x + EcalEndcap_cu_thickness / 2.0, 0, 0));
+        hardware_vol.placeVolume(cooling_vol, Position(active_layer_dim_x - EcalEndcap_cu_thickness / 2.0, 0, 0));
+        hardware_vol.placeVolume(cooling_vol, Position(-active_layer_dim_x + EcalEndcap_cu_thickness / 2.0, 0, 0));
 
         for (int ihardware = 0; ihardware < int(active_layer_dim_y * 2 / layer_thickness); ihardware++) {
           DetElement hardware(layer, _toString(ihardware, "hardware%d"), det_id);
@@ -458,26 +445,24 @@ static Ref_t create_detector(Detector& theDetector, xml_h element, SensitiveDete
                                Box(EcalEndcap_cu_thickness / 2.0, layer_thickness / 2.0, layer_thickness / 2.0),
                                mat_Cu);
             crystal_vol.setSensitiveDetector(sens);
-            PlacedVolume esr_phv = hardware_vol.placeVolume(esr_vol, Position(0, 0, 0));
-            PlacedVolume crystal_phv = esr_vol.placeVolume(crystal_vol, Position(0, 0, 0));
-            PlacedVolume sipm_phv_left = hardware_vol.placeVolume(
-                sipm_vol, Position(hardware_x - EcalEndcap_cu_thickness - EcalEndcap_electronics_thickness -
-                                       EcalEndcap_sipm_thickness / 2.0,
-                                   0, 0));
-            PlacedVolume sipm_phv_right = hardware_vol.placeVolume(
-                sipm_vol, Position(-hardware_x + EcalEndcap_cu_thickness + EcalEndcap_electronics_thickness +
-                                       EcalEndcap_sipm_thickness / 2.0,
-                                   0, 0));
-            PlacedVolume electronics_phv_left = hardware_vol.placeVolume(
+            hardware_vol.placeVolume(esr_vol, Position(0, 0, 0));
+            esr_vol.placeVolume(crystal_vol, Position(0, 0, 0));
+            hardware_vol.placeVolume(sipm_vol,
+                                     Position(hardware_x - EcalEndcap_cu_thickness - EcalEndcap_electronics_thickness -
+                                                  EcalEndcap_sipm_thickness / 2.0,
+                                              0, 0));
+            hardware_vol.placeVolume(sipm_vol,
+                                     Position(-hardware_x + EcalEndcap_cu_thickness + EcalEndcap_electronics_thickness +
+                                                  EcalEndcap_sipm_thickness / 2.0,
+                                              0, 0));
+            hardware_vol.placeVolume(
                 electronics_vol,
                 Position(hardware_x - EcalEndcap_cu_thickness - EcalEndcap_electronics_thickness / 2.0, 0, 0));
-            PlacedVolume electronics_phv_right = hardware_vol.placeVolume(
+            hardware_vol.placeVolume(
                 electronics_vol,
                 Position(-hardware_x + EcalEndcap_cu_thickness + EcalEndcap_electronics_thickness / 2.0, 0, 0));
-            PlacedVolume cooling_phv_left =
-                hardware_vol.placeVolume(cooling_vol, Position(hardware_x - EcalEndcap_cu_thickness / 2.0, 0, 0));
-            PlacedVolume cooling_phv_right =
-                hardware_vol.placeVolume(cooling_vol, Position(-hardware_x + EcalEndcap_cu_thickness / 2.0, 0, 0));
+            hardware_vol.placeVolume(cooling_vol, Position(hardware_x - EcalEndcap_cu_thickness / 2.0, 0, 0));
+            hardware_vol.placeVolume(cooling_vol, Position(-hardware_x + EcalEndcap_cu_thickness / 2.0, 0, 0));
             layer_vol.setVisAttributes(theDetector, "SeeThrough");
             hardware_vol.setVisAttributes(theDetector, "SeeThrough");
             esr_vol.setVisAttributes(theDetector, "CyanVis");
@@ -508,28 +493,26 @@ static Ref_t create_detector(Detector& theDetector, xml_h element, SensitiveDete
                                Box(layer_thickness / 2.0, EcalEndcap_cu_thickness / 2.0, layer_thickness / 2.0),
                                mat_Cu);
             crystal_vol.setSensitiveDetector(sens);
-            PlacedVolume esr_phv = hardware_vol.placeVolume(esr_vol, Position(0, 0, 0));
-            PlacedVolume crystal_phv = esr_vol.placeVolume(crystal_vol, Position(0, 0, 0));
-            PlacedVolume sipm_phv_left = hardware_vol.placeVolume(
-                sipm_vol, Position(0,
-                                   hardware_y - EcalEndcap_cu_thickness - EcalEndcap_electronics_thickness -
-                                       EcalEndcap_sipm_thickness / 2.0,
-                                   0));
-            PlacedVolume sipm_phv_right = hardware_vol.placeVolume(
-                sipm_vol, Position(0,
-                                   -hardware_y + EcalEndcap_cu_thickness + EcalEndcap_electronics_thickness +
-                                       EcalEndcap_sipm_thickness / 2.0,
-                                   0));
-            PlacedVolume electronics_phv_left = hardware_vol.placeVolume(
+            hardware_vol.placeVolume(esr_vol, Position(0, 0, 0));
+            esr_vol.placeVolume(crystal_vol, Position(0, 0, 0));
+            hardware_vol.placeVolume(sipm_vol,
+                                     Position(0,
+                                              hardware_y - EcalEndcap_cu_thickness - EcalEndcap_electronics_thickness -
+                                                  EcalEndcap_sipm_thickness / 2.0,
+                                              0));
+            hardware_vol.placeVolume(sipm_vol,
+                                     Position(0,
+                                              -hardware_y + EcalEndcap_cu_thickness + EcalEndcap_electronics_thickness +
+                                                  EcalEndcap_sipm_thickness / 2.0,
+                                              0));
+            hardware_vol.placeVolume(
                 electronics_vol,
                 Position(0, hardware_y - EcalEndcap_cu_thickness - EcalEndcap_electronics_thickness / 2.0, 0));
-            PlacedVolume electronics_phv_right = hardware_vol.placeVolume(
+            hardware_vol.placeVolume(
                 electronics_vol,
                 Position(0, -hardware_y + EcalEndcap_cu_thickness + EcalEndcap_electronics_thickness / 2.0, 0));
-            PlacedVolume cooling_phv_left =
-                hardware_vol.placeVolume(cooling_vol, Position(0, hardware_y - EcalEndcap_cu_thickness / 2.0, 0));
-            PlacedVolume cooling_phv_right =
-                hardware_vol.placeVolume(cooling_vol, Position(0, -hardware_y + EcalEndcap_cu_thickness / 2.0, 0));
+            hardware_vol.placeVolume(cooling_vol, Position(0, hardware_y - EcalEndcap_cu_thickness / 2.0, 0));
+            hardware_vol.placeVolume(cooling_vol, Position(0, -hardware_y + EcalEndcap_cu_thickness / 2.0, 0));
             layer_vol.setVisAttributes(theDetector, "SeeThrough");
             hardware_vol.setVisAttributes(theDetector, "SeeThrough");
             esr_vol.setVisAttributes(theDetector, "CyanVis");
@@ -559,26 +542,24 @@ static Ref_t create_detector(Detector& theDetector, xml_h element, SensitiveDete
                                Box(layer_thickness / 2.0, layer_thickness / 2.0, EcalEndcap_cu_thickness / 2.0),
                                mat_Cu);
             crystal_vol.setSensitiveDetector(sens);
-            PlacedVolume esr_phv = hardware_vol.placeVolume(esr_vol, Position(0, 0, 0));
-            PlacedVolume crystal_phv = esr_vol.placeVolume(crystal_vol, Position(0, 0, 0));
-            PlacedVolume sipm_phv_left = hardware_vol.placeVolume(
-                sipm_vol, Position(0, 0,
-                                   hardware_z - EcalEndcap_cu_thickness - EcalEndcap_electronics_thickness -
-                                       EcalEndcap_sipm_thickness / 2.0));
-            PlacedVolume sipm_phv_right = hardware_vol.placeVolume(
-                sipm_vol, Position(0, 0,
-                                   -hardware_z + EcalEndcap_cu_thickness + EcalEndcap_electronics_thickness +
-                                       EcalEndcap_sipm_thickness / 2.0));
-            PlacedVolume electronics_phv_left = hardware_vol.placeVolume(
+            hardware_vol.placeVolume(esr_vol, Position(0, 0, 0));
+            esr_vol.placeVolume(crystal_vol, Position(0, 0, 0));
+            hardware_vol.placeVolume(sipm_vol,
+                                     Position(0, 0,
+                                              hardware_z - EcalEndcap_cu_thickness - EcalEndcap_electronics_thickness -
+                                                  EcalEndcap_sipm_thickness / 2.0));
+            hardware_vol.placeVolume(sipm_vol,
+                                     Position(0, 0,
+                                              -hardware_z + EcalEndcap_cu_thickness + EcalEndcap_electronics_thickness +
+                                                  EcalEndcap_sipm_thickness / 2.0));
+            hardware_vol.placeVolume(
                 electronics_vol,
                 Position(0, 0, hardware_z - EcalEndcap_cu_thickness - EcalEndcap_electronics_thickness / 2.0));
-            PlacedVolume electronics_phv_right = hardware_vol.placeVolume(
+            hardware_vol.placeVolume(
                 electronics_vol,
                 Position(0, 0, -hardware_z + EcalEndcap_cu_thickness + EcalEndcap_electronics_thickness / 2.0));
-            PlacedVolume cooling_phv_left =
-                hardware_vol.placeVolume(cooling_vol, Position(0, 0, hardware_z - EcalEndcap_cu_thickness / 2.0));
-            PlacedVolume cooling_phv_right =
-                hardware_vol.placeVolume(cooling_vol, Position(0, 0, -hardware_z + EcalEndcap_cu_thickness / 2.0));
+            hardware_vol.placeVolume(cooling_vol, Position(0, 0, hardware_z - EcalEndcap_cu_thickness / 2.0));
+            hardware_vol.placeVolume(cooling_vol, Position(0, 0, -hardware_z + EcalEndcap_cu_thickness / 2.0));
             layer_vol.setVisAttributes(theDetector, "SeeThrough");
             hardware_vol.setVisAttributes(theDetector, "SeeThrough");
             esr_vol.setVisAttributes(theDetector, "CyanVis");
@@ -1074,7 +1055,6 @@ static Ref_t create_detector(Detector& theDetector, xml_h element, SensitiveDete
                 .addPhysVolID("type", module_tag)
                 .addPhysVolID("part", part_id)
                 .addPhysVolID("stave", stave_id);
-            all_module0++;
           } else if (module_type == 1 || module_type == 2 || module_type == 21 || module_type == 22) {
             env_phv = envelope.placeVolume(
                 envelopeVolTrapIso,
@@ -1085,7 +1065,6 @@ static Ref_t create_detector(Detector& theDetector, xml_h element, SensitiveDete
                 .addPhysVolID("type", module_tag)
                 .addPhysVolID("part", part_id)
                 .addPhysVolID("stave", stave_id);
-            all_module1++;
           } else if (module_type >= 3 && module_type <= 10) {
             if (sector_num == module_number) {
               continue;
@@ -1099,7 +1078,6 @@ static Ref_t create_detector(Detector& theDetector, xml_h element, SensitiveDete
                   .addPhysVolID("type", module_tag)
                   .addPhysVolID("part", part_id)
                   .addPhysVolID("stave", stave_id);
-              all_module2++;
             }
           } else {
             if (module_id == 0) {
@@ -1119,8 +1097,6 @@ static Ref_t create_detector(Detector& theDetector, xml_h element, SensitiveDete
                 .addPhysVolID("type", module_tag)
                 .addPhysVolID("part", part_id)
                 .addPhysVolID("stave", stave_id);
-
-            all_module3++;
           }
 
           DetElement sd = (module_id == 0 && part_id == 0 && stave_id == 0)
@@ -1133,10 +1109,6 @@ static Ref_t create_detector(Detector& theDetector, xml_h element, SensitiveDete
     }
     endcapID++;
   }
-  // cout<<"EndcapModule0: "<<all_module0<<endl;
-  // cout<<"EndcapModule1: "<<all_module1<<endl;
-  // cout<<"EndcapModule2: "<<all_module2<<endl;
-  // cout<<"EndcapModule3: "<<all_module3<<endl;
 
   sdet.addExtension<agora::ECALSystemInfoData>(ecalSystemInfoData);
   return sdet;
