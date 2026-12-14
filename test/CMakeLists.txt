@@ -211,6 +211,8 @@ function(add_detector_name_checks_for glob_pattern)
   endforeach()
 endfunction()
 
+add_detector_name_checks_for(${CMAKE_CURRENT_SOURCE_DIR}/../FCCee/AGORA/compact/*/AGORA_o?_v??.xml)
+add_detector_name_checks_for(${CMAKE_CURRENT_SOURCE_DIR}/../FCCee/AGORA/compact/*/AGORA_FCCee_o?_v??.xml)
 add_detector_name_checks_for(${CMAKE_CURRENT_SOURCE_DIR}/../FCCee/ILD_FCCee/compact/*/ILD_FCCee_v0?.xml)
 add_detector_name_checks_for(${CMAKE_CURRENT_SOURCE_DIR}/../MuColl/MAIA/compact/*/MAIA_v*.xml)
 add_detector_name_checks_for(${CMAKE_CURRENT_SOURCE_DIR}/../MuColl/MuSIC/compact/*/MuSIC_v*.xml)

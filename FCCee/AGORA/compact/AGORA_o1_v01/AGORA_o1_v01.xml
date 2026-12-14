@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lccdd xmlns:compact="http://www.lcsim.org/schemas/compact/1.0"
+       xmlns:xs="http://www.w3.org/2001/XMLSchema"
+       xs:noNamespaceSchemaLocation="http://www.lcsim.org/schemas/compact/1.0/compact.xsd">
+  <info name="AGORA_o1_v01"
+        title="AGORA detector with solenoid and paraffin endcaps"
+        author=""
+        url="no"
+        status="developing"
+        version="v01">
+    <comment>AGORA geometry ported from TDR_o1_v01, excluding LumiCal.</comment>
+  </info>
+
+  <includes>
+    <gdmlFile  ref="${DD4hepINSTALL}/DDDetectors/compact/elements.xml"/>
+    <gdmlFile  ref="AGORA_materials.xml"/>
+  </includes>
+
+  <define>
+    <constant name="world_size" value="10*m"/>
+    <constant name="world_x" value="world_size"/>
+    <constant name="world_y" value="world_size"/>
+    <constant name="world_z" value="world_size"/>
+
+    <include ref="${DD4hepINSTALL}/DDDetectors/compact/detector_types.xml"/>
+  </define>
+
+  <include ref="AGORA_Dimensions_v01.xml"/>
+
+  <include ref="AGORA_Beampipe_v01_07.xml"/>
+  <include ref="AGORA_VXD_Composite_v01_04.xml"/>
+  <include ref="AGORA_ITK_StaggeredStave_v03_01.xml"/>
+  <include ref="AGORA_ITK_EndCap_v01.xml"/>
+  <!-- use 10 rows clustering version-->
+  <include ref="AGORA_TPC_ModularEndcap_o1_v02.xml"/>
+  <include ref="AGORA_OTKBarrel_v02.xml"/>
+  <include ref="AGORA_OTKEndcap_v02.xml"/>
+
+  <include ref="AGORA_Ecal_Crystal_Barrel_v02_02.xml"/>
+  <include ref="AGORA_Ecal_Crystal_Endcap_v02_02.xml"/>
+  <include ref="AGORA_SHcalGlass_Barrel_v05.xml"/>
+  <include ref="AGORA_SHcalGlass_Endcaps_v01.xml"/>
+
+  <include ref="AGORA_Coil_Simple_v01_03.xml"/>
+  <include ref="AGORA_Muon_Barrel_v01_04.xml"/>
+  <include ref="AGORA_Muon_Endcap_v01_02.xml"/>
+  <include ref="AGORA_ParaffinEndcap_v01_01.xml"/>
+
+  <fields>
+    <field name="InnerSolenoid" type="solenoid"
+           inner_field="Field_nominal_value"
+           outer_field="0"
+           zmax="SolenoidCoil_half_length"
+           inner_radius="SolenoidCoil_center_radius"
+           outer_radius="Solenoid_outer_radius">
+    </field>
+  </fields>
+
+  <plugins>
+    <plugin name="InstallSurfaceManager"/>
+  </plugins>
+
+</lccdd>
