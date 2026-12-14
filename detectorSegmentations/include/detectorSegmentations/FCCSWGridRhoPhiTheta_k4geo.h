@@ -57,6 +57,11 @@ namespace DDSegmentation {
     void neighboursInWindow(const CellID& cellID, std::vector<CellID>& neighbours, int rPhi, int rTheta,
                             int rRho) const;
 
+    /** Positions of several cells (cleared first, same order), identical to calling position() for each.
+     *  Cells sharing a theta or phi bin, as in a neighbour window, share the trigonometry.
+     */
+    void positions(const std::vector<CellID>& cellIDs, std::vector<Vector3D>& positions) const;
+
     /// First/last theta bin inside the physical coverage [min_theta, max_theta] (and the theta field range).
     int firstThetaBin() const;
     int lastThetaBin() const;

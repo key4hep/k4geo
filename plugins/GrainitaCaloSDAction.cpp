@@ -173,22 +173,19 @@ namespace sim {
     cellPosVec.clear();
     responseVec.clear();
 
-    auto addCell = [&](CellID id) {
-      auto pos = m_segmentation->position(id);
-      cellIDvec.push_back(id);
-      // Unit conversion from cm to mm.
-      cellPosVec.push_back(
-          G4ThreeVector(pos.X() / dd4hep::millimeter, pos.Y() / dd4hep::millimeter, pos.Z() / dd4hep::millimeter));
-    };
-
     // The hit cell must stay first: only it receives the truth contribution below.
-    addCell(cellID);
+    cellIDvec.push_back(cellID);
     if (m_userData.useLightResponseFunction) {
       std::vector<CellID>& neighbourIDs = m_userData.neighbourIDs;
       m_userData.segmentation->neighboursInWindow(cellID, neighbourIDs, m_userData.neighborRadius,
                                                   m_userData.neighborRadius, 0);
-      for (const CellID id : neighbourIDs)
-        addCell(id);
+      cellIDvec.insert(cellIDvec.end(), neighbourIDs.begin(), neighbourIDs.end());
+    }
+    // All positions in one call: the cells of the window share the trigonometry of their theta and phi bins.
+    m_userData.segmentation->positions(cellIDvec, m_userData.segmentationPositions);
+    for (const auto& pos : m_userData.segmentationPositions) {
+      // Unit conversion from cm to mm.
+      cellPosVec.emplace_back(pos.X / dd4hep::millimeter, pos.Y / dd4hep::millimeter, pos.Z / dd4hep::millimeter);
     }
 
     // Note: keep cell id for future development: modular segmentation.

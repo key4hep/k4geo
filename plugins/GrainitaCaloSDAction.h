@@ -2,6 +2,7 @@
 #define GRAINITACALOSDACTION_H 1
 
 #include "DDG4/Geant4SensDetAction.h"
+#include "DDSegmentation/Segmentation.h"
 
 #include "G4ThreeVector.hh"
 
@@ -45,6 +46,7 @@ namespace sim {
     std::vector<CellID> cellIDs;
     std::vector<CellID> neighbourIDs;
     std::vector<G4ThreeVector> cellPositions;
+    std::vector<DDSegmentation::Vector3D> segmentationPositions;
     std::vector<G4double> responses;
 
     double lightResponse(double distance) const {
