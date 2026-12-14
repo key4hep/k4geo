@@ -87,11 +87,18 @@ namespace sim {
     if (m_userData.neighborRadius < 0)
       except("neighborRadius must be non-negative, got %d.", m_userData.neighborRadius);
 
-    // Depends only on the steering properties, so compute it once here rather than for every step.
-    m_userData.norm = 1. / std::exp(-1. * m_userData.x0 / m_userData.AttLength);
-
     m_collectionID = defineCollection<Geant4Calorimeter::Hit>(m_collectionName);
     m_userData.rawCollectionID = defineCollection<Geant4Calorimeter::Hit>(m_userData.rawCollectionName);
+  }
+
+  // Function template specialization of Geant4SensitiveAction class.
+  // Begin of event: the light-response normalisation depends only on the steering properties, so compute it
+  // here rather than for every step; doing it per event also picks up properties changed by a macro after
+  // defineCollections().
+  template <>
+  void Geant4SensitiveAction<GrainitaCaloSDData>::begin(G4HCofThisEvent* hce) {
+    Geant4Sensitive::begin(hce);
+    m_userData.norm = 1. / std::exp(-1. * m_userData.x0 / m_userData.AttLength);
   }
 
   // Function template specialization of Geant4SensitiveAction class.
