@@ -87,6 +87,9 @@ namespace sim {
     if (m_userData.neighborRadius < 0)
       except("neighborRadius must be non-negative, got %d.", m_userData.neighborRadius);
 
+    // Depends only on the steering properties, so compute it once here rather than for every step.
+    m_userData.norm = 1. / std::exp(-1. * m_userData.x0 / m_userData.AttLength);
+
     m_collectionID = defineCollection<Geant4Calorimeter::Hit>(m_collectionName);
     m_userData.rawCollectionID = defineCollection<Geant4Calorimeter::Hit>(m_userData.rawCollectionName);
   }
@@ -121,7 +124,6 @@ namespace sim {
     }
 
     auto VolID = volumeID(aStep);
-    m_userData.norm = 1. / std::exp(-1. * m_userData.x0 / m_userData.AttLength);
 
 #ifdef DEBUG
     auto decoder = m_segmentation->decoder();
