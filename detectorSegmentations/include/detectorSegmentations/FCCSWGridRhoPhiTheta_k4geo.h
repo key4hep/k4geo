@@ -54,13 +54,17 @@ namespace DDSegmentation {
     /** Same window, returned in a vector (cleared first) in ascending cellID order, i.e. the
      *  order of the std::set version, without allocating per neighbour.
      */
-    void neighboursInWindow(const CellID& cellID, std::vector<CellID>& neighbours, int rPhi, int rTheta,
-                            int rRho) const;
+    void neighboursInWindow(const CellID& cellID, std::vector<CellID>& window, int rPhi, int rTheta, int rRho) const;
 
     /** Positions of several cells (cleared first, same order), identical to calling position() for each.
-     *  Cells sharing a theta or phi bin, as in a neighbour window, share the trigonometry.
+     *  Cells sharing a theta or phi bin, as in a neighbour window, share the trigonometry: the sines and
+     *  cosines of up to positionsCacheSize distinct theta and phi bins are kept per call.  Bins beyond
+     *  that are recomputed for every cell (still exact, only slower).  A diamond window of radius N spans
+     *  at most 2N+1 bins per axis, so windows up to N = 7 are fully cached.
      */
-    void positions(const std::vector<CellID>& cellIDs, std::vector<Vector3D>& positions) const;
+    void positions(const std::vector<CellID>& cellIDs, std::vector<Vector3D>& cellPositions) const;
+    /// Number of distinct theta (and phi) bins whose trigonometry positions() keeps per call.
+    static constexpr std::size_t positionsCacheSize = 16;
 
     /// First/last theta bin inside the physical coverage [min_theta, max_theta] (and the theta field range).
     int firstThetaBin() const;

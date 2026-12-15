@@ -87,6 +87,12 @@ namespace sim {
              m_segmentation.type().c_str());
     if (m_userData.neighborRadius < 0)
       except("neighborRadius must be non-negative, got %d.", m_userData.neighborRadius);
+    if (m_userData.useLightResponseFunction &&
+        2 * static_cast<std::size_t>(m_userData.neighborRadius) + 1 >
+            dd4hep::DDSegmentation::FCCSWGridRhoPhiTheta_k4geo::positionsCacheSize)
+      warning("neighborRadius %d spans more theta/phi bins than FCCSWGridRhoPhiTheta_k4geo::positions() caches "
+              "(%zu): results are unchanged, but the light-response sharing will be slower.",
+              m_userData.neighborRadius, dd4hep::DDSegmentation::FCCSWGridRhoPhiTheta_k4geo::positionsCacheSize);
 
     m_collectionID = defineCollection<Geant4Calorimeter::Hit>(m_collectionName);
     m_userData.rawCollectionID = defineCollection<Geant4Calorimeter::Hit>(m_userData.rawCollectionName);

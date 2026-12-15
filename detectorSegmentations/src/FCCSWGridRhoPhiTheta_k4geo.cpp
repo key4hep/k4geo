@@ -67,10 +67,12 @@ namespace DDSegmentation {
   }
 
   void FCCSWGridRhoPhiTheta_k4geo::positions(const std::vector<CellID>& cellIDs,
-                                             std::vector<Vector3D>& positions) const {
+                                             std::vector<Vector3D>& cellPositions) const {
     // Same arithmetic as position(), i.e. GridTheta_k4geo::positionFromRThetaPhi(rho * sin(theta), theta, phi)
     // = (r cos(phi), r sin(phi), r cos(theta) / sin(theta)), but the trigonometric functions are evaluated once
     // per theta and per phi bin: a neighbour window spans only a few bins along each axis.
+    // Keep z as r * cos(theta) / sin(theta), not rho * cos(theta): only the same operations as
+    // positionFromRThetaPhi() give results bit-identical to position().
     struct ThetaTrig {
       FieldID bin;
       double sinTheta, cosTheta;
@@ -79,13 +81,13 @@ namespace DDSegmentation {
       FieldID bin;
       double cosPhi, sinPhi;
     };
-    constexpr std::size_t maxCached = 16;
-    std::array<ThetaTrig, maxCached> thetaTrig;
-    std::array<PhiTrig, maxCached> phiTrig;
+    // Bins that do not fit (more than positionsCacheSize distinct ones, see the header) are recomputed.
+    std::array<ThetaTrig, positionsCacheSize> thetaTrig;
+    std::array<PhiTrig, positionsCacheSize> phiTrig;
     std::size_t nTheta = 0, nPhi = 0;
 
-    positions.clear();
-    positions.reserve(cellIDs.size());
+    cellPositions.clear();
+    cellPositions.reserve(cellIDs.size());
     for (const CellID cID : cellIDs) {
       const FieldID thetaBin = decoder()->get(cID, m_thetaIndex);
       const FieldID phiBin = decoder()->get(cID, m_phiIndex);
@@ -100,7 +102,7 @@ namespace DDSegmentation {
       } else {
         const double lTheta = theta(cID);
         t = {thetaBin, std::sin(lTheta), std::cos(lTheta)};
-        if (nTheta < maxCached)
+        if (nTheta < positionsCacheSize)
           thetaTrig[nTheta++] = t;
       }
       PhiTrig p;
@@ -109,11 +111,11 @@ namespace DDSegmentation {
       } else {
         const double lPhi = phi(cID);
         p = {phiBin, std::cos(lPhi), std::sin(lPhi)};
-        if (nPhi < maxCached)
+        if (nPhi < positionsCacheSize)
           phiTrig[nPhi++] = p;
       }
       const double r = rho(cID, t.sinTheta) * t.sinTheta;
-      positions.emplace_back(r * p.cosPhi, r * p.sinPhi, r * t.cosTheta / t.sinTheta);
+      cellPositions.emplace_back(r * p.cosPhi, r * p.sinPhi, r * t.cosTheta / t.sinTheta);
     }
   }
 
@@ -216,9 +218,9 @@ namespace DDSegmentation {
     neighbours.insert(window.begin(), window.end());
   }
 
-  void FCCSWGridRhoPhiTheta_k4geo::neighboursInWindow(const CellID& cID, std::vector<CellID>& neighbours, int rPhi,
+  void FCCSWGridRhoPhiTheta_k4geo::neighboursInWindow(const CellID& cID, std::vector<CellID>& window, int rPhi,
                                                       int rTheta, int rRho) const {
-    neighbours.clear();
+    window.clear();
     const int phiBin = static_cast<int>(decoder()->get(cID, m_phiIndex));
     const int thetaBin = static_cast<int>(decoder()->get(cID, m_thetaIndex));
     const int rhoBin = static_cast<int>(decoder()->get(cID, m_rhoIndex));
@@ -268,12 +270,12 @@ namespace DDSegmentation {
           decoder()->set(neighbour, m_rhoIndex, r);
           // A phi window wider than the full circle wraps back onto the cell itself.
           if (neighbour != base)
-            neighbours.push_back(neighbour);
+            window.push_back(neighbour);
         }
       }
     }
-    std::sort(neighbours.begin(), neighbours.end());
-    neighbours.erase(std::unique(neighbours.begin(), neighbours.end()), neighbours.end());
+    std::sort(window.begin(), window.end());
+    window.erase(std::unique(window.begin(), window.end()), window.end());
   }
 
 } // namespace DDSegmentation
