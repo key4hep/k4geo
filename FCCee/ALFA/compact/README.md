@@ -14,7 +14,8 @@ Readout is achieved with DD4hep::Segmentation FCCSWGridRhoPhiEtaPitch\_k4geo, gr
 Details can be found in [this report](https://indico.cern.ch/event/1683237/#4-simulation-and-performance-s).
 DD4hep implementation summarized in [FullSim working meeting](https://indico.cern.ch/event/1739738/contributions/7323024/attachments/3366638/6041308/FCCFullSim_PR669_20261021.pdf). 
 Note: segmentation is not matched with the quasi-pointing module geometry. 
-
+- Endcap Grainita ECAL: Grainita\_ECAL\_Endcaps\_o1\_v02, with 6 theta rings * 18/36/72 phi modules, placed inside of barrel. A 10 cm gap between barrel and andcap is left for inner-detector services.
+Details can be found in [this report](indico)
 
 
 
