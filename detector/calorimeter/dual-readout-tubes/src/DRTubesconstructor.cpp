@@ -432,6 +432,15 @@ double DRBarrelTubes::DRTubesconstructor::calculate_tower_width(int given_row, b
 
 // Place all tubes which make up the tower
 void DRBarrelTubes::DRTubesconstructor::assemble_tower(Volume& tower_air_volume) {
+  // The tube copy numbers below are unique by construction ((col << 16) | row). DD4hep's copy-number check compares
+  // each new placement by name with all daughters already in the tower, which is O(N^2) in the number of tubes
+  // (~16 s of IDEA_o2 geometry construction). Switch it off while the tubes are placed. DD4hep has no getter for the
+  // setting, so it is switched back on (the DD4hep default) at the end.
+  struct CopyNumberCheckOff {
+    CopyNumberCheckOff() { dd4hep::Volume::enableCopyNumberCheck(false); }
+    ~CopyNumberCheckOff() { dd4hep::Volume::enableCopyNumberCheck(true); }
+  } copy_number_check_off;
+
   // Y-distance of rightangle wall from coordinate system origin
   // Used throughout this function
   double tower_centre_r = m_tower_half_length / std::cos(m_tower_polar_angle);
