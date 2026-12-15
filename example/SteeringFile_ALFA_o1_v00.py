@@ -147,7 +147,7 @@ SIM.action.mapActions = {
             "responseFuncAttLength": 3.4,
             "neighborRadius": 3,
             "fiberAttenuationLength": 1e7,
-            "outerRadius": 2645,
+            "outerRadius": 2640,
         },
     ),
     "Grainita_ECAL_Endcaps_v02": (
@@ -163,7 +163,7 @@ SIM.action.mapActions = {
             "responseFuncAttLength": 3.4,
             "neighborRadius": 3,
             "fiberAttenuationLength": 1e7,
-            "readoutZ": 2843,
+            "readoutZ": 2740,
         },
     ),
 }
