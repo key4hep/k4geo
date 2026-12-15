@@ -55,10 +55,9 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
   // Detector global size, read from the <detector> element (no global constants):
   //   <dimensions rmin rmax zhalf nphi nz theta_edges/>   rmin: inner radius, rmax: maximum allowed outer radius,
   //                                           zhalf: inner half length, nphi / nz: phi sectors / z modules
-  //   theta_edges: theta of the internal module edges at the crystal front face, increasing (number of modules - 1 values)
-  //   nz: number of modules with equal theta steps. Give either theta_edges or nz.
-  //   <crystal material thickness vis/> <backspace thickness/> <tilt angle/>
-  //   <frame material thickness vis/> <wall material thickness vis/>
+  //   theta_edges: theta of the internal module edges at the crystal front face, increasing (number of modules - 1
+  //   values) nz: number of modules with equal theta steps. Give either theta_edges or nz. <crystal material thickness
+  //   vis/> <backspace thickness/> <tilt angle/> <frame material thickness vis/> <wall material thickness vis/>
   xml_dim_t x_dim = x_det.dimensions();
   double innerR = x_dim.rmin();
   double outerR_ref = x_dim.rmax();

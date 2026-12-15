@@ -90,7 +90,7 @@ namespace sim {
     if (m_userData.readoutZ < 0.)
       except("readoutZ must be >= 0 (0: barrel mode with outerRadius), got %g.", m_userData.readoutZ);
 
-    // Only register the hit collection when light response model is turned on. 
+    // Only register the hit collection when light response model is turned on.
     if (m_userData.useLightResponseFunction)
       m_collectionID = defineCollection<Geant4Calorimeter::Hit>(m_collectionName);
     m_userData.rawCollectionID = defineCollection<Geant4Calorimeter::Hit>(m_userData.rawCollectionName);

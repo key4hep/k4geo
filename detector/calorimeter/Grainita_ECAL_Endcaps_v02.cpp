@@ -66,8 +66,8 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
   //   <dimensions zmin ntheta nphi nphi_rings theta_edges/>
   //     nphi: phi modules of every ring; nphi_rings (optional, overrides nphi): one value per ring,
   //     innermost first, e.g. "18 18 36 36 72 72".
-  //     theta_edges: theta of the internal ring edges at the crystal front face, increasing (number of rings - 1 values)
-  //     ntheta: number of rings with equal theta steps. Give either theta_edges or ntheta.
+  //     theta_edges: theta of the internal ring edges at the crystal front face, increasing (number of rings - 1
+  //     values) ntheta: number of rings with equal theta steps. Give either theta_edges or ntheta.
   //   <tilt angle/>   (optional, no tilt if absent)
   //   <crystal material thickness vis> <front rmin rmax/> <back rmin/> </crystal>
   //     front rmax: outer radius at zmin, defines the front edge theta_out = atan(rmax / zmin) of the tilted outer wall
@@ -151,8 +151,9 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
   double outerR_sector_back = z_sector_back * tan(theta_out - module_tilt);
 
   if (innerR_front >= outerR_front || innerR_back >= outerR_sector_back)
-    dd4hep::except("Grainita_ECAL_Endcaps_v02", "Inner radius must be smaller than outer radius (front %g/%g, back %g/%g)",
-                   innerR_front, outerR_front, innerR_back, outerR_sector_back);
+    dd4hep::except("Grainita_ECAL_Endcaps_v02",
+                   "Inner radius must be smaller than outer radius (front %g/%g, back %g/%g)", innerR_front,
+                   outerR_front, innerR_back, outerR_sector_back);
 
   std::cout << "  -- Dimension: |z| " << zmin << " - " << zmax << ", sector |z| " << z_crystal_front << " - "
             << z_sector_back << " (crystal " << crystal_thick << " + back space " << back_space << ")" << std::endl;
@@ -396,8 +397,8 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
 
       if (side > 0) {
         std::cout << "Ring #" << it << ": nphi " << rp.n << ", theta " << theta_edges[it] << " - "
-                  << theta_edges[it + 1] << ", height " << height_module << ", x front " << x_lo_front
-                  << " - " << x_hi_front << ", x back " << x_lo_back << " - " << x_hi_back << std::endl;
+                  << theta_edges[it + 1] << ", height " << height_module << ", x front " << x_lo_front << " - "
+                  << x_hi_front << ", x back " << x_lo_back << " - " << x_hi_back << std::endl;
       }
 
       // Crystal: all four side faces displaced inwards by the normal wall thickness Cseg_thick.
