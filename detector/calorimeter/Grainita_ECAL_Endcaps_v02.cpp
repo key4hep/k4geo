@@ -70,7 +70,7 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
   //     ntheta: number of rings with equal theta steps. Give either theta_edges or ntheta.
   //   <tilt angle/>   (optional, no tilt if absent)
   //   <crystal material thickness vis> <front rmin rmax/> <back rmin/> </crystal>
-  //     front rmax: outer radius at zmin, defines the IP-pointing outer cone theta_out = atan(rmax / zmin)
+  //     front rmax: outer radius at zmin, defines the front edge theta_out = atan(rmax / zmin) of the tilted outer wall
   //   <backspace thickness/>   (optional, no back space if absent)
   //   <wall material thickness vis/>
   //   <plate material thickness vis/>
@@ -144,11 +144,11 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
   double z_sector_back = z_crystal_front + sector_depth;
   double zmax = z_sector_back + Cframe_thick;
 
-  // Outer boundary: IP-pointing cone through the outer radius given at zmin (front face of the front plate).
-  // Outer radii (flat faces) of the stack faces follow from it.
+  // Outer boundary: front edge on the IP ray through the outer radius given at zmin (front face of the front plate),
+  // tilted as the internal theta walls. Outer radii (flat faces) of the stack faces follow from it.
   double theta_out = atan(outerR_front / zmin);
   double outerR_sector_front = z_crystal_front * tan(theta_out);
-  double outerR_sector_back = z_sector_back * tan(theta_out);
+  double outerR_sector_back = z_sector_back * tan(theta_out - module_tilt);
 
   if (innerR_front >= outerR_front || innerR_back >= outerR_sector_back)
     dd4hep::except("Grainita_ECAL_Endcaps_v02", "Inner radius must be smaller than outer radius (front %g/%g, back %g/%g)",
@@ -156,7 +156,7 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
 
   std::cout << "  -- Dimension: |z| " << zmin << " - " << zmax << ", sector |z| " << z_crystal_front << " - "
             << z_sector_back << " (crystal " << crystal_thick << " + back space " << back_space << ")" << std::endl;
-  std::cout << "     outer cone theta_out = " << theta_out << " rad; outer R at zmin " << outerR_front
+  std::cout << "     outer wall front edge theta_out = " << theta_out << " rad; outer R at zmin " << outerR_front
             << ", sector front " << outerR_sector_front << ", sector back " << outerR_sector_back << std::endl;
   std::cout << "     inner R front " << innerR_front << ", back " << innerR_back << ", theta rings " << nModule_theta
             << ", phi modules per ring:";
@@ -202,11 +202,10 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
       theta_edges.push_back(theta_min + i * theta_module);
   }
 
-  // Inner boundary follows the given radii; outer boundary is the IP-pointing cone theta_out (not tilted).
-  // Internal theta walls: front end on the IP ray theta_i at the sector front face, back end on the
-  // IP ray (theta_i - tilt) at the sector back face (as the barrel), i.e. tilted towards larger |cos(theta)|.
+  // Inner boundary follows the given radii. Other theta walls, including the outer boundary:
+  // front end on the IP ray theta_i at the sector front face, back end on the IP ray (theta_i - tilt)
+  // at the sector back face (as the barrel), i.e. tilted towards larger |cos(theta)|.
   Edge inner_edge{innerR_front, (innerR_back - innerR_front) / sector_depth};
-  Edge outer_edge{outerR_sector_front, tan(theta_out)};
   auto wall_at_theta = [&](double theta) {
     double xw_front = z_crystal_front * tan(theta);
     double xw_back = z_sector_back * tan(theta - module_tilt);
@@ -244,7 +243,7 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
   caloData->gap1 = 2. * Cseg_thick; // between theta rings
   caloData->gap2 = 0.;
   caloData->extent[0] = innerR_front; // inner radius at the inner surface
-  caloData->extent[1] = outerR_front; // outer radius at the inner surface (outer cone at zmin)
+  caloData->extent[1] = outerR_front; // outer radius at the inner surface (front plate)
   caloData->extent[2] = zmin;         // inner surface
   caloData->extent[3] = zmax;         // back face of the back plate
   caloData->extent[4] = 0.;
@@ -314,7 +313,7 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
   Assembly EcalEndcapsVol("EcalEndcaps");
 
   // ====== Carbon fiber plates on the front and back faces, shared by both endcaps ====== //
-  // Plate outer radii: the outer cone at the plate face closer to the IP, so the plates stay inside the cone.
+  // Plate outer radii: the outer wall at the plate face closer to the IP, so the plates stay inside the wall.
   // Inner hole follows the innermost ring polygon, outer boundary the outermost ring polygon.
   auto make_plate = [&](const std::string& name, double rmin, double rmax) -> Solid {
     const RingPhi& r_in = ring_phi.front();
@@ -374,7 +373,7 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
     for (int it = 0; it < nModule_theta; it++) {
       const RingPhi& rp = ring_phi[it];
       Edge lo = (it == 0) ? inner_edge : ring_inner_edge(it);
-      Edge hi = (it == nModule_theta - 1) ? outer_edge : theta_wall(it + 1);
+      Edge hi = theta_wall(it + 1);
 
       // Module length along z:
       //  - innermost ring (inner face parallel to the z axis): the crystal thickness;

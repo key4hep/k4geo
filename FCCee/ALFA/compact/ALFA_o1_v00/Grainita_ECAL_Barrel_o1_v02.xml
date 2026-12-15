@@ -38,7 +38,7 @@
 
 
   <detectors>
-    <detector name="Grainita_ECAL_Barrel_v02" type="Grainita_ECAL_Barrel_v02" vis="CaloVis" id ="DetID_ECAL_Barrel" readout="GrainitaEcalBarrelRO" material="MixGrains">
+    <detector name="Grainita_ECAL_Barrel_v02" type="Grainita_ECAL_Barrel_v02" vis="CaloVis" id ="DetID_ECAL_Barrel" readout="GrainitaEcalBarrelRO">
       <type_flags type=" DetType_CALORIMETER + DetType_ELECTROMAGNETIC + DetType_BARREL"/>
 
       <!-- rmin: inner radius, rmax: maximum allowed outer radius, zhalf: inner half length,
@@ -50,16 +50,16 @@
                   <!-- theta_edges="43.815*deg 48.593*deg 54.221*deg 60.805*deg 68.390*deg 76.899*deg 86.076*deg
                                93.924*deg 103.101*deg 111.610*deg 119.195*deg 125.779*deg 131.407*deg 136.185*deg"/> -->
 
-      <!-- Tilt angle in phi and theta (the two barrel end walls are not tilted) -->
+      <!-- Tilt angle in phi and theta -->
       <tilt angle="EcalBarrel_ModuleTiltAngle"/>
 
-      <!-- Crystal thickness (radial) and space behind the modules inside the sector -->
-      <crystal thickness="EcalBarrel_CrystalThickness"/>
+      <!-- Crystal thickness (radial) and space behind the modules -->
+      <crystal material="MixGrains" thickness="EcalBarrel_CrystalThickness" vis="SensitiveVis"/>
       <backspace thickness="15*mm"/>
 
       <!-- Carbon fiber: inner/outer support frame and module walls -->
-      <frame thickness="EcalBarrel_FrameThickness"/>
-      <wall thickness="2.5*mm"/>
+      <frame material="CarbonFiber" thickness="EcalBarrel_FrameThickness" vis="CarbonFrameVis"/>
+      <wall material="CarbonFiber" thickness="2.5*mm" vis="CarbonFrameVis"/>
     </detector>
   </detectors>
 
@@ -69,8 +69,8 @@
       <segmentation type="FCCSWGridRhoPhiEtaPitch_k4geo"
               pitch="EcalBarrel_FrontPitch"
               rho_bins="EcalBarrel_rho0 EcalBarrel_rho1 EcalBarrel_rho2"
-              min_theta="atan((ECalBarrel_inner_radius+EcalBarrel_FrameThickness)/ECalBarrel_half_length)"
-              max_theta="pi-atan((ECalBarrel_inner_radius+EcalBarrel_FrameThickness)/ECalBarrel_half_length)"
+              min_theta="atan(ECalBarrel_inner_radius/ECalBarrel_half_length)-EcalBarrel_ModuleTiltAngle"
+              max_theta="pi-atan(ECalBarrel_inner_radius/ECalBarrel_half_length)+EcalBarrel_ModuleTiltAngle"
               clear_extra_fields="1"
               offset_R="ECalBarrel_inner_radius"/>
       <id>system:5,stave:6,sector:7,phi:-16,eta:-16,rho:5</id>
