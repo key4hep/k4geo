@@ -64,7 +64,7 @@
 
 
   <!-- Same segmentation as the barrel, in endcap mode (offset_Z > 0): constant cell size on the front plane.
-       The sign of the eta field gives the side; here eta = asinh(R/|z|), not the pseudorapidity. -->
+       The theta field holds the signed eta bin, its sign gives the side; here eta = asinh(R/|z|), not the pseudorapidity. -->
   <readouts>
     <readout name="GrainitaEcalEndcapRO">
       <segmentation type="FCCSWGridRhoPhiEtaPitch_k4geo"

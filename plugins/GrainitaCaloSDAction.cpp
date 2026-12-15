@@ -189,8 +189,7 @@ namespace sim {
     // The hit cell must stay first: only it receives the truth contribution below.
     addCell(cellID);
     std::set<CellID> neighbourIDs;
-    m_userData.segmentation->neighboursInWindow(cellID, neighbourIDs, m_userData.neighborRadius,
-                                                m_userData.neighborRadius, 0);
+    m_userData.segmentation->neighboursInWindow(cellID, neighbourIDs, m_userData.neighborRadius);
     for (const CellID id : neighbourIDs)
       addCell(id);
 
@@ -228,12 +227,12 @@ namespace sim {
 
 #ifdef DEBUG
     auto phiID = m_segmentation->decoder()->get(cellID, "phi");
-    auto etaID = m_segmentation->decoder()->get(cellID, "eta");
+    auto thetaID = m_segmentation->decoder()->get(cellID, "theta");
     auto rhoID = m_segmentation->decoder()->get(cellID, "rho");
     std::cout << "--> Step global position: (" << global.x() << ", " << global.y() << ", " << global.z() << ") ";
     std::cout << " (theta, phi, rho) = " << "(" << global.theta() << ", " << global.phi() << ", " << global.mag()
               << ") " << std::endl;
-    std::cout << "  phiID: " << phiID << ", etaID " << etaID << ", rhoID " << rhoID << ", cellID " << cellID
+    std::cout << "  phiID: " << phiID << ", thetaID " << thetaID << ", rhoID " << rhoID << ", cellID " << cellID
               << std::endl;
     std::cout << "  Cell position: (" << HitCellPos.x() << ", " << HitCellPos.y() << ", " << HitCellPos.z()
               << std::endl;
@@ -243,9 +242,9 @@ namespace sim {
     double responseSum = 0;
     for (size_t i = 0; i < cellIDvec.size(); ++i) {
       phiID = m_segmentation->decoder()->get(cellIDvec[i], "phi");
-      etaID = m_segmentation->decoder()->get(cellIDvec[i], "eta");
+      thetaID = m_segmentation->decoder()->get(cellIDvec[i], "theta");
       rhoID = m_segmentation->decoder()->get(cellIDvec[i], "rho");
-      std::cout << "  Neighbor cell " << i << ": phiID " << phiID << ", etaID " << etaID << ", rhoID " << rhoID
+      std::cout << "  Neighbor cell " << i << ": phiID " << phiID << ", thetaID " << thetaID << ", rhoID " << rhoID
                 << ", cellID " << cellIDvec[i] << ", response " << responseVec[i] << std::endl;
       responseSum += responseVec[i];
     }
