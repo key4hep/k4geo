@@ -74,7 +74,7 @@
               max_theta="EcalEndcap_ThetaMax"
               clear_extra_fields="1"
               offset_Z="ECalEndcaps_half_length"/>
-      <id>system:5,side:-2,stave:6,sector:7,phi:-16,eta:-16,rho:5</id>
+      <id>system:5,side:-2,stave:6,sector:7,phi:-16,theta:-16,rho:5</id>
     </readout>
   </readouts>
 
