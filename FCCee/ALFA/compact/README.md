@@ -10,7 +10,7 @@ DD4hep implementation summarized in [FullSim working meeting](https://indico.cer
 Each module is fullfilled with averaged material: 79% ZnWO4 + 21% heavy liquid + fibers. 
 No real fiber volume in the geometry. 
 Inactive material include: carbon-fiber front and backword supporting, carbon-fiber module frame. 
-Readout is achieved with DD4hep::Segmentation FCCSWGridRhoPhiTheta\_k4geo, granularity 3.2 mrad (theta) * 3.2 mrad (phi) in transverse and 4 in longitudinal. 
+Readout is achieved with DD4hep::Segmentation FCCSWGridRhoPhiEtaPitch\_k4geo, granularity 7 mm * 7 mm in transverse at the front face (perpendicular to the ray from the IP) and 2 in longitudinal. 
 Details can be found in [this report](https://indico.cern.ch/event/1683237/#4-simulation-and-performance-s).
 DD4hep implementation summarized in [FullSim working meeting](https://indico.cern.ch/event/1739738/contributions/7323024/attachments/3366638/6041308/FCCFullSim_PR669_20261021.pdf). 
 Note: segmentation is not matched with the quasi-pointing module geometry. 

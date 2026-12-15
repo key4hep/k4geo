@@ -12,8 +12,7 @@
 #include "DD4hep/Printout.h"
 #include "DDRec/DetectorData.h"
 #include "XML/Utilities.h"
-#include "detectorSegmentations/FCCSWGridPhiTheta_k4geo.h"
-#include "DDSegmentation/SegmentationParameter.h"
+#include "detectorSegmentations/FCCSWGridRhoPhiEtaPitch_k4geo.h"
 #include <DD4hep/DetFactoryHelper.h>
 
 #include <algorithm>
@@ -254,29 +253,24 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
   // One layer per readout rho bin, so that cellID rho = i <-> layers[i].
   // Rho bin edges are depths from the front plane |z| = offset_Z along the IP ray; they are used here as depths in |z|,
   // i.e. exact at theta -> 0, and clipped to the crystal. The front plate belongs to the first layer, the back space
-  // and back plate to the last. Without readout (sensitivity is optional) or rho bins one layer covers the whole
-  // crystal and, without readout, the cell sizes stay 0.
+  // and back plate to the last. Without readout (sensitivity is optional) one layer covers the whole crystal
+  // and the cell sizes stay 0.
   // DDRec convention: distance is the innermost face of the layer (|z|) and distance + inner_thickness the centre of
   // its sensitive part.
-  double dTheta = 0., dPhi = 0.;
-  std::vector<double> rho_edges;
+  double cell_angle = 0.; // transverse cell size / |z| at theta -> 0
+  std::vector<double> rho_edges{Cframe_thick, Cframe_thick + crystal_thick};
   if (sens.isValid()) {
-    const auto* seg = sens.readout().segmentation().segmentation();
-    const auto* grid = dynamic_cast<const DDSegmentation::FCCSWGridPhiTheta_k4geo*>(seg);
-    if (!grid)
-      dd4hep::except("Grainita_ECAL_Endcaps_v02", "Readout segmentation must derive from FCCSWGridPhiTheta_k4geo");
-    dTheta = grid->gridSizeTheta();
-    dPhi = grid->gridSizePhi();
-    const double rho_offset =
-        dynamic_cast<const DDSegmentation::TypedSegmentationParameter<double>*>(seg->parameter("offset_Z"))->typedValue();
-    if (std::fabs(rho_offset - zmin) > 1e-6 * dd4hep::mm)
-      dd4hep::except("Grainita_ECAL_Endcaps_v02", "Readout offset_Z (%g) must equal zmin (%g)", rho_offset, zmin);
-    rho_edges =
-        dynamic_cast<const DDSegmentation::TypedSegmentationParameter<std::vector<double>>*>(seg->parameter("rho_bins"))
-            ->typedValue();
+    const auto* grid = dynamic_cast<const DDSegmentation::FCCSWGridRhoPhiEtaPitch_k4geo*>(
+        sens.readout().segmentation().segmentation());
+    if (!grid || !grid->isEndcap())
+      dd4hep::except("Grainita_ECAL_Endcaps_v02",
+                     "Readout segmentation must be FCCSWGridRhoPhiEtaPitch_k4geo in endcap mode (offset_Z)");
+    if (std::fabs(grid->frontOffset() - zmin) > 1e-6 * dd4hep::mm)
+      dd4hep::except("Grainita_ECAL_Endcaps_v02", "Readout offset_Z (%g) must equal zmin (%g)", grid->frontOffset(),
+                     zmin);
+    cell_angle = grid->gridSizeEta();
+    rho_edges = grid->rhoBins();
   }
-  if (rho_edges.size() < 2)
-    rho_edges = {Cframe_thick, Cframe_thick + crystal_thick};
   for (auto& edge : rho_edges)
     edge = std::clamp(edge, Cframe_thick, Cframe_thick + crystal_thick);
 
@@ -297,10 +291,10 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
     layer.inner_thickness = sens_centre - layer_front;
     layer.outer_thickness = layer_back - sens_centre;
     layer.sensitive_thickness = sens_thick;
-    // Cell sizes (length) at the sensitive centre, theta -> 0: cellSize0 = |z| * dTheta (radial),
-    // cellSize1 = |z| * 2 pi / phi_bins (phi); both grow as 1 / cos(theta) away from the axis.
-    layer.cellSize0 = (zmin + sens_centre) * dTheta;
-    layer.cellSize1 = (zmin + sens_centre) * dPhi;
+    // Cell sizes (length) at the sensitive centre, theta -> 0: cellSize0 along theta, cellSize1 along phi.
+    // Constant pitch at the front face, hence the same size in both directions, up to the rounding of the phi bins.
+    layer.cellSize0 = (zmin + sens_centre) * cell_angle;
+    layer.cellSize1 = (zmin + sens_centre) * cell_angle;
     layer.inner_nRadiationLengths =
         sens_thick / 2. / MatCrystal.radLength() + (first ? Cframe_thick / MatCarbonfiber.radLength() : 0.);
     layer.outer_nRadiationLengths =

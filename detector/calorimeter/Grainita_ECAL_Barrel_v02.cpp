@@ -11,8 +11,7 @@
 #include "DDRec/DetectorData.h"
 #include "DDRec/Vector3D.h"
 #include "XML/Utilities.h"
-#include "detectorSegmentations/FCCSWGridPhiTheta_k4geo.h"
-#include "DDSegmentation/SegmentationParameter.h"
+#include "detectorSegmentations/FCCSWGridRhoPhiEtaPitch_k4geo.h"
 #include <DD4hep/DetFactoryHelper.h>
 
 #include <algorithm>
@@ -36,11 +35,12 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
   std::string det_name = x_det.nameStr();
   std::cout << "--> Going to create " << det_name << ", with ID: " << x_det.id() << std::endl;
 
-  // Define readout: angular grid of the phi-theta segmentation, for the cell sizes of LayeredCalorimeterData
+  // Define readout
   const auto* grid =
-      dynamic_cast<const DDSegmentation::FCCSWGridPhiTheta_k4geo*>(sens.readout().segmentation().segmentation());
-  if (!grid)
-    dd4hep::except("Grainita_ECAL_Barrel_v02", "Readout segmentation must derive from FCCSWGridPhiTheta_k4geo");
+      dynamic_cast<const DDSegmentation::FCCSWGridRhoPhiEtaPitch_k4geo*>(sens.readout().segmentation().segmentation());
+  if (!grid || grid->isEndcap())
+    dd4hep::except("Grainita_ECAL_Barrel_v02",
+                   "Readout segmentation must be FCCSWGridRhoPhiEtaPitch_k4geo in barrel mode (offset_R)");
 
   // Define material
   Material air(description.material("Air"));
@@ -173,20 +173,13 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
   // One layer per readout rho bin, so that cellID rho = i <-> layers[i].
   // Rho bin edges are depths from the front cylinder (offset_R) along the IP ray; they are used here as radial depths,
   // i.e. exact at theta = 90 deg, and clipped to the crystal. The inner frame belongs to the first layer, the back
-  // space and outer frame to the last. Without rho bins one layer covers the whole crystal.
+  // space and outer frame to the last.
   // DDRec convention: distance is the innermost face of the layer and distance + inner_thickness the centre of its
   // sensitive part.
-  const auto* seg = sens.readout().segmentation().segmentation();
-  const double rho_offset =
-      dynamic_cast<const DDSegmentation::TypedSegmentationParameter<double>*>(seg->parameter("offset_R"))->typedValue();
-  if (std::fabs(rho_offset - innerR) > 1e-6 * dd4hep::mm)
-    dd4hep::except("Grainita_ECAL_Barrel_v02", "Readout offset_R (%g) must equal the inner radius (%g)", rho_offset,
-                   innerR);
-  std::vector<double> rho_edges =
-      dynamic_cast<const DDSegmentation::TypedSegmentationParameter<std::vector<double>>*>(seg->parameter("rho_bins"))
-          ->typedValue();
-  if (rho_edges.size() < 2)
-    rho_edges = {Cframe_thick, Cframe_thick + crystal_thick};
+  if (std::fabs(grid->frontOffset() - innerR) > 1e-6 * dd4hep::mm)
+    dd4hep::except("Grainita_ECAL_Barrel_v02", "Readout offset_R (%g) must equal the inner radius (%g)",
+                   grid->frontOffset(), innerR);
+  std::vector<double> rho_edges = grid->rhoBins();
   for (auto& edge : rho_edges)
     edge = std::clamp(edge, Cframe_thick, Cframe_thick + crystal_thick);
 
@@ -208,9 +201,8 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
     layer.outer_thickness = layer_back - sens_centre;
     layer.sensitive_thickness = sens_thick;
     // Cell sizes (length) at the sensitive centre, theta = 90 deg: cellSize0 along theta, cellSize1 along phi.
-    // Away from 90 deg the theta size grows as 1 / sin(theta), since the segmentation is angular.
-    layer.cellSize0 = (innerR + sens_centre) * grid->gridSizeTheta();
-    layer.cellSize1 = (innerR + sens_centre) * grid->gridSizePhi();
+    layer.cellSize0 = (innerR + sens_centre) * grid->gridSizeEta();
+    layer.cellSize1 = (innerR + sens_centre) * grid->gridSizePhiInEtaBin(0);
     layer.inner_nRadiationLengths =
         sens_thick / 2. / MatCrystal.radLength() + (first ? Cframe_thick / MatCarbonfiber.radLength() : 0.);
     layer.outer_nRadiationLengths =

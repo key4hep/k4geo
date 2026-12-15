@@ -27,10 +27,10 @@
     <constant name="EcalBarrel_ModuleTiltAngle"     value="1.5*deg"/>
 
     <!-- Cell -->
-    <!-- Segmentation to achieve readout granularity of 7 mm in front of ECAL barrel surface.
-    It corresponds to AngularGranularity = 3.2 mrad
+    <!-- Transverse cell size at the ECAL front face, perpendicular to the ray from the IP, the same at every theta.
+    Shared with the endcap.
     Two longitudinal segmentations are achieved from short-long fiber structure.  -->
-    <constant name="EcalBarrel_AngularGranularity"  value="3.2*mrad"/>
+    <constant name="EcalBarrel_FrontPitch"          value="7*mm"/>
     <constant name="EcalBarrel_rho0"                value="EcalBarrel_FrameThickness"/>
     <constant name="EcalBarrel_rho1"                value="EcalBarrel_FrameThickness + EcalBarrel_CrystalThickness/5"/>
     <constant name="EcalBarrel_rho2"                value="EcalBarrel_FrameThickness + EcalBarrel_CrystalThickness+10*mm"/>
@@ -66,16 +66,14 @@
 
   <readouts>
     <readout name="GrainitaEcalBarrelRO">
-      <segmentation type="FCCSWGridRhoPhiTheta_k4geo"
-              phi_bins="2*pi/EcalBarrel_AngularGranularity"
-              grid_size_theta="EcalBarrel_AngularGranularity"
+      <segmentation type="FCCSWGridRhoPhiEtaPitch_k4geo"
+              pitch="EcalBarrel_FrontPitch"
               rho_bins="EcalBarrel_rho0 EcalBarrel_rho1 EcalBarrel_rho2"
-              rho_bin_count="2"
               min_theta="atan((ECalBarrel_inner_radius+EcalBarrel_FrameThickness)/ECalBarrel_half_length)"
               max_theta="pi-atan((ECalBarrel_inner_radius+EcalBarrel_FrameThickness)/ECalBarrel_half_length)"
               clear_extra_fields="1"
               offset_R="ECalBarrel_inner_radius"/>
-      <id>system:5,stave:6,sector:7,phi:-16,theta:16,rho:5</id>
+      <id>system:5,stave:6,sector:7,phi:-16,eta:-16,rho:5</id>
     </readout>
   </readouts> 
 

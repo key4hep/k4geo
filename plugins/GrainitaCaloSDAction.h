@@ -9,7 +9,7 @@
 
 namespace dd4hep {
 namespace DDSegmentation {
-  class FCCSWGridRhoPhiTheta_k4geo;
+  class FCCSWGridRhoPhiEtaPitch_k4geo;
 }
 namespace sim {
 
@@ -21,10 +21,10 @@ namespace sim {
     Geant4Sensitive* sensitive{};
     int rawCollectionID = 0;
     std::string rawCollectionName = "GrainitaCalorimeterHitsRaw";
-    // Arm length, in cells along phi and along theta, of the diamond-shaped
+    // Arm length, in cells along phi and along eta, of the diamond-shaped
     // light-sharing window centred on the hit cell; 0 keeps only the hit cell.
     int neighborRadius = 3;
-    const DDSegmentation::FCCSWGridRhoPhiTheta_k4geo* segmentation{};
+    const DDSegmentation::FCCSWGridRhoPhiEtaPitch_k4geo* segmentation{};
     // Longitudinal attenuation along IP-pointing fibers, from the hit to the readout surface:
     //   readoutZ == 0 (barrel): cylinder R = outerRadius, fiber length = (outerRadius - R_hit) / sin(theta_hit)
     //   readoutZ  > 0 (endcap): plane |z| = readoutZ,     fiber length = (readoutZ - |z_hit|) / |cos(theta_hit)|

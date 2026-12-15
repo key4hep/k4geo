@@ -24,8 +24,8 @@
     <constant name="EcalEndcap_PlateThickness"      value="10*mm"/>
     <constant name="EcalEndcap_BackSpace"           value="15*mm"/>
 
-    <!-- Cell: same angular granularity as the barrel. -->
-    <constant name="EcalEndcap_AngularGranularity"  value="EcalBarrel_AngularGranularity"/>
+    <!-- Cell: same transverse size at the front face as the barrel. -->
+    <constant name="EcalEndcap_FrontPitch"          value="EcalBarrel_FrontPitch"/>
     <constant name="EcalEndcap_rho0"                value="EcalEndcap_PlateThickness"/>
     <constant name="EcalEndcap_rho1"                value="EcalEndcap_PlateThickness + EcalEndcap_CrystalThickness/5"/>
     <constant name="EcalEndcap_rho2"                value="EcalEndcap_PlateThickness + EcalEndcap_CrystalThickness+10*mm"/>
@@ -63,21 +63,18 @@
   </detectors>
 
 
-  <!-- Same segmentation as the barrel, in endcap mode (offset_Z > 0)
-       scale_phi_bins_with_sin_theta="1": phi bin number varies with theta, to keep similar cell size. -->
+  <!-- Same segmentation as the barrel, in endcap mode (offset_Z > 0): constant cell size on the front plane.
+       The sign of the eta field gives the side; here eta = asinh(R/|z|), not the pseudorapidity. -->
   <readouts>
     <readout name="GrainitaEcalEndcapRO">
-      <segmentation type="FCCSWGridRhoPhiTheta_k4geo"
-              phi_bins="2*pi/EcalEndcap_AngularGranularity"
-              scale_phi_bins_with_sin_theta="1"
-              grid_size_theta="EcalEndcap_AngularGranularity"
+      <segmentation type="FCCSWGridRhoPhiEtaPitch_k4geo"
+              pitch="EcalEndcap_FrontPitch"
               rho_bins="EcalEndcap_rho0 EcalEndcap_rho1 EcalEndcap_rho2"
-              rho_bin_count="2"
               min_theta="EcalEndcap_ThetaMin"
               max_theta="EcalEndcap_ThetaMax"
               clear_extra_fields="1"
               offset_Z="ECalEndcaps_half_length"/>
-      <id>system:5,side:-2,stave:6,sector:7,phi:-16,theta:16,rho:5</id>
+      <id>system:5,side:-2,stave:6,sector:7,phi:-16,eta:-16,rho:5</id>
     </readout>
   </readouts>
 

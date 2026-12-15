@@ -27,7 +27,7 @@
 #include "DDG4/Geant4GeneratorAction.h"
 #include "DDG4/Geant4Mapping.h"
 #include "DDG4/Geant4SensDetAction.inl"
-#include "detectorSegmentations/FCCSWGridRhoPhiTheta_k4geo.h"
+#include "detectorSegmentations/FCCSWGridRhoPhiEtaPitch_k4geo.h"
 
 #include "G4EmProcessSubType.hh"
 #include "G4OpticalPhoton.hh"
@@ -81,9 +81,9 @@ namespace sim {
   template <>
   void Geant4SensitiveAction<GrainitaCaloSDData>::defineCollections() {
     m_userData.segmentation =
-        dynamic_cast<const dd4hep::DDSegmentation::FCCSWGridRhoPhiTheta_k4geo*>(m_segmentation->segmentation);
+        dynamic_cast<const dd4hep::DDSegmentation::FCCSWGridRhoPhiEtaPitch_k4geo*>(m_segmentation->segmentation);
     if (!m_userData.segmentation)
-      except("GrainitaCaloSDAction requires the FCCSWGridRhoPhiTheta_k4geo segmentation, got %s.",
+      except("GrainitaCaloSDAction requires the FCCSWGridRhoPhiEtaPitch_k4geo segmentation, got %s.",
              m_segmentation.type().c_str());
     if (m_userData.neighborRadius < 0)
       except("neighborRadius must be non-negative, got %d.", m_userData.neighborRadius);
@@ -228,12 +228,12 @@ namespace sim {
 
 #ifdef DEBUG
     auto phiID = m_segmentation->decoder()->get(cellID, "phi");
-    auto thetaID = m_segmentation->decoder()->get(cellID, "theta");
+    auto etaID = m_segmentation->decoder()->get(cellID, "eta");
     auto rhoID = m_segmentation->decoder()->get(cellID, "rho");
     std::cout << "--> Step global position: (" << global.x() << ", " << global.y() << ", " << global.z() << ") ";
     std::cout << " (theta, phi, rho) = " << "(" << global.theta() << ", " << global.phi() << ", " << global.mag()
               << ") " << std::endl;
-    std::cout << "  phiID: " << phiID << ", thetaID " << thetaID << ", rhoID " << rhoID << ", cellID " << cellID
+    std::cout << "  phiID: " << phiID << ", etaID " << etaID << ", rhoID " << rhoID << ", cellID " << cellID
               << std::endl;
     std::cout << "  Cell position: (" << HitCellPos.x() << ", " << HitCellPos.y() << ", " << HitCellPos.z()
               << std::endl;
@@ -243,9 +243,9 @@ namespace sim {
     double responseSum = 0;
     for (size_t i = 0; i < cellIDvec.size(); ++i) {
       phiID = m_segmentation->decoder()->get(cellIDvec[i], "phi");
-      thetaID = m_segmentation->decoder()->get(cellIDvec[i], "theta");
+      etaID = m_segmentation->decoder()->get(cellIDvec[i], "eta");
       rhoID = m_segmentation->decoder()->get(cellIDvec[i], "rho");
-      std::cout << "  Neighbor cell " << i << ": phiID " << phiID << ", thetaID " << thetaID << ", rhoID " << rhoID
+      std::cout << "  Neighbor cell " << i << ": phiID " << phiID << ", etaID " << etaID << ", rhoID " << rhoID
                 << ", cellID " << cellIDvec[i] << ", response " << responseVec[i] << std::endl;
       responseSum += responseVec[i];
     }
