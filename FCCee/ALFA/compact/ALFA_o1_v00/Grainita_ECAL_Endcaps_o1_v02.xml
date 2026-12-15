@@ -22,7 +22,7 @@
   <define>
     <constant name="EcalEndcap_CrystalThickness"    value="40.5*cm"/>
     <constant name="EcalEndcap_PlateThickness"      value="10*mm"/>
-    <constant name="EcalEndcap_BackSpace"           value="1.8*cm"/>
+    <constant name="EcalEndcap_BackSpace"           value="15*mm"/>
 
     <!-- Cell: same angular granularity as the barrel. -->
     <constant name="EcalEndcap_AngularGranularity"  value="EcalBarrel_AngularGranularity"/>
@@ -39,7 +39,12 @@
   <detectors>
     <detector name="Grainita_ECAL_Endcaps_v02" type="Grainita_ECAL_Endcaps_v02" vis="CaloVis" id="DetID_ECAL_Endcap" readout="GrainitaEcalEndcapRO">
       <type_flags type="DetType_CALORIMETER + DetType_ELECTROMAGNETIC + DetType_ENDCAP"/>
-      <dimensions zmin="ECalEndcaps_half_length" nphi="72" ntheta="6"/>
+      <!-- nphi: phi modules of every theta ring; nphi_rings (optional, overrides nphi): one value per ring,
+           innermost first.
+           theta_edges: theta of the internal ring edges at the crystal front face (number of rings - 1 values);
+           or ntheta: number of rings with equal theta steps. Give only one of the two. -->
+      <dimensions zmin="ECalEndcaps_half_length" nphi_rings="18 18 36 36 72 72 "
+                  theta_edges="14.240*deg 19.735*deg 24.891*deg 29.663*deg 34.035*deg"/>
       <tilt angle="EcalBarrel_ModuleTiltAngle"/>
 
       <!-- Crystal -->

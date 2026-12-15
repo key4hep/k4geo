@@ -42,16 +42,20 @@
       <type_flags type=" DetType_CALORIMETER + DetType_ELECTROMAGNETIC + DetType_BARREL"/>
 
       <!-- rmin: inner radius, rmax: maximum allowed outer radius, zhalf: inner half length,
-           nphi: number of phi sectors, nz: number of modules along z (theta) -->
+           nphi: number of phi sectors,
+           theta_edges: theta of the internal module edges at the crystal front face (number of modules - 1 values);
+           or nz: number of modules with equal theta steps. Give only one of the two. -->
       <dimensions rmin="ECalBarrel_inner_radius" rmax="ECalBarrel_outer_radius" zhalf="ECalBarrel_half_length"
                   nphi="72" nz="15"/>
+                  <!-- theta_edges="43.815*deg 48.593*deg 54.221*deg 60.805*deg 68.390*deg 76.899*deg 86.076*deg
+                               93.924*deg 103.101*deg 111.610*deg 119.195*deg 125.779*deg 131.407*deg 136.185*deg"/> -->
 
       <!-- Tilt angle in phi and theta (the two barrel end walls are not tilted) -->
       <tilt angle="EcalBarrel_ModuleTiltAngle"/>
 
       <!-- Crystal thickness (radial) and space behind the modules inside the sector -->
       <crystal thickness="EcalBarrel_CrystalThickness"/>
-      <backspace thickness="1.8*cm"/>
+      <backspace thickness="15*mm"/>
 
       <!-- Carbon fiber: inner/outer support frame and module walls -->
       <frame thickness="EcalBarrel_FrameThickness"/>

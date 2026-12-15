@@ -4,6 +4,8 @@
   <define>
 
     <constant name="DetID_OTBar_Barrel" value="3"/>
+    <constant name="DetID_ARCBARREL" value="8"/>
+    <constant name="DetID_ARCENDCAP" value="9"/>
     <constant name="DetID_ECAL_Barrel"  value="10"/>
     <constant name="DetID_ECAL_Endcap"  value="11"/>
     <constant name="DetID_HCAL_Barrel"  value="12"/>
@@ -18,19 +20,42 @@
     <constant name="OTBar_outer_radius"   value="1800*mm"/>
     <constant name="OTBar_nGroupingModules" value="1"/>
 
+    <!--
+        WARNING:
+          The following variables named as ARC_* are fixed by design.
+          If changed, reoptimization of sensor/mirror geometry is needed
+    -->
+    <constant name="ArcBarrel_inner_radius"     value="190 * cm"    />
+    <constant name="ArcBarrel_outer_radius"     value="210 * cm"    />
+    <constant name="ArcBarrel_total_length"      value="440 * cm"    />
+    <constant name="ArcEndcap_inner_radius"     value=" 28 * cm"    />
+    <constant name="ArcEndcap_outer_radius"     value="190 * cm"    />
+    <constant name="ArcEndcap_total_length"      value=" 20 * cm"    />
+    <!-- ArcEndcap_position_z is the middle of the endcap
+          the endcap spans over ArcEndcap_position_z +- ArcEndcap_total_length/2  -->
+    <constant name="ArcEndcap_position_z"        value="210*cm"    />
+
+    <!-- Dimension calculated with barrel-endcap boundary theta = 38.4 deg -->
     <constant name="ECalBarrel_inner_radius" value="2200*mm"/>
     <constant name="ECalBarrel_outer_radius" value="2650*mm"/>
-    <constant name="ECalBarrel_half_length" value="2300*mm"/>
+    <constant name="ECalBarrel_half_length" value="2776*mm"/>
 
     <constant name="Barrel_Endcap_gap" value="100*mm"/>
     <constant name="ECalEndcaps_front_inner_radius" value="340*mm"/>
     <constant name="ECalEndcaps_back_inner_radius" value="340*mm"/>
-    <constant name="ECalEndcaps_front_outer_radius" value="ECalBarrel_inner_radius"/>
-    <constant name="ECalEndcaps_back_outer_radius" value="ECalBarrel_outer_radius"/>  
-    <constant name="ECalEndcaps_half_length" value="ECalBarrel_half_length+Barrel_Endcap_gap"/>
+    <!-- Endcap outer cone atan(1849/2300) = 38.79 deg: endcap crystal (>= 38.74 deg) overlaps the barrel crystal
+         (starts at atan(2210/2773.5) = 38.55-38.64 deg); back plate stays ~5 mm below the barrel inner frame. -->
+    <constant name="ECalEndcaps_front_outer_radius" value="1849*mm"/>
+    <constant name="ECalEndcaps_back_outer_radius" value="ECalBarrel_inner_radius-Barrel_Endcap_gap"/>  
+    <constant name="ECalEndcaps_half_length" value="2300*mm"/>
 
-    <constant name="Solenoid_coil_half_length"      value="2.0*m"/>
-    <constant name="Solenoid_coil_outer_radius"      value="2.7*m"/>
+    <!-- <constant name="Solenoid_coil_half_length"      value="2.0*m"/>
+    <constant name="Solenoid_coil_outer_radius"      value="2.7*m"/> -->
+    <constant name="Solenoid_inner_radius" value="2700*mm"/>
+    <constant name="Solenoid_outer_radius" value="3000*mm"/>
+    <constant name="Solenoid_half_length" value="2920*mm"/>
+    <constant name="Solenoid_Coil_radius" value="2825*mm"/>
+    <constant name="Solenoid_Coil_half_length" value="2850*mm"/>
 
   </define>
 
