@@ -5,7 +5,7 @@
 file(GLOB sources src/*.cpp)
 add_dd4hep_plugin(detectorCommon SHARED ${sources})
 add_library(k4geo::detectorCommon ALIAS detectorCommon)
-target_link_libraries(detectorCommon DD4hep::DDCore DD4hep::DDG4 detectorSegmentations)
+target_link_libraries(detectorCommon DD4hep::DDCore CLHEP::CLHEP detectorSegmentations)
 target_include_directories(detectorCommon
     PUBLIC
         $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
