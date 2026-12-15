@@ -109,7 +109,9 @@ namespace sim {
   void Geant4SensitiveAction<DRCData>::defineCollections() {
     std::string readout_name = m_sensitive.readout().name();
     m_collectionID = defineCollection<Geant4DRCalorimeter::Hit>(m_sensitive.readout().name());
-    m_userData.fCerenFieldIndex = m_segmentation->decoder()->index("c");
+    if (m_userData.skipScint) {
+      m_userData.fCerenFieldIndex = m_segmentation->decoder()->index("c");
+    }
     std::cout << "defineCollection Geant4DRCalorimeter readout_name   : " << readout_name << std::endl;
     std::cout << "defineCollection Geant4DRCalorimeter m_collectionID : " << m_collectionID << std::endl;
 
