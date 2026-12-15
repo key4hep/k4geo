@@ -4,8 +4,6 @@
   <define>
 
     <constant name="DetID_OTBar_Barrel" value="3"/>
-    <constant name="DetID_ARCBARREL" value="8"/>
-    <constant name="DetID_ARCENDCAP" value="9"/>
     <constant name="DetID_ECAL_Barrel"  value="10"/>
     <constant name="DetID_ECAL_Endcap"  value="11"/>
     <constant name="DetID_HCAL_Barrel"  value="12"/>

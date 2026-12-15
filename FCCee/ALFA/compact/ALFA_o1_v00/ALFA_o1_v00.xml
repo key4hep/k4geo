@@ -22,7 +22,7 @@
 
   <comment> World dimensions </comment>
   <define>
-    <constant name="world_side"   value="20.0*m"/>
+    <constant name="world_side"   value="14.0*m"/>
     <constant name="world_x"      value="world_side / 2.0"/>
     <constant name="world_y"      value="world_side / 2.0"/>
     <constant name="world_z"      value="world_side / 2.0"/>
@@ -74,7 +74,8 @@
       inner_field="Solenoid_inner_field"
       outer_field="Solenoid_outer_field"
       zmax="1.2 * Solenoid_coil_half_length"
-      outer_radius="Solenoid_coil_outer_radius">
+      inner_radius="Solenoid_coil_outer_radius"
+      outer_radius="world_y"> 
     </field>
   </fields>
 
