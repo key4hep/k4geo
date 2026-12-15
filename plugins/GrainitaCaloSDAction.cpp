@@ -57,7 +57,6 @@ namespace sim {
     declareProperty("responseFuncIntersect", m_userData.intersect);
     declareProperty("responseFuncX0", m_userData.x0);
     declareProperty("responseFuncAttLength", m_userData.AttLength);
-    declareProperty("responseFuncNorm", m_userData.norm);
     declareProperty("neighborRadius", m_userData.neighborRadius);
     declareProperty("fiberAttenuationLength", m_userData.fiberAttenuationLength);
     declareProperty("outerRadius", m_userData.outerRadius);
