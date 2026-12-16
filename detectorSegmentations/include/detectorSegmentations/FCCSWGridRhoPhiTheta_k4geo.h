@@ -25,9 +25,9 @@ namespace DDSegmentation {
     virtual ~FCCSWGridRhoPhiTheta_k4geo() = default;
 
     /**  Determine the global position based on the cell ID.
-     *   @warning This segmentation has no knowledge of radius, so radius = 1 is taken into calculations.
+     *   The distance to the origin is offset_R / sin(theta) plus the centre of the cell's rho bin.
      *   @param[in] aCellId ID of a cell.
-     *   return Position (radius = 1).
+     *   return Position of the cell centre.
      */
     virtual Vector3D position(const CellID& aCellID) const override;
     /**  Determine the cell ID based on the position.

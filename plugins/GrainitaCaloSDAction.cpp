@@ -144,9 +144,29 @@ namespace sim {
                           global.z() * dd4hep::millimeter / CLHEP::millimeter);
 
     auto cellID = m_segmentation->cellID(glob, glob, VolID);
-    auto hitpos_dd4hep = m_segmentation->position(cellID); // in cm
-    G4ThreeVector HitCellPos(hitpos_dd4hep.x() / dd4hep::millimeter, hitpos_dd4hep.y() / dd4hep::millimeter,
-                             hitpos_dd4hep.z() / dd4hep::millimeter);
+
+    std::vector<CellID>& cellIDvec = m_userData.cellIDs;
+    std::vector<G4ThreeVector>& cellPosVec = m_userData.cellPositions;
+    std::vector<G4double>& responseVec = m_userData.responses;
+    cellIDvec.clear();
+    cellPosVec.clear();
+    responseVec.clear();
+
+    // The hit cell must stay first: it gives the raw hit position, and only it receives the truth contribution below.
+    cellIDvec.push_back(cellID);
+    if (m_userData.useLightResponseFunction) {
+      std::vector<CellID>& neighbourIDs = m_userData.neighbourIDs;
+      m_userData.segmentation->neighboursInWindow(cellID, neighbourIDs, m_userData.neighborRadius,
+                                                  m_userData.neighborRadius, 0);
+      cellIDvec.insert(cellIDvec.end(), neighbourIDs.begin(), neighbourIDs.end());
+    }
+    // All positions in one call: the cells of the window share the trigonometry of their theta and phi bins.
+    m_userData.segmentation->positions(cellIDvec, m_userData.segmentationPositions);
+    for (const auto& pos : m_userData.segmentationPositions) {
+      // Unit conversion from cm to mm.
+      cellPosVec.emplace_back(pos.X / dd4hep::millimeter, pos.Y / dd4hep::millimeter, pos.Z / dd4hep::millimeter);
+    }
+    const G4ThreeVector& HitCellPos = cellPosVec.front();
 
     Geant4HitCollection* rawColl = collection(m_userData.rawCollectionID);
     const G4double rawStepE = aStep->GetTotalEnergyDeposit();
@@ -170,28 +190,6 @@ namespace sim {
     rawContrib.y = global.y();
     rawContrib.z = global.z();
     rawHit->truth.emplace_back(rawContrib);
-
-    std::vector<CellID>& cellIDvec = m_userData.cellIDs;
-    std::vector<G4ThreeVector>& cellPosVec = m_userData.cellPositions;
-    std::vector<G4double>& responseVec = m_userData.responses;
-    cellIDvec.clear();
-    cellPosVec.clear();
-    responseVec.clear();
-
-    // The hit cell must stay first: only it receives the truth contribution below.
-    cellIDvec.push_back(cellID);
-    if (m_userData.useLightResponseFunction) {
-      std::vector<CellID>& neighbourIDs = m_userData.neighbourIDs;
-      m_userData.segmentation->neighboursInWindow(cellID, neighbourIDs, m_userData.neighborRadius,
-                                                  m_userData.neighborRadius, 0);
-      cellIDvec.insert(cellIDvec.end(), neighbourIDs.begin(), neighbourIDs.end());
-    }
-    // All positions in one call: the cells of the window share the trigonometry of their theta and phi bins.
-    m_userData.segmentation->positions(cellIDvec, m_userData.segmentationPositions);
-    for (const auto& pos : m_userData.segmentationPositions) {
-      // Unit conversion from cm to mm.
-      cellPosVec.emplace_back(pos.X / dd4hep::millimeter, pos.Y / dd4hep::millimeter, pos.Z / dd4hep::millimeter);
-    }
 
     // Note: keep cell id for future development: modular segmentation.
     auto transverseDistance = [&]([[maybe_unused]] CellID id, const G4ThreeVector& cellPos) {
