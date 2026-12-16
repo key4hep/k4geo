@@ -57,7 +57,6 @@ namespace sim {
     declareProperty("responseFuncIntersect", m_userData.intersect);
     declareProperty("responseFuncX0", m_userData.x0);
     declareProperty("responseFuncAttLength", m_userData.AttLength);
-    declareProperty("responseFuncNorm", m_userData.norm);
     declareProperty("neighborRadius", m_userData.neighborRadius);
     declareProperty("fiberAttenuationLength", m_userData.fiberAttenuationLength);
     declareProperty("outerRadius", m_userData.outerRadius);
@@ -93,6 +92,16 @@ namespace sim {
   }
 
   // Function template specialization of Geant4SensitiveAction class.
+  // Begin of event: the light-response normalisation depends only on the steering properties, so compute it
+  // here rather than for every step; doing it per event also picks up properties changed by a macro after
+  // defineCollections().
+  template <>
+  void Geant4SensitiveAction<GrainitaCaloSDData>::begin(G4HCofThisEvent* hce) {
+    Geant4Sensitive::begin(hce);
+    m_userData.norm = 1. / std::exp(-1. * m_userData.x0 / m_userData.AttLength);
+  }
+
+  // Function template specialization of Geant4SensitiveAction class.
   // Method that accesses the G4Step object at each track step.
   template <>
   bool Geant4SensitiveAction<GrainitaCaloSDData>::process(const G4Step* aStep, G4TouchableHistory* /*history*/) {
@@ -122,7 +131,6 @@ namespace sim {
     }
 
     auto VolID = volumeID(aStep);
-    m_userData.norm = 1. / std::exp(-1. * m_userData.x0 / m_userData.AttLength);
 
 #ifdef DEBUG
     auto decoder = m_segmentation->decoder();
