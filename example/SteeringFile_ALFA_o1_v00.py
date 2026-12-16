@@ -139,7 +139,7 @@ SIM.action.mapActions = {
         "GrainitaCaloSDAction",
         {
             "ReadoutName": "GrainitaEcalBarrelRO",
-            "CollectionName": "GrainitaCalorimeterHits",
+            "CollectionName": "GrainitaBarrelCalorimeterHits",
             "useLightResponseFunction": False,
             "responseFuncSlope": 0.93,
             "responseFuncIntersect": 0.206,
