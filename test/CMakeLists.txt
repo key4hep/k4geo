@@ -6,6 +6,7 @@
 #     [NAME <name>]                # override derived test name (test_<stem>)
 #     [N_EVENTS <n>]               # number of events (default: 1)
 #     [FILTER_SCRIPT <path>]       # pipe output through: 2>&1 | python3 <path>
+#     [EXPECT_OUTPUT <regex> ...]  # require exit code 0 and every regex to match the output
 #     [EXTRA_ARGS <arg1> ...]      # additional ddsim arguments
 #     [PROPERTIES <key> <val> ...] # passed verbatim to set_tests_properties
 #   )
@@ -13,7 +14,7 @@ function(add_ddsim_gun_test compact_file)
   cmake_parse_arguments(ARG
     ""
     "NAME;N_EVENTS;FILTER_SCRIPT"
-    "EXTRA_ARGS;PROPERTIES"
+    "EXTRA_ARGS;PROPERTIES;EXPECT_OUTPUT"
     ${ARGN})
 
   get_filename_component(stem ${compact_file} NAME_WE)
@@ -35,7 +36,18 @@ function(add_ddsim_gun_test compact_file)
     list(APPEND cmd ${ARG_EXTRA_ARGS})
   endif()
 
-  if(ARG_FILTER_SCRIPT)
+  if(ARG_FILTER_SCRIPT AND ARG_EXPECT_OUTPUT)
+    message(FATAL_ERROR "add_ddsim_gun_test(${test_name}): FILTER_SCRIPT and EXPECT_OUTPUT cannot be combined")
+  endif()
+
+  if(ARG_EXPECT_OUTPUT)
+    set(expect_args)
+    foreach(regex ${ARG_EXPECT_OUTPUT})
+      list(APPEND expect_args --expect ${regex})
+    endforeach()
+    add_test(NAME ${test_name}
+      COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/scripts/run_and_expect.py ${expect_args} -- ${cmd})
+  elseif(ARG_FILTER_SCRIPT)
     string(JOIN " " cmd_str ${cmd})
     add_test(NAME ${test_name} COMMAND sh -c "${cmd_str} 2>&1 | python3 ${ARG_FILTER_SCRIPT}")
   else()
@@ -181,13 +193,15 @@ add_ddsim_gun_test(${CMAKE_CURRENT_SOURCE_DIR}/../FCCee/ALFA/compact/ALFA_o1_v00
 #--------------------------------------------------
 add_ddsim_gun_test(${CMAKE_CURRENT_SOURCE_DIR}/../MuColl/MAIA/compact/MAIA_v0/MAIA_v0.xml)
 add_ddsim_gun_test(${CMAKE_CURRENT_SOURCE_DIR}/../MuColl/MAIA/compact/MAIA_v1/MAIA_v1.xml)
-# Exercise the NozzleKillAction stepping plugin: check that the steering values are
-# the ones applied at begin of run (not the built-in defaults).
+# Exercise the NozzleKillAction stepping plugin: check that ddsim succeeds, that the
+# steering values are the ones applied at begin of run (not the built-in defaults), and
+# that the gun muon, fired along the beam axis into the nozzle bore, is killed.
 add_ddsim_gun_test(${CMAKE_CURRENT_SOURCE_DIR}/../MuColl/MAIA/compact/MAIA_v0/MAIA_v0.xml
   NAME test_MAIA_v0_NozzleKill
   EXTRA_ARGS --steeringFile=${CMAKE_CURRENT_SOURCE_DIR}/../example/SteeringFile_MuColl_NozzleKill.py
              --outputFile=testMAIA_v0_NozzleKill.edm4hep.root
-  PROPERTIES PASS_REGULAR_EXPRESSION "NozzleKill: active - killing tracks in cones from \\|z\\| = 200.0 cm with opening angle 4.00 deg")
+  EXPECT_OUTPUT "NozzleKill: active - killing tracks in cones from \\|z\\| = 200.0 cm with opening angle 4.00 deg"
+                "NozzleKill: [0-9]+ steps, killed .* mu\\+-=1 ")
 add_ddsim_gun_test(${CMAKE_CURRENT_SOURCE_DIR}/../MuColl/MuColl/compact/MuColl_v1/MuColl_v1.xml)
 add_ddsim_gun_test(${CMAKE_CURRENT_SOURCE_DIR}/../MuColl/MuSIC/compact/MuSIC_v2/MuSIC_v2.xml)
 add_ddsim_gun_test(${CMAKE_CURRENT_SOURCE_DIR}/../MuColl/MuSIC/compact/MuSIC_v3/MuSIC_v3.xml)
