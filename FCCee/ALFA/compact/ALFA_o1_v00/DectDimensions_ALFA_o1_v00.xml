@@ -18,12 +18,23 @@
     <constant name="OTBar_outer_radius"   value="1800*mm"/>
     <constant name="OTBar_nGroupingModules" value="1"/>
 
+
+    <!-- Theta of the barrel-endcap boundary at the front faces:
+         atan(ECalEndcaps_back_outer_radius / 2730 mm) + 1.5 deg, with the |z| of the back plate and the module tilt -->
+    <constant name="ECAL_Barrel_Endcap_transition" value="39.07*degree"/>
+    <constant name="ECAL_Barrel_Endcap_gap" value="100*mm"/>
     <constant name="ECalBarrel_inner_radius" value="2200*mm"/>
     <constant name="ECalBarrel_outer_radius" value="2650*mm"/>
-    <constant name="ECalBarrel_half_length" value="2300*mm"/>
+    <constant name="ECalBarrel_half_length" value="ECalBarrel_inner_radius/tan(ECAL_Barrel_Endcap_transition)"/>
 
-    <constant name="Solenoid_coil_half_length"      value="2.0*m"/>
-    <constant name="Solenoid_coil_outer_radius"      value="2.7*m"/>
+    <constant name="ECalEndcaps_front_inner_radius" value="340*mm"/>
+    <constant name="ECalEndcaps_back_inner_radius" value="340*mm"/>
+    <constant name="ECalEndcaps_half_length" value="2300*mm"/>
+    <constant name="ECalEndcaps_front_outer_radius" value="ECalEndcaps_half_length*tan(ECAL_Barrel_Endcap_transition)"/> 
+    <constant name="ECalEndcaps_back_outer_radius" value="ECalBarrel_inner_radius-ECAL_Barrel_Endcap_gap"/>  
+
+    <constant name="Solenoid_coil_half_length" value="2.0*m"/>
+    <constant name="Solenoid_coil_outer_radius" value="2.7*m"/>
 
   </define>
 
