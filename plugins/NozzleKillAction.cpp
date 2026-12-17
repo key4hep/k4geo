@@ -34,7 +34,9 @@
 //  Clearance check: the action computes the widest opening angle for which
 //  the cones stay at least NozzleMargin inside the nozzle outer radius
 //  everywhere between TipZ and zEnd.  If OpeningAngle is wider, it is
-//  reduced to that limit and a warning is printed.  Set NozzleMargin < 0 to
+//  reduced to that limit and a warning is printed.  The nozzle must cover
+//  every |z| between TipZ and zEnd: a gap, where the cones would kill tracks
+//  outside the nozzle, stops the run with an error.  Set NozzleMargin < 0 to
 //  skip the check (the cones are still capped at zEnd).
 //
 //  Configuration (from the ddsim steering file, using g4units):
@@ -75,9 +77,11 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstddef>
 #include <cstdlib>
 #include <limits>
 #include <string>
+#include <utility>
 #include <vector>
 
 class G4SteppingManager;
@@ -103,7 +107,9 @@ namespace sim {
       InstanceCount::increment(this);
     }
 
-    /// Destructor: report what the action did
+    /// Destructor: report what the action did.  Each worker thread has its own
+    /// instance (ddsim creates the user actions per worker), so in multi-threaded
+    /// runs this prints once per thread with that thread's counts.
     virtual ~NozzleKillAction() {
       if (m_nCalls)
         info("NozzleKill: %llu steps, killed gamma=%llu e+-=%llu mu+-=%llu neutron=%llu other=%llu", m_nCalls, m_nGamma,
@@ -114,10 +120,13 @@ namespace sim {
     /// Begin-of-run callback: validate the properties and derive the cuts.
     /// Runs after the steering-file properties have been applied.
     void beginRun(const G4Run* /* run */) {
-      if (m_tipZ <= 0.0)
-        except("NozzleKill: TipZ must be positive, got %.1f cm.", m_tipZ / CLHEP::cm);
-      if (m_openingAngle < 0.0 || m_openingAngle >= 90.0 * CLHEP::deg)
+      // Written so that NaN fails every check: a NaN would otherwise disable the cuts silently.
+      if (!std::isfinite(m_tipZ) || m_tipZ <= 0.0)
+        except("NozzleKill: TipZ must be finite and positive, got %.1f cm.", m_tipZ / CLHEP::cm);
+      if (!std::isfinite(m_openingAngle) || m_openingAngle < 0.0 || m_openingAngle >= 90.0 * CLHEP::deg)
         except("NozzleKill: OpeningAngle must be in [0, 90) deg, got %.3f deg.", m_openingAngle / CLHEP::deg);
+      if (!std::isfinite(m_nozzleMargin))
+        except("NozzleKill: NozzleMargin must be finite, got %.1f cm.", m_nozzleMargin / CLHEP::cm);
 
       const Sides sides = collectNozzleSegments();
       for (int side : {0, 1})
@@ -162,8 +171,22 @@ namespace sim {
 
       G4Track* track = step->GetTrack();
       track->SetTrackStatus(fStopAndKill);
-      const int pdg = std::abs(track->GetParticleDefinition()->GetPDGEncoding());
-      ++(pdg == 22 ? m_nGamma : pdg == 11 ? m_nElectron : pdg == 13 ? m_nMuon : pdg == 2112 ? m_nNeutron : m_nOther);
+      switch (std::abs(track->GetParticleDefinition()->GetPDGEncoding())) {
+      case 22:
+        ++m_nGamma;
+        break;
+      case 11:
+        ++m_nElectron;
+        break;
+      case 13:
+        ++m_nMuon;
+        break;
+      case 2112:
+        ++m_nNeutron;
+        break;
+      default:
+        ++m_nOther;
+      }
     }
 
   private:
@@ -177,12 +200,17 @@ namespace sim {
     static constexpr const char* kSideName[2] = {"+z", "-z"};
     static int sideOf(double z) { return z > 0.0 ? 0 : 1; }
 
-    /// Outer radius of the nozzle at |z| on one side: the largest rmax of the pieces covering z, -1 in a gap
-    static double outerRadius(const std::vector<Segment>& segs, double z) {
+    /// Radius of a segment at |z| (z need not lie inside it)
+    static double radiusAt(const Segment& s, double z) { return s.r1 + (s.r2 - s.r1) * (z - s.z1) / (s.z2 - s.z1); }
+
+    /// Outer radius of the nozzle on one side, just below |z| (dir < 0) or just above it (dir > 0):
+    /// the largest rmax of the pieces covering that side of z, -1 if none does.  The one-sided
+    /// limits matter where the radius jumps, at the boundary between two pieces.
+    static double outerRadius(const std::vector<Segment>& segs, double z, int dir) {
       double rOut = -1.0;
       for (const Segment& s : segs)
-        if (z >= s.z1 && z <= s.z2)
-          rOut = std::max(rOut, s.r1 + (s.r2 - s.r1) * (z - s.z1) / (s.z2 - s.z1));
+        if (dir < 0 ? (z > s.z1 && z <= s.z2) : (z >= s.z1 && z < s.z2))
+          rOut = std::max(rOut, radiusAt(s, z));
       return rOut;
     }
 
@@ -252,39 +280,70 @@ namespace sim {
     }
 
     /// Widest opening angle keeping both cones NozzleMargin inside the nozzle outer radius
+    //
+    // The outer radius R(z) is piecewise linear: between two consecutive break points (the ends of
+    // the pieces and the points where two overlapping pieces cross) it follows a single straight
+    // piece.  On such an interval (R(z) - NozzleMargin) / (z - TipZ) is a ratio of two linear
+    // functions, hence monotonic, so its minimum over the interval is at one of the two ends,
+    // taking the radius on the interval's side of each end.  Checking those values is exact.
     double maxOpeningAngle(const Sides& sides) const {
-      const double step = 1.0 * CLHEP::mm;
+      // Intervals shorter than this are rounding between adjacent pieces, not real gaps or sections
+      const double minLength = 1.0 * CLHEP::um;
       double maxTan = std::numeric_limits<double>::max();
       double limitZ = 0.0;
       for (int side : {0, 1}) {
         const std::vector<Segment>& segs = sides[side];
         const double zEnd = m_zEnd[side];
 
-        // Sample the outer radius on a fine grid plus every segment end point.
-        std::vector<double> zs;
-        for (double z = m_tipZ + step; z < zEnd; z += step)
-          zs.push_back(z);
-        for (const Segment& s : segs)
-          for (double z : {s.z1, s.z2})
-            if (z > m_tipZ)
-              zs.push_back(z);
+        // Break points of R(z) in [TipZ, zEnd]
+        std::vector<double> zs = {m_tipZ, zEnd};
+        const auto addBreak = [&zs, zEnd, this](double z) {
+          if (z > m_tipZ && z < zEnd)
+            zs.push_back(z);
+        };
+        for (std::size_t i = 0; i < segs.size(); ++i) {
+          addBreak(segs[i].z1);
+          addBreak(segs[i].z2);
+          for (std::size_t j = i + 1; j < segs.size(); ++j) {
+            const double lo = std::max(segs[i].z1, segs[j].z1), hi = std::min(segs[i].z2, segs[j].z2);
+            if (hi <= lo)
+              continue;
+            const double dLo = radiusAt(segs[i], lo) - radiusAt(segs[j], lo);
+            const double dHi = radiusAt(segs[i], hi) - radiusAt(segs[j], hi);
+            if (dLo * dHi < 0.0)
+              addBreak(lo + (hi - lo) * dLo / (dLo - dHi));
+          }
+        }
+        std::sort(zs.begin(), zs.end());
 
-        for (double z : zs) {
-          const double rOut = outerRadius(segs, z);
-          if (rOut < 0.0)
-            continue; // gap between nozzle pieces
-          const double room = rOut - m_nozzleMargin;
-          if (room <= 0.0)
-            except("NozzleKill: at |z| = %.1f cm the nozzle is only %.1f cm in outer radius, less than "
-                   "NozzleMargin = %.1f cm. This usually means the nozzle has a gap there (e.g. a cut for "
-                   "a forward detector, bridged only by a thin beam tube). The cones end at the end of the "
-                   "nozzle (|z| = %.1f cm), so they would run through the gap and kill tracks in whatever "
-                   "sits in it; NozzleKillAction cannot be used with this nozzle geometry.",
-                   z / CLHEP::cm, rOut / CLHEP::cm, m_nozzleMargin / CLHEP::cm, zEnd / CLHEP::cm);
-          const double t = room / (z - m_tipZ);
-          if (t < maxTan) {
-            maxTan = t;
-            limitZ = side == 0 ? z : -z;
+        for (std::size_t k = 0; k + 1 < zs.size(); ++k) {
+          const double za = zs[k], zb = zs[k + 1];
+          if (zb - za < minLength)
+            continue;
+          if (outerRadius(segs, 0.5 * (za + zb), +1) < 0.0)
+            except("NozzleKill: no volume of %s covers %.1f cm < |z| < %.1f cm on the %s side. The cones "
+                   "run from |z| = %.1f cm to the end of the nozzle (|z| = %.1f cm), so they would kill "
+                   "tracks in whatever sits in that gap; NozzleKillAction cannot be used with this nozzle "
+                   "geometry and TipZ.",
+                   m_nozzleRegion.c_str(), za / CLHEP::cm, zb / CLHEP::cm, kSideName[side], m_tipZ / CLHEP::cm,
+                   zEnd / CLHEP::cm);
+          for (const auto& [z, dir] : {std::pair{za, +1}, std::pair{zb, -1}}) {
+            const double rOut = outerRadius(segs, z, dir);
+            const double room = rOut - m_nozzleMargin;
+            if (room <= 0.0)
+              except("NozzleKill: at |z| = %.1f cm the nozzle is only %.1f cm in outer radius, less than "
+                     "NozzleMargin = %.1f cm. This usually means the nozzle has a gap there (e.g. a cut for "
+                     "a forward detector, bridged only by a thin beam tube). The cones end at the end of the "
+                     "nozzle (|z| = %.1f cm), so they would run through the gap and kill tracks in whatever "
+                     "sits in it; NozzleKillAction cannot be used with this nozzle geometry.",
+                     z / CLHEP::cm, rOut / CLHEP::cm, m_nozzleMargin / CLHEP::cm, zEnd / CLHEP::cm);
+            if (z <= m_tipZ)
+              continue; // the cone has zero radius at its tip
+            const double t = room / (z - m_tipZ);
+            if (t < maxTan) {
+              maxTan = t;
+              limitZ = side == 0 ? z : -z;
+            }
           }
         }
       }
