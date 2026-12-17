@@ -1,0 +1,14 @@
+<lccdd>
+  <define>
+    <constant name="Vertex_inner_radius" value="CentralBeamPipe_rmax + BeamPipeWidth"/>
+    <constant name="VXD_layer0_radius" value="12.0*mm"/>
+  </define>
+
+  <display>
+    <vis name="BeamPipeVis" alpha="1" r="0.6" g="0.7" b="0.8" showDaughters="true" visible="true"/>
+    <vis name="TantalumVis" alpha="1" r="1" g="0.5" b="0.5" showDaughters="true" visible="true"/>
+    <vis name="CompSolVis" alpha="1" r="0.5" g="0.5" b="0" showDaughters="true" visible="true"/>
+    <vis name="ScreenSolVis" alpha="1" r="1" g="1" b="0" showDaughters="true" visible="true"/>
+    <vis name="CoilVis" alpha="1" r="0.5" g="0.5" b="0.5" showDaughters="true" visible="true"/>
+  </display>
+</lccdd>
