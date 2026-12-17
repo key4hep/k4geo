@@ -91,9 +91,7 @@ namespace DDSegmentation {
       int cmax; // max n_column
     };
 
-    const fullLengthFibers& GetFullLengthFibers(int numEta) const {
-      return fFullLengthFibers.at(unsignedTowerNo(numEta));
-    }
+    fullLengthFibers GetFullLengthFibers(int numEta) const { return fFullLengthFibers.at(unsignedTowerNo(numEta)); }
     void SetFullLengthFibers(int rmin, int rmax, int cmin, int cmax);
 
     // length of fibers that don't have full length
