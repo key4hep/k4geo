@@ -67,6 +67,9 @@ void ddDRcalo::DRconstructor::initiateFibers() {
     fFiberCoreCVec.push_back(dd4hep::Tube(0., fX_coreC.rmin(), length / 2.));
     fFiberCoreSVec.push_back(dd4hep::Tube(0., fX_coreS.rmin(), length / 2.));
   }
+
+  fFiberVolCVec.resize(fFiberEnvVec.size());
+  fFiberVolSVec.resize(fFiberEnvVec.size());
 }
 
 void ddDRcalo::DRconstructor::implementTowers(xml_comp_t& x_theta, dd4hep::DDSegmentation::DRparamBase_k4geo* param,
@@ -264,38 +267,36 @@ void ddDRcalo::DRconstructor::implementFiber(dd4hep::Volume& towerVol, dd4hep::P
   // Fix Z position of fiber since the length of fiber can differ in [0, 0.5) mm
   dd4hep::Position fixedPos = dd4hep::Position(pos.x(), pos.y(), pos.z() + (fiberLen - approxFiberLen) / 2.);
 
-  if (fSegmentation->IsCerenkov(col, row)) { // c fiber
-    dd4hep::Volume cladVol("cladC", fFiberEnvVec.at(fiberIdx), fDescription->material(fX_cladC.materialStr()));
-    towerVol.placeVolume(cladVol, fixedPos);
+  towerVol.placeVolume(getFiberVolume(fiberIdx, fSegmentation->IsCerenkov(col, row)), fixedPos);
+}
 
-    if (fVis)
-      cladVol.setVisAttributes(*fDescription, fX_cladC.visStr()); // high CPU consumption!
+// Fibers of the same type and (quantized) length are identical: build each of them only once
+dd4hep::Volume ddDRcalo::DRconstructor::getFiberVolume(int fiberIdx, bool isCerenkov) {
+  dd4hep::Volume& fiberVol = isCerenkov ? fFiberVolCVec.at(fiberIdx) : fFiberVolSVec.at(fiberIdx);
+  if (fiberVol.isValid())
+    return fiberVol;
 
-    dd4hep::Volume coreVol("coreC", fFiberCoreCVec.at(fiberIdx), fDescription->material(fX_coreC.materialStr()));
-    if (fVis)
-      coreVol.setVisAttributes(*fDescription, fX_coreC.visStr());
-    cladVol.placeVolume(coreVol);
+  // the cladding of the s fiber is made of the core material of the c fiber
+  const xml_comp_t& x_clad = isCerenkov ? fX_cladC : fX_coreC;
+  const xml_comp_t& x_core = isCerenkov ? fX_coreC : fX_coreS;
+  const dd4hep::Tube& coreTube = isCerenkov ? fFiberCoreCVec.at(fiberIdx) : fFiberCoreSVec.at(fiberIdx);
 
-    // we use the region for the sensitive elements for
-    // manipulating optical photons (DRCaloFastSimModel)
-    coreVol.setRegion(*fDescription, fX_det.regionStr());
-    cladVol.setRegion(*fDescription, fX_det.regionStr());
-  } else { // s fiber
-    dd4hep::Volume cladVol("cladS", fFiberEnvVec.at(fiberIdx), fDescription->material(fX_coreC.materialStr()));
-    towerVol.placeVolume(cladVol, fixedPos);
-    if (fVis)
-      cladVol.setVisAttributes(*fDescription, fX_coreC.visStr());
-
-    dd4hep::Volume coreVol("coreS", fFiberCoreSVec.at(fiberIdx), fDescription->material(fX_coreS.materialStr()));
-    if (fVis)
-      coreVol.setVisAttributes(*fDescription, fX_coreS.visStr());
-    cladVol.placeVolume(coreVol);
-
-    // we use the region for the sensitive elements for
-    // manipulating optical photons (DRCaloFastSimModel)
-    coreVol.setRegion(*fDescription, fX_det.regionStr());
-    cladVol.setRegion(*fDescription, fX_det.regionStr());
+  dd4hep::Volume cladVol(isCerenkov ? "cladC" : "cladS", fFiberEnvVec.at(fiberIdx),
+                         fDescription->material(x_clad.materialStr()));
+  dd4hep::Volume coreVol(isCerenkov ? "coreC" : "coreS", coreTube, fDescription->material(x_core.materialStr()));
+  if (fVis) {
+    cladVol.setVisAttributes(*fDescription, x_clad.visStr()); // high CPU consumption!
+    coreVol.setVisAttributes(*fDescription, x_core.visStr());
   }
+  cladVol.placeVolume(coreVol);
+
+  // we use the region for the sensitive elements for
+  // manipulating optical photons (DRCaloFastSimModel)
+  coreVol.setRegion(*fDescription, fX_det.regionStr());
+  cladVol.setRegion(*fDescription, fX_det.regionStr());
+
+  fiberVol = cladVol;
+  return fiberVol;
 }
 
 double ddDRcalo::DRconstructor::calculateDistAtZ(TGeoTrap* rootTrap, dd4hep::Position& pos, double* norm, double z) {
