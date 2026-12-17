@@ -40,6 +40,8 @@
 #include "XMLHandlerDB.h"
 
 #include <list>
+#include <map>
+#include <tuple>
 #include <utility>
 
 using namespace std;
@@ -341,6 +343,10 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
     }
   }
 
+  // Component volumes, shared by all staves built from the same module and with the same length.
+  // Key: module name, index in components_vec, index of the volume in the component, stave length
+  map<tuple<string, size_t, int, double>, Volume> component_volumes;
+
   printout(INFO, det_name, "Building of detector ...");
   int nLayers = 0;
   for (auto& side : sides) {
@@ -506,7 +512,8 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
                                     : whole_stave_volume_a.placeVolume(vol, t);
             };
             // Place components
-            for (auto& component : m.components_vec) {
+            for (size_t iComponent = 0; iComponent < m.components_vec.size(); iComponent++) {
+              const auto& component = m.components_vec[iComponent];
               Assembly component_assembly(component.name);
               pv = placeInStave(component_assembly, Position(0.0, 0.0, -stave_motherVolThickness / 2. * side));
               // DetElement for the component assembly (child of the stave DetElement), so that the
@@ -523,11 +530,13 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
                 }
                 Position pos(x_pos, y_pos, z_pos);
 
-                // Volumes for stave elements cannot be defined for all staves together as they can have different
-                // lengths
-                Box ele_box = Box(component.widths[i] / 2., stave_length / 2., component.thicknesses[i] / 2.);
-                Volume ele_vol = Volume(component.name + _toString(i, "_%d"), ele_box, component.materials[i]);
-                ele_vol.setAttributes(theDetector, x_det.regionStr(), x_det.limitsStr(), component.viss[i]);
+                // Staves can have different lengths: build the volume once per length
+                Volume& ele_vol = component_volumes[{m.name, iComponent, i, stave_length}];
+                if (!ele_vol.isValid()) {
+                  Box ele_box = Box(component.widths[i] / 2., stave_length / 2., component.thicknesses[i] / 2.);
+                  ele_vol = Volume(component.name + _toString(i, "_%d"), ele_box, component.materials[i]);
+                  ele_vol.setAttributes(theDetector, x_det.regionStr(), x_det.limitsStr(), component.viss[i]);
+                }
 
                 pv = component_assembly.placeVolume(ele_vol, pos);
 
