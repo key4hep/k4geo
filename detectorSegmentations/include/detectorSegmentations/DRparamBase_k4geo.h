@@ -111,7 +111,7 @@ namespace DDSegmentation {
       const double fTowerH;
     };
 
-    shortFibers GetShortFibers(int numEta) const { return fShortFibers.at(unsignedTowerNo(numEta)); }
+    const shortFibers& GetShortFibers(int numEta) const { return fShortFibers.at(unsignedTowerNo(numEta)); }
     void SetShortFibers(const shortFibers& input);
 
   protected:

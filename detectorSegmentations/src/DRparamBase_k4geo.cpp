@@ -109,10 +109,8 @@ namespace DDSegmentation {
   }
 
   double DRparamBase_k4geo::shortFibers::retrieveFiberLength(const int row, const int col) const {
-    if (m_fiberLengths_.find(std::make_pair(row, col)) == m_fiberLengths_.end())
-      return fTowerH;
-
-    return m_fiberLengths_.at(std::make_pair(row, col));
+    auto it = m_fiberLengths_.find(std::make_pair(row, col));
+    return it == m_fiberLengths_.end() ? fTowerH : it->second;
   }
 
   void DRparamBase_k4geo::SetShortFibers(const shortFibers& input) {
