@@ -18,12 +18,12 @@ using namespace std;
 
 using dd4hep::_toString;
 using dd4hep::BUILD_ENVELOPE;
-using dd4hep::Cone;
 using dd4hep::Detector;
 using dd4hep::DetElement;
 using dd4hep::Layering;
 using dd4hep::Material;
 using dd4hep::PlacedVolume;
+using dd4hep::Polycone;
 using dd4hep::PolyhedraRegular;
 using dd4hep::Position;
 using dd4hep::Readout;
@@ -90,18 +90,35 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
 
   if (conicalCutout) {
     if (rcutout != rmin) {
-      // Make the Cone slightly longer than just the total thickness (==
-      // dividing by exactly 2). This makes it extend slightly outside the
-      // original volume to avoid potential edge effects in the boolean shape
-      // subtraction. The radii are extrapolated along the same line, so that
-      // the cutout still goes from rmin at the front face to rcutout at the
-      // back face and does not cut into the stepped layers.
+      // The cutout follows the stepped inner radii of the layers exactly, so
+      // that the mother volume never cuts into a layer, whatever the step
+      // profile, and its bore is never smaller than that of the layers (which
+      // the envelope already has to respect). A straight cone from rmin to
+      // rcutout either cuts into the layer corners or reaches below the bore
+      // of envelopes that taper slightly differently.
+      // The first and last planes extend slightly outside the original volume
+      // to avoid potential edge effects in the boolean shape subtraction.
       const double cutoutHalfLength = totalThickness / 1.99;
-      const double cutoutSlope = (rcutout - rmin) / totalThickness;
-      const double cutoutMidR = 0.5 * (rmin + rcutout);
-      Cone cutoutPolyVolume(cutoutHalfLength, 0, cutoutMidR - cutoutSlope * cutoutHalfLength, 0,
-                            cutoutMidR + cutoutSlope * cutoutHalfLength);
-      dd4hep::printout(dd4hep::INFO, LOG_SOURCE, "Conical cutout with radius %f", rcutout);
+      std::vector<double> cutoutZ, cutoutRmin, cutoutRmax;
+      double groupZ = -totalThickness / 2;
+      for (xml_coll_t c(x_det, _U(layer)); c; ++c) {
+        xml_comp_t x_layer = c;
+        double layerThickness = 0;
+        for (xml_coll_t s(x_layer, _U(slice)); s; ++s) {
+          layerThickness += xml_comp_t(s).thickness();
+        }
+        const double groupRmin = x_layer.rmin();
+        const double groupZEnd = groupZ + x_layer.repeat() * layerThickness;
+        cutoutZ.push_back(cutoutZ.empty() ? -cutoutHalfLength : groupZ);
+        cutoutZ.push_back(groupZEnd);
+        cutoutRmin.insert(cutoutRmin.end(), 2, 0.);
+        cutoutRmax.insert(cutoutRmax.end(), 2, groupRmin);
+        groupZ = groupZEnd;
+      }
+      cutoutZ.back() = cutoutHalfLength;
+      Polycone cutoutPolyVolume(0, dd4hep::twopi, cutoutRmin, cutoutRmax, cutoutZ);
+      dd4hep::printout(dd4hep::INFO, LOG_SOURCE, "Stepped cutout from radius %f to %f", cutoutRmax.front(),
+                       cutoutRmax.back());
       endcapVol = Volume("endcap", SubtractionSolid(polyVolume, cutoutPolyVolume, Position(0, 0, 0)), air);
     }
   } else {
