@@ -23,10 +23,19 @@
 			<type_flags type="DetType_CALORIMETER + DetType_HADRONIC + DetType_ENDCAP"/>
 
 			<envelope vis="HCALVis">
+				<!-- conical inner bore following the layer cutout, to leave room for the 10 deg nozzle -->
 				<shape type="BooleanShape" operation="Subtraction" material="Air">
-					<shape type="PolyhedraRegular"  numsides="HCalEndcap_symmetry" rmin="HCalEndcap_inner_radius-100*env_safety" rmax="HCalEndcap_outer_radius+env_safety" dz="2.0*HCalEndcap_max_z"/>
-					<shape type="PolyhedraRegular"  numsides="HCalEndcap_symmetry" rmin="0" rmax="HCalEndcap_outer_radius+env_safety" dz="2.0*HCalEndcap_min_z"/>
+					<shape type="BooleanShape" operation="Subtraction">
+						<shape type="PolyhedraRegular"  numsides="HCalEndcap_symmetry" rmin="0" rmax="HCalEndcap_outer_radius+env_safety" dz="2.0*HCalEndcap_max_z"/>
+						<shape type="PolyhedraRegular"  numsides="HCalEndcap_symmetry" rmin="0" rmax="HCalEndcap_outer_radius+env_safety" dz="2.0*HCalEndcap_min_z"/>
 					</shape>
+					<shape type="Polycone" startphi="0" deltaphi="2.0*pi*rad">
+						<zplane z="-HCalEndcap_max_z" rmin="0" rmax="HCalEndcap_inner_radius2"/>
+						<zplane z="-HCalEndcap_min_z" rmin="0" rmax="HCalEndcap_inner_radius"/>
+						<zplane z="HCalEndcap_min_z"  rmin="0" rmax="HCalEndcap_inner_radius"/>
+						<zplane z="HCalEndcap_max_z"  rmin="0" rmax="HCalEndcap_inner_radius2"/>
+					</shape>
+				</shape>
 				<rotation x="0*deg" y="0*deg" z="90*deg-180*deg/HCalEndcap_symmetry"/>
 			</envelope>
 
