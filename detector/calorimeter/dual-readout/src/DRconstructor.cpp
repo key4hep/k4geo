@@ -270,7 +270,8 @@ void ddDRcalo::DRconstructor::implementFiber(dd4hep::Volume& towerVol, dd4hep::P
   towerVol.placeVolume(getFiberVolume(fiberIdx, fSegmentation->IsCerenkov(col, row)), fixedPos);
 }
 
-// Fibers of the same type and (quantized) length are identical: build each of them only once
+// Fibers of the same type and quantized length share one logical volume.
+// Use DDSim sensitivity regexes that match all placements of each shared volume.
 dd4hep::Volume ddDRcalo::DRconstructor::getFiberVolume(int fiberIdx, bool isCerenkov) {
   dd4hep::Volume& fiberVol = isCerenkov ? fFiberVolCVec.at(fiberIdx) : fFiberVolSVec.at(fiberIdx);
   if (fiberVol.isValid())
