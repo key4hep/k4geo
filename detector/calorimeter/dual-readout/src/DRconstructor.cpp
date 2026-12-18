@@ -261,7 +261,7 @@ void ddDRcalo::DRconstructor::implementFiber(dd4hep::Volume& towerVol, dd4hep::P
   if (fiberLen < 0.05 * dd4hep::cm)
     return;
 
-  int fiberIdx = int((float)fiberLen / (float)0.05 * dd4hep::cm) - 1; // index of fiber in fiber vectors
+  int fiberIdx = int((float)fiberLen / static_cast<float>(0.05 * dd4hep::cm)) - 1; // index of fiber in fiber vectors
   // Actual length of fiber to be implemented, quantized in 0.5 mm unit
   float approxFiberLen = 0.05 * dd4hep::cm * (fiberIdx + 1);
   // Fix Z position of fiber since the length of fiber can differ in [0, 0.5) mm
