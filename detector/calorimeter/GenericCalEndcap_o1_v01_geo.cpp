@@ -103,10 +103,7 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
       double groupZ = -totalThickness / 2;
       for (xml_coll_t c(x_det, _U(layer)); c; ++c) {
         xml_comp_t x_layer = c;
-        double layerThickness = 0;
-        for (xml_coll_t s(x_layer, _U(slice)); s; ++s) {
-          layerThickness += xml_comp_t(s).thickness();
-        }
+        const double layerThickness = layering.singleLayerThickness(x_layer);
         const double groupRmin = x_layer.rmin();
         const double groupZEnd = groupZ + x_layer.repeat() * layerThickness;
         cutoutZ.push_back(cutoutZ.empty() ? -cutoutHalfLength : groupZ);
