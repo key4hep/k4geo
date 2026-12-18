@@ -93,8 +93,14 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
       // Make the Cone slightly longer than just the total thickness (==
       // dividing by exactly 2). This makes it extend slightly outside the
       // original volume to avoid potential edge effects in the boolean shape
-      // subtraction
-      Cone cutoutPolyVolume(totalThickness / 1.99, 0, rmin, 0, rcutout);
+      // subtraction. The radii are extrapolated along the same line, so that
+      // the cutout still goes from rmin at the front face to rcutout at the
+      // back face and does not cut into the stepped layers.
+      const double cutoutHalfLength = totalThickness / 1.99;
+      const double cutoutSlope = (rcutout - rmin) / totalThickness;
+      const double cutoutMidR = 0.5 * (rmin + rcutout);
+      Cone cutoutPolyVolume(cutoutHalfLength, 0, cutoutMidR - cutoutSlope * cutoutHalfLength, 0,
+                            cutoutMidR + cutoutSlope * cutoutHalfLength);
       dd4hep::printout(dd4hep::INFO, LOG_SOURCE, "Conical cutout with radius %f", rcutout);
       endcapVol = Volume("endcap", SubtractionSolid(polyVolume, cutoutPolyVolume, Position(0, 0, 0)), air);
     }
