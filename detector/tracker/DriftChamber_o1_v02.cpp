@@ -81,6 +81,14 @@ static dd4hep::Ref_t create_DCH_o1_v02(dd4hep::Detector& desc, dd4hep::xml::Hand
 
   bool debugGeometry = detElem.hasChild(_Unicode(debugGeometry));
   bool useG4TT = detElem.hasChild(_Unicode(useG4TT));
+
+  // Optional attribute: maximum number of Geant4 voxel slices per cell in each layer (Geant4 default: 2).
+  // Lower values reduce the memory and time needed to voxelise the layers, but may slow down the navigation.
+  bool setLayerSmartless = detElem.hasAttr(_Unicode(layerSmartless));
+  double layerSmartless = setLayerSmartless ? detElem.attr<double>(_Unicode(layerSmartless)) : 0.;
+  if (setLayerSmartless && !(layerSmartless > 0.))
+    throw std::runtime_error("layerSmartless must be positive");
+
   auto gasElem = detElem.child("gas");
   auto gasvolMat = desc.material(gasElem.attr<std::string>(_Unicode(material)));
   auto gasvolVis = desc.visAttributes(gasElem.attr<std::string>(_Unicode(vis)));
@@ -239,6 +247,8 @@ static dd4hep::Ref_t create_DCH_o1_v02(dd4hep::Detector& desc, dd4hep::xml::Hand
 
     std::string layer_name = detName + "_layer" + std::to_string(ilayer);
     dd4hep::Volume layer_v(layer_name, layer_s, gasvolMat);
+    if (setLayerSmartless)
+      layer_v.setSmartlessValue(layerSmartless);
     layer_v.setVisAttributes(desc.visAttributes(Form("dch_layer_vis%d", ilayer % 22)));
     auto layer_pv = gas_v.placeVolume(layer_v);
     // ilayer is a counter that runs from 1 to 112 (nsuperlayers * nlayersPerSuperlayer)
