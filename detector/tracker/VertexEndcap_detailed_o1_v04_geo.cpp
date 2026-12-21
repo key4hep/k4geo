@@ -531,8 +531,9 @@ static Ref_t create_detector(Detector& theDetector, xml_h e, SensitiveDetector s
                 Position pos(x_pos, y_pos, z_pos);
 
                 // Staves can have different lengths: build the volume once per length
-                Volume& ele_vol = component_volumes[{m.name, iComponent, i, stave_length}];
-                if (!ele_vol.isValid()) {
+                auto [it, inserted] = component_volumes.try_emplace({m.name, iComponent, i, stave_length});
+                Volume& ele_vol = it->second;
+                if (inserted) {
                   Box ele_box = Box(component.widths[i] / 2., stave_length / 2., component.thicknesses[i] / 2.);
                   ele_vol = Volume(component.name + _toString(i, "_%d"), ele_box, component.materials[i]);
                   ele_vol.setAttributes(theDetector, x_det.regionStr(), x_det.limitsStr(), component.viss[i]);
