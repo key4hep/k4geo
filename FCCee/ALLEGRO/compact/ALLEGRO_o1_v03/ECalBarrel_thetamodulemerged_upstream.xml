@@ -1,16 +1,16 @@
 <?xml version="1.0" ?><lccdd xmlns:compact="http://www.lcsim.org/schemas/compact/1.0" xmlns:xs="http://www.w3.org/2001/XMLSchema" xs:noNamespaceSchemaLocation="http://www.lcsim.org/schemas/compact/1.0/compact.xsd">
 
-  <info name="ALLEGRO_ECalBarrel" title="Settings for FCCee ALLEGRO Inclined ECal Barrel Calorimeter" author="M.Aleksa,J.Faltova,A.Zaborowska,V. Volkl,G.Marchiori" url="no" status="development" version="1.0">
-    <comment>
-      Settings for the inclined EM calorimeter.
-      The barrel is filled with liquid argon. Passive material includes lead in the middle and steal on the outside, glued together.
-      Passive plates are inclined by a certain angle from the radial direction.
-      In between of two passive plates there is a readout.
-      Space between the plate and readout is of trapezoidal shape and filled with liquid argon.
-      Definition of sizes, visualization settings, readout and longitudinal segmentation are specified.
-      The geometrical parameters (tilt and plane lengths) are adjusted, based on EMBarrel_rmin/max, to yield 1536 modules and cell corners aligned in phi
-    </comment>
-  </info>
+  <!--
+  Settings for FCCee ALLEGRO Inclined ECal Barrel Calorimeter.
+  M.Aleksa,J.Faltova,A.Zaborowska,V. Volkl,G.Marchiori
+  Settings for the inclined EM calorimeter.
+  The barrel is filled with liquid argon. Passive material includes lead in the middle and steal on the outside, glued together.
+  Passive plates are inclined by a certain angle from the radial direction.
+  In between of two passive plates there is a readout.
+  Space between the plate and readout is of trapezoidal shape and filled with liquid argon.
+  Definition of sizes, visualization settings, readout and longitudinal segmentation are specified.
+  The geometrical parameters (tilt and plane lengths) are adjusted, based on EMBarrel_rmin/max, to yield 1536 modules and cell corners aligned in phi
+  -->
 
   <define><constant name="BarECal_rmax" value="3840*mm"/>
     <!-- Inclination angle of the lead plates -->
@@ -117,11 +117,11 @@
         </active>
         <passive>
           <rotation angle="InclinationAngle"/>  <!-- inclination angle -->
-          <inner thickness="Pb_thickness" sensitive="false"> <!-- thickness of inner part of the absorber, at Rmin, and whether its is active in layer 1 -->
+          <inner thickness="Pb_thickness" sensitive="false"> <!-- thickness of inner part of the absorber, at Rmin, and whether it is active in layer 1 -->
             <material name="LAr"/> <!-- material of the inner part of the absorber, in the first layer of the calorimeter -->
             <!--material name="G10"/--> <!-- material of the inner part of the absorber, in the first layer of the calorimeter -->
           </inner>
-          <innerMax thickness="Pb_thickness_max" sensitive="false"> <!-- thickness of the inner part of the absorber, at Rmax, and whether its is active in layers 2-N -->
+          <innerMax thickness="Pb_thickness_max" sensitive="false"> <!-- thickness of the inner part of the absorber, at Rmax, and whether it is active in layers 2-N -->
             <material name="Lead"/> <!-- material of the inner part of the absorber, in the other layers (2-N) of the calorimeter -->
           </innerMax>
           <glue thickness="Glue_thickness" sensitive="false">
@@ -158,12 +158,7 @@
   <fields>
     <!-- FIXME this is a place holder to get a reasonable magnetic field, it should be a real MAP obtained from FEM tools taking into account HCAL return yoke -->
     <!-- The z extent should also accomodate space for the feedthroughs, need input from R&D and decisions on cold/warm electronics -->
-    <field name="GlobalSolenoid" type="solenoid"
-           inner_field="SolenoidField"
-           outer_field="SolenoidReturnField"
-           zmax="EMBarrel_dz"
-           inner_radius="SolenoidOuterRadius"
-           outer_radius="MuonTagger_outer_radius">
+    <field name="GlobalSolenoid" type="solenoid" inner_field="SolenoidField" outer_field="SolenoidReturnField" zmax="EMBarrel_dz" inner_radius="SolenoidOuterRadius" outer_radius="MuonTagger_outer_radius">
     </field>
   </fields>
 
