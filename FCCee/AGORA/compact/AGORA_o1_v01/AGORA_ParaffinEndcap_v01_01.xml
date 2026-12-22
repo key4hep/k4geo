@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lccdd>
+
+  <define>
+    <constant name="ParaffinEndcap_pos_z" value="562.5*cm"/>
+    <constant name="ParaffinEndcap_shape_rmin" value="65*cm"/>
+    <constant name="ParaffinEndcap_shape_rmax" value="520*cm"/>
+    <constant name="ParaffinEndcap_shape_hz" value="5*cm"/>
+  </define>
+
+  <detectors>
+    <detector id="DetID_WAX_ENDCAP" name="ParaffinEndcap" type="AGORA_ParaffinEndcap_v01" vis="VisibleGreen" material="ParaffinWax">
+      <position x="0"  y="0"  z="ParaffinEndcap_pos_z"/>
+      <dimensions rmin="ParaffinEndcap_shape_rmin"  rmax="ParaffinEndcap_shape_rmax"  dz="ParaffinEndcap_shape_hz"/>
+    </detector>
+  </detectors>
+
+</lccdd>

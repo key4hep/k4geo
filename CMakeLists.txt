@@ -145,6 +145,8 @@ endif(BUILD_TESTING)
 
 #--- install remaining targets--------------------------
 FILE(GLOB hfiles "ILD/include/*.h")
+list(APPEND hfiles "${PROJECT_SOURCE_DIR}/detector/include/AGORATrackerData.h"
+  "${PROJECT_SOURCE_DIR}/detector/include/AGORACalorimeterData.h")
 INSTALL(FILES ${hfiles}
   DESTINATION include/${PackageName}
   )
