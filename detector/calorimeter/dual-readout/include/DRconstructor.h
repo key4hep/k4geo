@@ -35,6 +35,7 @@ private:
                        dd4hep::DDSegmentation::DRparamBase_k4geo* param);
   void implementFiber(dd4hep::Volume& towerVol, dd4hep::Position pos, int col, int row,
                       float fiberLen = 200. * dd4hep::cm);
+  dd4hep::Volume getFiberVolume(int fiberIdx, bool isCerenkov);
   double calculateDistAtZ(TGeoTrap* rootTrap, dd4hep::Position& pos, double* norm, double z);
   float calculateFiberLen(TGeoTrap* rootTrap, dd4hep::Position& pos, double* norm, double z1, double diff,
                           double towerHeight);
@@ -72,6 +73,10 @@ private:
   std::vector<dd4hep::Tube> fFiberEnvVec;
   std::vector<dd4hep::Tube> fFiberCoreCVec;
   std::vector<dd4hep::Tube> fFiberCoreSVec;
+
+  // fiber volumes (cladding with the core inside) by fiber index, built on first use and shared by all towers
+  std::vector<dd4hep::Volume> fFiberVolCVec;
+  std::vector<dd4hep::Volume> fFiberVolSVec;
 };
 } // namespace ddDRcalo
 
