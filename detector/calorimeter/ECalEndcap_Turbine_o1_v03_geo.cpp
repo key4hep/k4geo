@@ -41,8 +41,8 @@ namespace ECalEndcap_Turbine_o1_v03 {
     }
 
     void buildWheel(dd4hep::Detector& aLcdd, dd4hep::SensitiveDetector& aSensDet, dd4hep::Volume& aEnvelope,
-                    dd4hep::xml::Handle_t& aXmlElement, dd4hep::DetElement& bathDetElem, float ri, float ro, float delZ,
-                    float offsetZ, unsigned iWheel) {
+                    dd4hep::xml::Handle_t& aXmlElement, dd4hep::DetElement& bathDetElem, double ri, double ro,
+                    double delZ, double offsetZ, unsigned iWheel) {
 
       dd4hep::xml::DetElement calorimeterElem = aXmlElement.child(_Unicode(calorimeter));
       dd4hep::xml::DetElement genericBladeElem = calorimeterElem.child(_Unicode(turbineBlade));
@@ -52,7 +52,7 @@ namespace ECalEndcap_Turbine_o1_v03 {
       dd4hep::xml::DetElement electrodeBladeElem = genericBladeElem.child(_Unicode(electrodeBlade));
       dd4hep::xml::DetElement nobleLiquidElem = genericBladeElem.child(_Unicode(nobleLiquidGap));
 
-      float BladeAngle = 0.0, AbsThickMin = 0.0, BladeThicknessScaleFactor = 0.0;
+      double BladeAngle = 0.0, AbsThickMin = 0.0, BladeThicknessScaleFactor = 0.0;
       unsigned nUnitCells = 0;
       // hardcode for three wheels
       unsigned ECalEndcapNumCalibRhoLayers = ECalEndcapNumCalibRhoLayersArr[iWheel],
@@ -61,23 +61,23 @@ namespace ECalEndcap_Turbine_o1_v03 {
       unsigned LayerIndexBaseline = 0;
 
       if (iWheel == 0) {
-        BladeAngle = genericBladeElem.attr<float>(_Unicode(angle1));
-        AbsThickMin = absBladeElem.attr<float>(_Unicode(thickness1));
-        BladeThicknessScaleFactor = absBladeElem.attr<float>(_Unicode(thicknessScaleFactor1));
+        BladeAngle = genericBladeElem.attr<double>(_Unicode(angle1));
+        AbsThickMin = absBladeElem.attr<double>(_Unicode(thickness1));
+        BladeThicknessScaleFactor = absBladeElem.attr<double>(_Unicode(thicknessScaleFactor1));
 
         nUnitCells = genericBladeElem.attr<int>(_Unicode(nUnitCells1));
       }
       if (iWheel == 1) {
-        BladeAngle = genericBladeElem.attr<float>(_Unicode(angle2));
-        AbsThickMin = absBladeElem.attr<float>(_Unicode(thickness2));
-        BladeThicknessScaleFactor = absBladeElem.attr<float>(_Unicode(thicknessScaleFactor2));
+        BladeAngle = genericBladeElem.attr<double>(_Unicode(angle2));
+        AbsThickMin = absBladeElem.attr<double>(_Unicode(thickness2));
+        BladeThicknessScaleFactor = absBladeElem.attr<double>(_Unicode(thicknessScaleFactor2));
         nUnitCells = genericBladeElem.attr<int>(_Unicode(nUnitCells2));
         LayerIndexBaseline = ECalEndcapNumCalibRhoLayersArr[0] * ECalEndcapNumCalibZLayersArr[0];
       }
       if (iWheel == 2) {
-        BladeAngle = genericBladeElem.attr<float>(_Unicode(angle3));
-        AbsThickMin = absBladeElem.attr<float>(_Unicode(thickness3));
-        BladeThicknessScaleFactor = absBladeElem.attr<float>(_Unicode(thicknessScaleFactor3));
+        BladeAngle = genericBladeElem.attr<double>(_Unicode(angle3));
+        AbsThickMin = absBladeElem.attr<double>(_Unicode(thickness3));
+        BladeThicknessScaleFactor = absBladeElem.attr<double>(_Unicode(thicknessScaleFactor3));
         nUnitCells = genericBladeElem.attr<int>(_Unicode(nUnitCells3));
         LayerIndexBaseline = ECalEndcapNumCalibRhoLayersArr[0] * ECalEndcapNumCalibZLayersArr[0] +
                              ECalEndcapNumCalibRhoLayersArr[1] * ECalEndcapNumCalibZLayersArr[1];
@@ -98,26 +98,26 @@ namespace ECalEndcap_Turbine_o1_v03 {
         return;
       }
 
-      Float_t xRange = delZ / (TMath::Sin(BladeAngle));
+      double xRange = delZ / (TMath::Sin(BladeAngle));
 
       double delrPhiNoGap;
 
-      float GlueThick = glueElem.attr<float>(_Unicode(thickness));
-      float CladdingThick = claddingElem.attr<float>(_Unicode(thickness));
+      double GlueThick = glueElem.attr<double>(_Unicode(thickness));
+      double CladdingThick = claddingElem.attr<double>(_Unicode(thickness));
       AbsThickMin = AbsThickMin - (GlueThick + CladdingThick);
       if (AbsThickMin < 0.) {
         dd4hep::printout(
             dd4hep::ERROR, "ECalEndcap_Turbine_o1_v03",
             "Error: requested absorber thickness is negative after accounting for glue and cladding thickness");
       }
-      float ElectrodeThick = electrodeBladeElem.attr<float>(_Unicode(thickness));
-      float LArgapi;
+      double ElectrodeThick = electrodeBladeElem.attr<double>(_Unicode(thickness));
+      double LArgapi;
 
       dd4hep::printout(dd4hep::DEBUG, "ECalEndcap_Turbine_o1_v03", "nUnitCells: %d", nUnitCells);
 
-      float AbsThicki = AbsThickMin;
+      double AbsThicki = AbsThickMin;
       // make volumes for the noble liquid, electrode, and absorber blades
-      float AbsThicko;
+      double AbsThicko;
       AbsThicko = AbsThicki + BladeThicknessScaleFactor * ((ro / ri) - 1.) * AbsThicki;
       // Calculate gap thickness at inner layer
       double circ = 2 * TMath::Pi() * ri;
@@ -140,9 +140,9 @@ namespace ECalEndcap_Turbine_o1_v03 {
       delrPhiNoGap = TMath::Abs(rPhi1 - rPhi2);
       leftoverS = (circ - nUnitCells * delrPhiNoGap);
       delrPhiGapOnly = leftoverS / (2 * nUnitCells);
-      float LArgapo = delrPhiGapOnly * TMath::Sin(BladeAngle);
+      double LArgapo = delrPhiGapOnly * TMath::Sin(BladeAngle);
 
-      float riLayer = ri;
+      double riLayer = ri;
 
       std::vector<dd4hep::Volume> claddingLayerVols;
       std::vector<dd4hep::Volume> glueLayerVols;
@@ -177,11 +177,11 @@ namespace ECalEndcap_Turbine_o1_v03 {
             "Some non-active layers are sensitive and others are not -- this is likely a misconfiguration");
       }
 
-      float delrNonActive = (ro - ri) / numNonActiveRhoLayers;
-      float delrActive = (ro - ri) / ECalEndcapNumCalibRhoLayers;
+      double delrNonActive = (ro - ri) / numNonActiveRhoLayers;
+      double delrActive = (ro - ri) / ECalEndcapNumCalibRhoLayers;
 
       for (unsigned iRhoLayer = 0; iRhoLayer < numNonActiveRhoLayers; iRhoLayer++) {
-        float roLayer = riLayer + delrNonActive;
+        double roLayer = riLayer + delrNonActive;
         dd4hep::printout(dd4hep::INFO, "ECalEndcap_Turbine_o1_v03", "Making layer with inner, outer radii %f, %f",
                          riLayer, roLayer);
 
@@ -190,7 +190,7 @@ namespace ECalEndcap_Turbine_o1_v03 {
         dd4hep::printout(dd4hep::DEBUG, "ECalEndcap_Turbine_o1_v03", "Inner and outer absorber thicknesses %f, %f ",
                          AbsThicki, AbsThicko);
 
-        float zStart = -xRange / 2. + xRange / (2. * numNonActiveZLayers);
+        double zStart = -xRange / 2. + xRange / (2. * numNonActiveZLayers);
 
         for (unsigned iZLayer = 0; iZLayer < numNonActiveZLayers; iZLayer++) {
 
@@ -233,11 +233,11 @@ namespace ECalEndcap_Turbine_o1_v03 {
 
       AbsThicki = AbsThickMin;
 
-      float LArgapiLayer = LArgapi;
+      double LArgapiLayer = LArgapi;
 
       for (unsigned iRhoLayer = 0; iRhoLayer < ECalEndcapNumCalibRhoLayers; iRhoLayer++) {
 
-        float roLayer = riLayer + delrActive;
+        double roLayer = riLayer + delrActive;
 
         AbsThicko = AbsThicki + BladeThicknessScaleFactor * ((roLayer / riLayer) - 1.) * AbsThicki;
 
@@ -253,14 +253,14 @@ namespace ECalEndcap_Turbine_o1_v03 {
         delrPhiGapOnly = leftoverS / (2 * nUnitCells);
         LArgapo = delrPhiGapOnly * TMath::Sin(BladeAngle);
         */
-        float LArgapoLayer = LArgapi + (LArgapo - LArgapi) * (1.0 * iRhoLayer) / ECalEndcapNumCalibRhoLayers;
+        double LArgapoLayer = LArgapi + (LArgapo - LArgapi) * (1.0 * iRhoLayer) / ECalEndcapNumCalibRhoLayers;
 
         dd4hep::printout(dd4hep::DEBUG, "ECalEndcap_Turbine_o1_v03", "Outer LAr gap is %f", LArgapoLayer);
         dd4hep::printout(dd4hep::INFO, "ECalEndcap_Turbine_o1_v03",
                          "Inner and outer thicknesses of noble liquid volume %f, %f", ElectrodeThick + LArgapiLayer * 2,
                          ElectrodeThick + LArgapoLayer * 2);
 
-        float zStart = -xRange / 2. + xRange / (2. * ECalEndcapNumCalibZLayers);
+        double zStart = -xRange / 2. + xRange / (2. * ECalEndcapNumCalibZLayers);
 
         for (unsigned iZLayer = 0; iZLayer < ECalEndcapNumCalibZLayers; iZLayer++) {
 
@@ -312,7 +312,7 @@ namespace ECalEndcap_Turbine_o1_v03 {
 
       for (auto absBladeLayerVol : absBladeLayerVols) {
 
-        float roLayer = riLayer + delrNonActive;
+        double roLayer = riLayer + delrNonActive;
 
         dd4hep::Position posLayer(0, 0, 0);
         xOffset += xRange / numNonActiveZLayers;
@@ -339,7 +339,7 @@ namespace ECalEndcap_Turbine_o1_v03 {
 
       for (auto glueLayerVol : glueLayerVols) {
 
-        float roLayer = riLayer + delrNonActive;
+        double roLayer = riLayer + delrNonActive;
 
         dd4hep::Position posLayer(0, 0, 0);
         dd4hep::PlacedVolume glueVol_pv = claddingLayerVols[iLayer].placeVolume(glueLayerVol, posLayer);
@@ -366,7 +366,7 @@ namespace ECalEndcap_Turbine_o1_v03 {
 
       for (auto claddingLayerVol : claddingLayerVols) {
 
-        float roLayer = riLayer + delrNonActive;
+        double roLayer = riLayer + delrNonActive;
 
         double zminLayer = getZmin(riLayer, BladeAngle, delZ);
 
@@ -393,7 +393,7 @@ namespace ECalEndcap_Turbine_o1_v03 {
 
       for (auto electrodeBladeLayerVol : electrodeBladeLayerVols) {
 
-        float roLayer = riLayer + delrActive;
+        double roLayer = riLayer + delrActive;
         dd4hep::Position posLayer(0, 0, 0);
 
         dd4hep::PlacedVolume electrodeBladeVol_pv =
@@ -420,7 +420,7 @@ namespace ECalEndcap_Turbine_o1_v03 {
 
       for (auto LArTotalLayerVol : LArTotalLayerVols) {
 
-        float roLayer = riLayer + delrActive;
+        double roLayer = riLayer + delrActive;
 
         double zminLayer = getZmin(riLayer, BladeAngle, delZ);
 
@@ -463,8 +463,8 @@ namespace ECalEndcap_Turbine_o1_v03 {
         int modIndex = iUnitCell - nUnitCellsToDraw / 2;
         if (modIndex < 0)
           modIndex += nUnitCells;
-        float phi = (iUnitCell - nUnitCellsToDraw / 2) * 2 * TMath::Pi() / nUnitCells;
-        float delPhi = 2 * TMath::Pi() / nUnitCells;
+        double phi = (iUnitCell - nUnitCellsToDraw / 2) * 2 * TMath::Pi() / nUnitCells;
+        double delPhi = 2 * TMath::Pi() / nUnitCells;
 
         dd4hep::printout(dd4hep::DEBUG, "ECalEndcap_Turbine_o1_v03", "Placing blade, ro, ri = %f %f", ro, ri);
 
@@ -494,9 +494,9 @@ namespace ECalEndcap_Turbine_o1_v03 {
 
         riLayer = ri;
 
-        float xCell = ((ro + zminri) / 2.) * TMath::Cos(phi);
-        float yCell = ((ro + zminri) / 2.) * TMath::Sin(phi); // ri*TMath::Sin(phi)/6.;
-        float zCell = 0.;
+        double xCell = ((ro + zminri) / 2.) * TMath::Cos(phi);
+        double yCell = ((ro + zminri) / 2.) * TMath::Sin(phi); // ri*TMath::Sin(phi)/6.;
+        double zCell = 0.;
 
         dd4hep::Transform3D comCell(r3d, dd4hep::Translation3D(xCell, yCell, zCell));
 
@@ -551,7 +551,7 @@ namespace ECalEndcap_Turbine_o1_v03 {
       dd4hep::xml::DetElement calo = aXmlElement.child(_Unicode(calorimeter));
       dd4hep::xml::DetElement mechSupport = calo.child(_Unicode(mechSupport));
 
-      float mechSupportZCenter = aLcdd.constant<float>("EMECSupportZCenter");
+      double mechSupportZCenter = aLcdd.constant<double>("EMECSupportZCenter");
 
       // make inner ring
       dd4hep::xml::DetElement innerRing = mechSupport.child(_Unicode(innerRing));
@@ -587,15 +587,15 @@ namespace ECalEndcap_Turbine_o1_v03 {
 
       // make intermediate rings
       dd4hep::xml::DetElement supportTubeElem = calo.child(_Unicode(supportTube));
-      float supportTubeThickness = supportTubeElem.thickness();
+      double supportTubeThickness = supportTubeElem.thickness();
       unsigned nWheelsXML = supportTubeElem.attr<unsigned>(_Unicode(nWheels));
       dd4hep::xml::DetElement cryostat = calo.child(_Unicode(cryostat));
       dd4hep::xml::Dimension cryoDim(cryostat.dimensions());
 
-      float intermedRingdR = aLcdd.constant<float>("EMECSupportMidRingdR");
+      double intermedRingdR = aLcdd.constant<double>("EMECSupportMidRingdR");
 
       double rmin = cryoDim.rmin2();
-      float radiusRatio = aLcdd.constant<float>("EMECRadiusRatio");
+      double radiusRatio = aLcdd.constant<double>("EMECRadiusRatio");
       double ro = rmin * radiusRatio;
 
       for (unsigned iWheel = 0; iWheel < nWheelsXML - 1; iWheel++) {
@@ -614,7 +614,7 @@ namespace ECalEndcap_Turbine_o1_v03 {
       unsigned nSpokes = aLcdd.constant<unsigned>("EMECSupportNSpokes");
       double rminSpoke = innerRingRmax;
       double rmaxSpoke = rmin * radiusRatio + (supportTubeThickness - intermedRingdR) / 2.;
-      double spokeWidth = aLcdd.constant<float>("EMECSupportSpokeWidth");
+      double spokeWidth = aLcdd.constant<double>("EMECSupportSpokeWidth");
       for (unsigned iWheel = 0; iWheel < nWheelsXML; iWheel++) {
         if (iWheel == nWheelsXML - 1)
           rmaxSpoke = outerRingRmin;
@@ -665,10 +665,10 @@ namespace ECalEndcap_Turbine_o1_v03 {
       //  Retrieve cryostat data
       dd4hep::xml::DetElement cryostat = calo.child(_Unicode(cryostat));
       dd4hep::xml::Dimension cryoDim(cryostat.dimensions());
-      double cryoThicknessFront = aLcdd.constant<float>("CryoEMECThicknessFront");
-      double cryoThicknessBack = aLcdd.constant<float>("CryoEMECThicknessBack");
-      double bathThicknessFront = aLcdd.constant<float>("BathThicknessFront");
-      double bathThicknessBack = aLcdd.constant<float>("BathThicknessBack");
+      double cryoThicknessFront = aLcdd.constant<double>("CryoEMECThicknessFront");
+      double cryoThicknessBack = aLcdd.constant<double>("CryoEMECThicknessBack");
+      double bathThicknessFront = aLcdd.constant<double>("BathThicknessFront");
+      double bathThicknessBack = aLcdd.constant<double>("BathThicknessBack");
 
       dd4hep::xml::DetElement cryoFront = cryostat.child(_Unicode(front));
       dd4hep::xml::DetElement cryoBack = cryostat.child(_Unicode(back));
@@ -687,7 +687,7 @@ namespace ECalEndcap_Turbine_o1_v03 {
 
       dd4hep::printout(dd4hep::INFO, "ECalEndcap_Turbine_o1_v03", "Cryostat front thickness is %f", cryoDim.rmin2());
 
-      float NLcenterZ = (cryoThicknessFront - cryoThicknessBack) / 2.;
+      double NLcenterZ = (cryoThicknessFront - cryoThicknessBack) / 2.;
       if (cryoThicknessFront > 0) {
         // 1. Create cryostat
         dd4hep::Tube cryoFrontShape(cryoDim.rmin1(), cryoDim.rmax2(), cryoThicknessFront / 2.);
@@ -789,12 +789,12 @@ namespace ECalEndcap_Turbine_o1_v03 {
 
       dd4hep::printout(dd4hep::INFO, "ECalEndcap_Turbine_o1_v03", "Will build %d wheels", nWheels);
 
-      float supportTubeThickness = supportTubeElem.thickness();
-      float mechSupportZGap = aLcdd.constant<float>("EMECSupportZGap");
+      double supportTubeThickness = supportTubeElem.thickness();
+      double mechSupportZGap = aLcdd.constant<double>("EMECSupportZGap");
 
       double rmin = bathRmin;
       double rmax = bathRmax - supportTubeThickness;
-      float radiusRatio = pow(rmax / rmin, 1. / nWheels);
+      double radiusRatio = pow(rmax / rmin, 1. / nWheels);
       double ro = rmin * radiusRatio;
       double ri = rmin;
 
