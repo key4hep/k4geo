@@ -85,10 +85,8 @@ namespace sim {
   template <>
   Geant4SensitiveAction<DRCData>::Geant4SensitiveAction(Geant4Context* ctxt, const std::string& nam, DetElement det,
                                                         Detector& desc)
-      : Geant4Sensitive(ctxt, nam, det, desc), m_collectionName(), m_collectionID(0) {
+      : Geant4Sensitive(ctxt, nam, det, desc), m_collectionID(0) {
     declareProperty("skipScint", m_userData.skipScint = true);
-    declareProperty("ReadoutName", m_readoutName);
-    declareProperty("CollectionName", m_collectionName);
     declareProperty("timeStart", m_userData.fTimeStart); // in ns
     declareProperty("timeEnd", m_userData.fTimeEnd);     // in ns
     // delegate to user's responsibility to ensure timeStep divides (timeEnd - timeStart)
@@ -104,15 +102,10 @@ namespace sim {
   /// Define collections created by this sensitive action object
   template <>
   void Geant4SensitiveAction<DRCData>::defineCollections() {
-    std::string readout_name = m_sensitive.readout().name();
     m_collectionID = defineCollection<Geant4DRCalorimeter::Hit>(m_sensitive.readout().name());
-    std::cout << "defineCollection Geant4DRCalorimeter readout_name   : " << readout_name << std::endl;
-    std::cout << "defineCollection Geant4DRCalorimeter m_collectionID : " << m_collectionID << std::endl;
 
     if (m_userData.skipScint) {
       defineCollection<Geant4Calorimeter::Hit>(std::string(m_sensitive.readout().name()) + "_scint");
-      std::cout << "defineCollection Geant4Calorimeter readout_name   : " << readout_name + "_scint" << std::endl;
-      std::cout << "defineCollection Geant4Calorimeter m_collectionID : " << m_collectionID + 1 << std::endl;
     }
   }
 
