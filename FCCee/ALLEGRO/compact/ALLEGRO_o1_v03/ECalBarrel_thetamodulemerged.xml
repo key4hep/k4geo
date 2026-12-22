@@ -168,6 +168,18 @@
            inner_radius="SolenoidOuterRadius"
            outer_radius="MuonTagger_outer_radius">
     </field>
+    <!--field name="SolenoidMap" type="FieldBrBz"
+           filename="${k4geo_DIR}/fieldmaps/ALLEGRO_fieldmap_2T_20260424.root"
+           treeName="fieldmap"
+           rhoVarName="r"
+           zVarName="z"
+           BrhoVarName="Br"
+           BzVarName="Bz"
+           rScale = "1.0"
+           zScale = "1.0"
+           bScale = "1.0"
+           coorUnits="m"
+           BfieldUnits="tesla">
+    </field-->
   </fields>
-
 </lccdd>
