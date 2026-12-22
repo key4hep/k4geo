@@ -909,12 +909,9 @@ static dd4hep::detail::Ref_t createECalBarrelInclined(dd4hep::Detector& aLcdd, d
     const double difference_bet_r1r2 = (ivr1 - ivr2).r();
     const double value_of_x0 = difference_bet_r1r2 / nRadiationLengths;
     const double value_of_lambda = difference_bet_r1r2 / nInteractionLengths;
-    std::string str1("LAr");
-
+    // the material of the active volumes (e.g. LAr or LKr) counts as sensitive, everything else as absorber
     for (size_t imat = 0; imat < materials.size(); imat++) {
-
-      std::string str2(materials.at(imat).first.name());
-      if (str1.compare(str2) == 0) {
+      if (activeMaterial == materials.at(imat).first.name()) {
         thickness_sen += materials.at(imat).second;
       } else {
         absorberThickness += materials.at(imat).second;
