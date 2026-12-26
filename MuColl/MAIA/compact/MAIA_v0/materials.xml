@@ -168,9 +168,10 @@
         <D type="density" unit="g/cm3" value="0.93"/>
         <RL type="X0" unit="cm" value="45.0507" />
         <NIL type="lambda" unit="cm" value="76.3153" />
-        <fraction n="0.5" ref="H"/>
-        <fraction n="0.25" ref="B"/>
-        <fraction n="0.25" ref="C"/>
+        <fraction n="0.116" ref="H"/>
+        <fraction n="0.050" ref="B"/>
+        <fraction n="0.612" ref="C"/>
+        <fraction n="0.222" ref="O"/>
     </material>
 
     <material name="Steel235">

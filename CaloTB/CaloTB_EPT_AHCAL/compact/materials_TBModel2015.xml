@@ -42,16 +42,16 @@
   <material name="polystyrene" state="solid">
     <MEE unit="eV" value="68.7"/>
     <D unit="g/cm3" value="1.032"/>
-    <fraction n="0.5246" ref="H"/>
-    <fraction n="0.4754" ref="C"/>
+    <composite n="21" ref="H"/>
+    <composite n="19" ref="C"/>
   </material>
 
   <!-- Numbers from http://www.elpac.de/Kunststoffkleinteile/Kleines_Kunststoff-Know-_How/PVC-P/pvc-p.html -->
   <material name="PVC">
     <D value="1.35" unit="g/cm3"/>
-    <fraction n="0.5" ref="H"/>
-    <fraction n="0.33" ref="C"/>
-    <fraction n="0.17" ref="Cl"/>
+    <composite n="3" ref="H"/>
+    <composite n="2" ref="C"/>
+    <composite n="1" ref="Cl"/>
   </material>
 
   <!-- 3M foil / Numbers from http://de.wikipedia.org/wiki/Polystyrol
@@ -60,8 +60,8 @@
        comes since we do not have the material in a foamed form -->
   <material name="Polystyrole">
     <D value="1.065" unit="g/cm3"/>
-    <fraction n="0.5" ref="H"/>
-    <fraction n="0.5" ref="C"/>
+    <composite n="1" ref="H"/>
+    <composite n="1" ref="C"/>
   </material>
 
   <!-- -->
