@@ -141,8 +141,8 @@
 
   <material name="PE">
     <D type="density" value="0.95" unit="g/cm3"/>
-    <fraction n="0.6666666" ref="H"/>
-    <fraction n="0.3333333" ref="C"/>
+    <composite n="2" ref="H"/>
+    <composite n="1" ref="C"/>
   </material>
 
   <material name="Kapton">
@@ -229,8 +229,8 @@
   <material name="GasHe_90Isob_10">
     <D value="0.0003983999999999999" unit="g/cm3" />
     <fraction n="0.3826351004462046" ref="He"/>
-    <fraction n="0.011371937371285891"   ref="H" />
-    <fraction n="0.6059929621825095" ref="C" />
+    <fraction n="0.107061807167701"   ref="H" />
+    <fraction n="0.510303092386095" ref="C" />
   </material>
 
   <material name="beam" state="gas">

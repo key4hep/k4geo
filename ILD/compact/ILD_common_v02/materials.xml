@@ -637,8 +637,8 @@
     <!-- for Final Focus Quadrupoles, from M. Koratzinos -->
     <material name="Paraffine" state="solid">
       <D unit="g/cm3" value="0.8"/>
-      <fraction n="0.334" ref="C"/>
-      <fraction n="0.666" ref="H"/>
+      <composite n="1" ref="C"/>
+      <composite n="2" ref="H"/>
     </material>
 
     <material name="FFQMaterial">
