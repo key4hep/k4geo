@@ -8,11 +8,20 @@
 
 // Includers from DD4hep
 #include "DD4hep/Printout.h"
+#include "DDRec/DetectorData.h"
 #include "DDRec/Vector3D.h"
 #include "XML/Utilities.h"
+#include "detectorSegmentations/FCCSWGridRhoPhiEtaPitch_k4geo.h"
 #include <DD4hep/DetFactoryHelper.h>
 
+#include <algorithm>
+#include <cmath>
+#include <sstream>
+#include <string>
+#include <vector>
+
 using namespace dd4hep;
+using dd4hep::rec::LayeredCalorimeterData;
 
 // Build geometry
 //
@@ -26,23 +35,51 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
   std::string det_name = x_det.nameStr();
   std::cout << "--> Going to create " << det_name << ", with ID: " << x_det.id() << std::endl;
 
+  // Define readout
+  const auto* grid =
+      dynamic_cast<const DDSegmentation::FCCSWGridRhoPhiEtaPitch_k4geo*>(sens.readout().segmentation().segmentation());
+  if (!grid || grid->isEndcap())
+    dd4hep::except("Grainita_ECAL_Barrel_v02",
+                   "Readout segmentation must be FCCSWGridRhoPhiEtaPitch_k4geo in barrel mode (offset_R)");
+
+  xml_comp_t x_crystal = x_det.child(_Unicode(crystal));
+  xml_comp_t x_frame = x_det.child(_Unicode(frame));
+  xml_comp_t x_wall = x_det.child(_Unicode(wall));
+
   // Define material
   Material air(description.material("Air"));
-  Material MatCarbonfiber(description.material("CarbonFiber"));
-  Material MatCrystal(description.material(x_det.attr<std::string>(_U(material))));
+  Material MatCrystal(description.material(x_crystal.materialStr()));
+  Material MatWall(description.material(x_wall.materialStr()));
+  Material MatCarbonfiber(description.material(x_frame.materialStr()));
 
-  // Detector global size
-  auto innerR = description.constant<double>("InnerRadius");
-  auto outerR_ref = description.constant<double>("OuterRadius");
-  auto crystal_thick = description.constant<double>("CrystalThickness");
-  auto back_space = description.constant<double>("BackSpace");
-  auto halfZ = description.constant<double>("HalfZ");
-  auto nSec_phi = description.constant<int>("NumberOfPhiSectors");
-  auto nModule_z = description.constant<int>("NumberOfZModules");
+  // Detector global size, read from the <detector> element (no global constants):
+  //   <dimensions rmin rmax zhalf nphi nz theta_edges/>   rmin: inner radius, rmax: maximum allowed outer radius,
+  //                                           zhalf: inner half length, nphi / nz: phi sectors / z modules
+  //   theta_edges: theta of the internal module edges at the crystal front face, increasing (number of modules - 1
+  //   values) nz: number of modules with equal theta steps. Give either theta_edges or nz. <crystal material thickness
+  //   vis/> <backspace thickness/> <tilt angle/> <frame material thickness vis/> <wall material thickness vis/>
+  xml_dim_t x_dim = x_det.dimensions();
+  double innerR = x_dim.rmin();
+  double outerR_ref = x_dim.rmax();
+  double crystal_thick = x_crystal.thickness();
+  double back_space = xml_comp_t(x_det.child(_Unicode(backspace))).thickness();
+  double halfZ = x_dim.zhalf();
+  int nSec_phi = x_dim.nphi();
+  // Theta division: either the internal module edges (theta_edges) or the number of equal theta steps (nz)
+  std::vector<double> theta_edges;
+  const bool has_theta_edges = x_dim.hasAttr(_Unicode(theta_edges));
+  if (has_theta_edges == x_dim.hasAttr(_Unicode(nz)))
+    dd4hep::except("Grainita_ECAL_Barrel_v02", "Give either theta_edges or nz in <dimensions>");
+  if (has_theta_edges) {
+    std::istringstream iss(x_dim.attr<std::string>(_Unicode(theta_edges)));
+    for (std::string tok; iss >> tok;)
+      theta_edges.push_back(dd4hep::_toDouble(tok));
+  }
+  int nModule_z = has_theta_edges ? static_cast<int>(theta_edges.size()) + 1 : x_dim.attr<int>(_Unicode(nz));
 
-  auto Cframe_thick = description.constant<double>("FrameThickness");
-  auto Cseg_thick = description.constant<double>("SegThickness");
-  auto module_tilt = description.constant<double>("ModuleTiltAngle");
+  double Cframe_thick = x_frame.thickness();
+  double Cseg_thick = x_wall.thickness();
+  double module_tilt = xml_dim_t(x_det.child(_Unicode(tilt))).angle();
 
   // auto fiber_r = description.constant<double>("FiberRadius");
   // auto cladding_thick = description.constant<double>("CladdingThickness");
@@ -102,12 +139,11 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
   std::cout << "    in +y side: k = " << tmp_slope2 << ", b = " << tmp_intercept2 << std::endl;
   std::cout << "  Calculated +y direction shift: " << shift_phi_pos << std::endl;
   std::cout << "  Calculated -y direction shift: " << shift_phi_neg << std::endl;
-  double halfZ_out = outerR * cos(dphi_sec / 2.) / tan(atan(innerR / halfZ) - module_tilt);
+  double innerR_sector = innerR + Cframe_thick;
+  double outerR_sector = (innerR_sector + crystal_thick + back_space) / cos(dphi_sec / 2.);
   double tilt_rad = atan((outerR * sin(dphi_sec / 2.) + shift_phi_pos) / (outerR * cos(dphi_sec / 2.)));
-  std::cout << "  halfZ out = " << outerR * cos(dphi_sec / 2.) << " / tan(" << atan(innerR / halfZ) - module_tilt
-            << ") " << std::endl;
   outerR = sqrt(pow(outerR * cos(dphi_sec / 2.), 2) + pow((outerR * sin(dphi_sec / 2.) + shift_phi_pos), 2));
-  std::cout << "  Outer radius and halfZ considering this: " << outerR << ", " << halfZ_out << std::endl;
+  std::cout << "  Outer radius considering this: " << outerR << std::endl;
 
   if (outerR > outerR_ref)
     dd4hep::except("Grainita_ECAL_Barrel_v02",
@@ -119,36 +155,87 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
   dd4hep::xml::setDetectorTypeFlag(e, ECAL);
   Volume worldVol = description.pickMotherVolume(ECAL);
 
-  TGeoTube* EcalBarrel = new TGeoTube(innerR, outerR, halfZ_out);
-  Volume EcalBarrelVol("EcalBarrel", EcalBarrel, air);
+  // Calorimeter dimensions used by reconstruction and extrapolation tools.
+  // One physical crystal layer, described as one layer per readout rho bin for the reconstruction.
+  auto* caloData = new LayeredCalorimeterData;
+  caloData->layoutType = LayeredCalorimeterData::BarrelLayout;
+  caloData->inner_symmetry = nSec_phi;
+  caloData->outer_symmetry = nSec_phi;
+  caloData->inner_phi0 = 0.;
+  caloData->outer_phi0 = 0.;
+  caloData->gap0 = 2. * Cseg_thick;
+  caloData->gap1 = 2. * Cseg_thick;
+  caloData->gap2 = 0.;
+  caloData->extent[0] = innerR;
+  caloData->extent[1] = outerR;
+  caloData->extent[2] = 0.;
+  caloData->extent[3] = halfZ; // half length of the inner (front) surface
+  caloData->extent[4] = 0.;
+  caloData->extent[5] = 0.;
+
+  // One layer per readout rho bin, so that cellID rho = i <-> layers[i].
+  // Rho bin edges are depths from the front cylinder (offset_R) along the IP ray; they are used here as radial depths,
+  // i.e. exact at theta = 90 deg, and clipped to the crystal. The inner frame belongs to the first layer, the back
+  // space and outer frame to the last.
+  // DDRec convention: distance is the innermost face of the layer and distance + inner_thickness the centre of its
+  // sensitive part.
+  if (std::fabs(grid->frontOffset() - innerR) > 1e-6 * dd4hep::mm)
+    dd4hep::except("Grainita_ECAL_Barrel_v02", "Readout offset_R (%g) must equal the inner radius (%g)",
+                   grid->frontOffset(), innerR);
+  std::vector<double> rho_edges = grid->rhoBins();
+  for (auto& edge : rho_edges)
+    edge = std::clamp(edge, Cframe_thick, Cframe_thick + crystal_thick);
+
+  const double total_thick = Cframe_thick + crystal_thick + back_space + Cframe_thick;
+  const std::size_t nLayers = rho_edges.size() - 1;
+  for (std::size_t i = 0; i < nLayers; ++i) {
+    const bool first = (i == 0), last = (i + 1 == nLayers);
+    const double sens_thick = rho_edges[i + 1] - rho_edges[i];
+    if (sens_thick <= 0.)
+      dd4hep::except("Grainita_ECAL_Barrel_v02", "Rho bin %zu does not overlap with the crystal", i);
+    const double layer_front = first ? 0. : rho_edges[i];
+    const double layer_back = last ? total_thick : rho_edges[i + 1];
+    const double sens_centre = 0.5 * (rho_edges[i] + rho_edges[i + 1]);
+
+    LayeredCalorimeterData::Layer layer;
+    layer.distance = innerR + layer_front;
+    layer.absorberThickness = 0.;
+    layer.inner_thickness = sens_centre - layer_front;
+    layer.outer_thickness = layer_back - sens_centre;
+    layer.sensitive_thickness = sens_thick;
+    // Cell sizes (length) at the sensitive centre, theta = 90 deg: cellSize0 along theta, cellSize1 along phi.
+    layer.cellSize0 = (innerR + sens_centre) * grid->gridSizeEta();
+    layer.cellSize1 = (innerR + sens_centre) * grid->gridSizePhiInEtaBin(0);
+    layer.inner_nRadiationLengths =
+        sens_thick / 2. / MatCrystal.radLength() + (first ? Cframe_thick / MatCarbonfiber.radLength() : 0.);
+    layer.outer_nRadiationLengths =
+        sens_thick / 2. / MatCrystal.radLength() +
+        (last ? back_space / air.radLength() + Cframe_thick / MatCarbonfiber.radLength() : 0.);
+    layer.inner_nInteractionLengths =
+        sens_thick / 2. / MatCrystal.intLength() + (first ? Cframe_thick / MatCarbonfiber.intLength() : 0.);
+    layer.outer_nInteractionLengths =
+        sens_thick / 2. / MatCrystal.intLength() +
+        (last ? back_space / air.intLength() + Cframe_thick / MatCarbonfiber.intLength() : 0.);
+    caloData->layers.push_back(layer);
+    std::cout << "  -- LayeredCalorimeterData layer " << i << ": distance " << layer.distance << ", sensitive centre "
+              << innerR + sens_centre << ", sensitive thickness " << sens_thick << ", X0 in/out "
+              << layer.inner_nRadiationLengths << "/" << layer.outer_nRadiationLengths << std::endl;
+  }
+
+  // Assembly instead of an envelope tube, so that the space behind the shorter end modules stays free.
+  Assembly EcalBarrelVol("EcalBarrel");
   // EcalBarrelVol.setVisAttributes(description, "CaloVis");
 
   // ====== Carbon fiber frame as supporting, at inner and outer of barrel. ====== //
   PolyhedraRegular innerFrame(nSec_phi, -dphi_sec / 2., innerR, innerR + Cframe_thick, 2 * halfZ);
   Volume innerFrame_vol("InnerCarbonFrame", innerFrame, MatCarbonfiber);
 
-  PolyhedraRegular outerFrame(nSec_phi, tilt_rad, outerR * cos(dphi_sec / 2.) - Cframe_thick,
-                              outerR * cos(dphi_sec / 2.), 2 * halfZ_out);
-  Volume outerFrame_vol("outerCarbonFrame", outerFrame, MatCarbonfiber);
-
-  innerFrame_vol.setVisAttributes(description, "CarbonFrameVis");
-  outerFrame_vol.setVisAttributes(description, "CarbonFrameVis");
+  innerFrame_vol.setVisAttributes(description, x_frame.visStr());
   EcalBarrelVol.placeVolume(innerFrame_vol);
-  EcalBarrelVol.placeVolume(outerFrame_vol);
 
-  // ======== Define a sector (backspace is included in sector)======== //
-  double innerR_sector = innerR + Cframe_thick;
-  double outerR_sector = (innerR_sector + crystal_thick + back_space) / cos(dphi_sec / 2.);
-
-  halfZ_out = outerR_sector * cos(dphi_sec / 2.) / tan(atan(innerR_sector / halfZ) - module_tilt);
-  std::cout << "  halfZ out = " << outerR_sector * cos(dphi_sec / 2.) << " / tan("
-            << atan(innerR_sector / halfZ) - module_tilt << ") = " << halfZ_out << std::endl;
-
-  // Sector inner and outer width
-  double inner_width_neg = fabs(tmp_slope1 * innerR_sector + tmp_intercept1);
-  double inner_width_pos = fabs(tmp_slope2 * innerR_sector + tmp_intercept2);
-  double outer_width_neg = fabs(tmp_slope1 * outerR_sector * cos(dphi_sec / 2.) + tmp_intercept1);
-  double outer_width_pos = fabs(tmp_slope2 * outerR_sector * cos(dphi_sec / 2.) + tmp_intercept2);
+  // Module width at the front face
+  double inner_width_neg = -(tmp_slope1 * innerR_sector + tmp_intercept1);
+  double inner_width_pos = tmp_slope2 * innerR_sector + tmp_intercept2;
 
   std::cout << std::endl;
   std::cout << "  Calculate the new boundary lines in Sector: " << std::endl;
@@ -157,26 +244,28 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
   std::cout << "  Calculated +y direction shift: " << shift_phi_pos << std::endl;
   std::cout << "  Calculated -y direction shift: " << shift_phi_neg << std::endl;
 
-  double vertices_sector[16] = {
-      halfZ,      inner_width_pos,  halfZ,      -inner_width_neg,
-      -halfZ,     -inner_width_neg, -halfZ,     inner_width_pos,
-
-      halfZ_out,  outer_width_pos,  halfZ_out,  -outer_width_neg,
-      -halfZ_out, -outer_width_neg, -halfZ_out, outer_width_pos,
-  };
-
-  EightPointSolid Sector("Sector", (crystal_thick + back_space) / 2., vertices_sector);
-  Volume Sector_vol("sector_vol", Sector, air);
-  Sector_vol.setVisAttributes(description, "CaloVis");
-
   /// ------ Define module along Z axis ------  ///
-  double theta_min = atan(innerR_sector / halfZ);
-  double theta_max = M_PI - theta_min;
-  double theta_module = (theta_max - theta_min) / nModule_z;
+  if (has_theta_edges) {
+    // The two end edges follow from the detector dimensions
+    theta_edges.insert(theta_edges.begin(), atan(innerR / halfZ));
+    theta_edges.push_back(M_PI - atan(innerR / halfZ));
+    for (int i = 0; i < nModule_z; i++)
+      if (theta_edges[i + 1] <= theta_edges[i])
+        dd4hep::except("Grainita_ECAL_Barrel_v02", "theta_edges must be increasing, between %g and %g deg",
+                       theta_edges.front() / dd4hep::deg, theta_edges.back() / dd4hep::deg);
+  } else {
+    // Equal theta steps
+    const double theta_min = atan(innerR / halfZ);
+    const double theta_module = (M_PI - theta_min - theta_min) / nModule_z;
+    for (int i = 0; i <= nModule_z; i++)
+      theta_edges.push_back(theta_min + i * theta_module);
+  }
+  double halfZ_frame = halfZ;
   for (int iz = 0; iz < nModule_z; iz++) {
 
-    double theta_min_module = theta_min + iz * theta_module;
-    double theta_max_module = theta_min_module + theta_module;
+    double theta_min_module = theta_edges[iz];
+    double theta_max_module = theta_edges[iz + 1];
+    // All walls are tilted towards larger |cos(theta)|.
     double tilt_min = theta_min_module < M_PI / 2. ? -module_tilt : module_tilt;
     double tilt_max = theta_max_module < M_PI / 2. ? -module_tilt : module_tilt;
     double tilt_min_local = atan((outerR_sector * cos(dphi_sec / 2.) - innerR_sector) /
@@ -186,31 +275,18 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
                                  (outerR_sector * cos(dphi_sec / 2.) / tan(theta_max_module + tilt_max) -
                                   innerR_sector / tan(theta_max_module)));
 
-    std::cout << "Module #" << iz << " Geometry parameters: " << std::endl;
-    std::cout << "Sector outerR - innerR = " << (outerR_sector * cos(dphi_sec / 2.) - innerR_sector);
-    std::cout << ", width (min) = "
-              << fabs(outerR_sector * cos(dphi_sec / 2.) / tan(theta_min_module + tilt_min) -
-                      innerR_sector / tan(theta_min_module));
-    std::cout << ", width (max) = "
-              << fabs(outerR_sector * cos(dphi_sec / 2.) / tan(theta_max_module + tilt_max) -
-                      innerR_sector / tan(theta_max_module))
-              << std::endl;
-
-    // Module height: keeping the total length = crystal thickness, so h = thick*sin(theta)
+    // Module height: every ray from the IP crossing the module front face has a path length
+    // >= crystal thickness, so h = thick*sin(theta), with theta the module boundary closest to 90 deg
+    // (IP-ray angle, not the local wall angle, which differs when module_tilt != 0).
     // Exception in the most central module: h = thick.
-    double height_module = (theta_max_module < M_PI / 2.) ? crystal_thick * fabs(sin(tilt_max_local))
-                                                          : crystal_thick * fabs(sin(tilt_min_local));
+    double height_module = (theta_max_module < M_PI / 2.) ? crystal_thick * fabs(sin(theta_max_module))
+                                                          : crystal_thick * fabs(sin(theta_min_module));
     if ((theta_max_module - M_PI / 2.) * (theta_min_module - M_PI / 2.) < 0)
       height_module = crystal_thick;
 
     // Module width:
-    double outer_width_module_neg = fabs(tmp_slope1 * (innerR_sector + height_module) + tmp_intercept1);
-    double outer_width_module_pos = fabs(tmp_slope2 * (innerR_sector + height_module) + tmp_intercept2);
-
-    std::cout << "  Theta range: " << theta_min_module << ", " << theta_max_module << ", tilt angle " << tilt_min
-              << ", " << tilt_max << ", local tilt angle " << tilt_min_local << ", " << tilt_max_local << std::endl;
-    std::cout << "  height: " << height_module << ", inner width " << inner_width_neg << ", " << inner_width_pos;
-    std::cout << ", outer width " << outer_width_module_neg << ", " << outer_width_module_pos << std::endl;
+    double outer_width_module_neg = -(tmp_slope1 * (innerR_sector + height_module) + tmp_intercept1);
+    double outer_width_module_pos = tmp_slope2 * (innerR_sector + height_module) + tmp_intercept2;
 
     double vertices_frame[16] = {
         innerR_sector / tan(theta_min_module),
@@ -232,13 +308,6 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
         outer_width_module_pos,
     };
 
-    std::cout << "  Inner surface vertices: " << std::endl;
-    for (int i = 0; i < 8; i += 2)
-      std::cout << "    [" << vertices_frame[i] << ", " << vertices_frame[i + 1] << "], " << std::endl;
-    std::cout << "  Outer surface vertices: " << std::endl;
-    for (int i = 8; i < 16; i += 2)
-      std::cout << "    [" << vertices_frame[i] << ", " << vertices_frame[i + 1] << "], " << std::endl;
-
     double vertices_crystal[16] = {
         innerR_sector / tan(theta_min_module) - Cseg_thick,
         inner_width_pos - Cseg_thick,
@@ -259,34 +328,39 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
         outer_width_module_pos - Cseg_thick,
     };
 
+    halfZ_frame = std::max(halfZ_frame, vertices_frame[8]);
     EightPointSolid ModuleFrame(Form("Module_%d", iz), height_module / 2., vertices_frame);
-    Volume ModuleFrame_vol(Form("module_vol%d", iz), ModuleFrame, MatCarbonfiber);
-    ModuleFrame_vol.setVisAttributes(description, "CarbonFrameVis");
+    Volume ModuleFrame_vol(Form("module_vol%d", iz), ModuleFrame, MatWall);
+    ModuleFrame_vol.setVisAttributes(description, x_wall.visStr());
 
     EightPointSolid ModuleCrystal(Form("ModuleCrystal_%d", iz), height_module / 2., vertices_crystal);
     Volume ModuleCrystal_vol(Form("moduleCrystal_vol%d", iz), ModuleCrystal, MatCrystal);
-    ModuleCrystal_vol.setVisAttributes(description, "SensitiveVis");
+    ModuleCrystal_vol.setVisAttributes(description, x_crystal.visStr());
     ModuleCrystal_vol.setSensitiveDetector(sens);
 
     PlacedVolume pv = ModuleFrame_vol.placeVolume(ModuleCrystal_vol);
     pv.addPhysVolID("stave", iz);
 
-    Transform3D tr(Translation3D(0, 0, -(crystal_thick + back_space - height_module) / 2.));
-    Sector_vol.placeVolume(ModuleFrame_vol, tr);
+    for (int isec_phi = 0; isec_phi < nSec_phi; isec_phi++) {
+      double phi = isec_phi * dphi_sec;
+      Transform3D tr(RotationY(M_PI / 2.0), Translation3D(innerR_sector + height_module / 2., 0., 0.));
+      PlacedVolume module_pv = EcalBarrelVol.placeVolume(ModuleFrame_vol, RotationZ(phi) * tr);
+      module_pv.addPhysVolID("sector", isec_phi);
+    }
   }
 
-  //========  Loop to place sectors  ========  //
-  for (int isec_phi = 0; isec_phi < nSec_phi; isec_phi++) {
-    double phi = isec_phi * dphi_sec;
-    Transform3D tr(RotationY(M_PI / 2.0), Translation3D(innerR_sector + (crystal_thick + back_space) / 2., 0., 0.));
-    PlacedVolume pv = EcalBarrelVol.placeVolume(Sector_vol, RotationZ(phi) * tr);
-    pv.addPhysVolID("sector", isec_phi);
-  }
+  std::cout << "  Outer frame halfZ: " << halfZ_frame << std::endl;
+  PolyhedraRegular outerFrame(nSec_phi, tilt_rad, outerR * cos(dphi_sec / 2.) - Cframe_thick,
+                              outerR * cos(dphi_sec / 2.), 2 * halfZ_frame);
+  Volume outerFrame_vol("outerCarbonFrame", outerFrame, MatCarbonfiber);
+  outerFrame_vol.setVisAttributes(description, x_frame.visStr());
+  EcalBarrelVol.placeVolume(outerFrame_vol);
 
   // Finalize geometry
   PlacedVolume EcalBarrel_plv = worldVol.placeVolume(EcalBarrelVol);
   EcalBarrel_plv.addPhysVolID("system", x_det.id());
   ECAL.setPlacement(EcalBarrel_plv);
+  ECAL.addExtension<LayeredCalorimeterData>(caloData);
 
   std::cout << "--> Grainita_ECAL_Barrel_v02::create_detector() end" << std::endl;
   return ECAL;

@@ -10,68 +10,64 @@
      # For the list of contributors see $DD4hepINSTALL/doc/CREDITS.
      #
      #==========================================================================
--->
-  <!-- <info name="Grainita_ECAL_Barrel_v02"
-    title="Grainita ECAL full detector geometry (first ver.)"
+
+    name="Grainita_ECAL_Barrel_v02"
+    title="Grainita ECAL barrel geometry"
     author="Fangyi Guo"
     url="None"
     status="development"
-    version="0.1">
-  </info> -->
+    version="0.2">
+-->
 
+  <!-- Global parameters -->
   <define>
-
-    <!-- Global structure -->
-    <constant name="InnerRadius"          value="ECalBarrel_inner_radius"/>
-    <constant name="OuterRadius"          value="ECalBarrel_outer_radius"/>
-    <constant name="CrystalThickness"     value="40.5*cm"/>
-    <constant name="BackSpace"            value="1.8*cm"/>
-    <constant name="HalfZ"                value="ECalBarrel_half_length"/>
-    <constant name="NumberOfPhiSectors"   value="72"/>
-    <constant name="NumberOfZModules"     value="15"/>
-
-    <!-- Module -->
-    <constant name="FrameThickness"       value="10*mm"/>
-    <constant name="SegThickness"         value="2.5*mm"/>
-    <constant name="ModuleTiltAngle"      value="1.5*deg"/>
+    <constant name="EcalBarrel_CrystalThickness"    value="40.5*cm"/>
+    <constant name="EcalBarrel_FrameThickness"      value="10*mm"/>
+    <!-- Module tilt angle (phi and theta), shared with the endcap so that their phi sectors stay aligned -->
+    <constant name="EcalBarrel_ModuleTiltAngle"     value="1.5*deg"/>
 
     <!-- Cell -->
-    <!-- Segmentation to achieve readout granularity of 7 mm in front of ECAL barrel surface.
-    It corresponds to AngularGranularity = 3.2 mrad
+    <!-- Transverse cell size at the ECAL front face, perpendicular to the ray from the IP, the same at every theta.
+    Shared with the endcap.
     Two longitudinal segmentations are achieved from short-long fiber structure.  -->
-    <constant name="AngularGranularity"   value="3.2*mrad"/>   
-    <constant name="rho0"                 value="FrameThickness"/>   
-    <constant name="rho1"                 value="FrameThickness + CrystalThickness/5"/>   
-    <constant name="rho2"                 value="FrameThickness + CrystalThickness+10*mm"/>   
-
-
+    <constant name="EcalBarrel_FrontPitch"          value="7*mm"/>
+    <constant name="EcalBarrel_rho0"                value="EcalBarrel_FrameThickness"/>
+    <constant name="EcalBarrel_rho1"                value="EcalBarrel_FrameThickness + EcalBarrel_CrystalThickness/5"/>
+    <constant name="EcalBarrel_rho2"                value="EcalBarrel_FrameThickness + EcalBarrel_CrystalThickness+10*mm"/>
   </define>
-  
 
-  <!-- Define the detector. A detector has a name, type to be returned in .cpp file with 
-       DECLARE_DETELEMENT(type,create_detector_c++method), vis attributes (optional),
-       and sensitive-detector (true/false), if sensitive="true" a readout must the passed.
-       If a detector contains sub-detectors, their information must be included as below.
-  -->
+
   <detectors>
-    <detector name="Grainita_ECAL_Barrel_v02" type="Grainita_ECAL_Barrel_v02" vis="CaloVis" id ="10" readout="GrainitaEcalBarrelRO" material="MixGrains">
-    <type_flags type=" DetType_CALORIMETER + DetType_ELECTROMAGNETIC + DetType_BARREL"/>
+    <detector name="Grainita_ECAL_Barrel_v02" type="Grainita_ECAL_Barrel_v02" vis="CaloVis" id ="DetID_ECAL_Barrel" readout="GrainitaEcalBarrelRO">
+      <type_flags type=" DetType_CALORIMETER + DetType_ELECTROMAGNETIC + DetType_BARREL"/>
+
+      <dimensions rmin="ECalBarrel_inner_radius" rmax="ECalBarrel_outer_radius" zhalf="ECalBarrel_half_length"
+                  nphi="72" nz="15"/>
+
+      <!-- Tilt angle in phi and theta -->
+      <tilt angle="EcalBarrel_ModuleTiltAngle"/>
+
+      <!-- Crystal thickness (radial) and space behind the modules -->
+      <crystal material="MixGrains" thickness="EcalBarrel_CrystalThickness" vis="SensitiveVis"/>
+      <backspace thickness="15*mm"/>
+
+      <!-- Carbon fiber: inner/outer support frame and module walls -->
+      <frame material="CarbonFiber" thickness="EcalBarrel_FrameThickness" vis="CarbonFrameVis"/>
+      <wall material="CarbonFiber" thickness="2.5*mm" vis="CarbonFrameVis"/>
     </detector>
   </detectors>
 
 
   <readouts>
     <readout name="GrainitaEcalBarrelRO">
-      <segmentation type="FCCSWGridRhoPhiTheta_k4geo"
-              phi_bins="2*pi/AngularGranularity"
-              grid_size_theta="AngularGranularity"
-              rho_bins="rho0 rho1 rho2"
-              rho_bin_count="2"
-              min_theta="atan((InnerRadius+FrameThickness)/HalfZ)-ModuleTiltAngle"
-              max_theta="pi-atan((InnerRadius+FrameThickness)/HalfZ)+ModuleTiltAngle"
+      <segmentation type="FCCSWGridRhoPhiEtaPitch_k4geo"
+              pitch="EcalBarrel_FrontPitch"
+              rho_bins="EcalBarrel_rho0 EcalBarrel_rho1 EcalBarrel_rho2"
+              min_theta="atan(ECalBarrel_inner_radius/ECalBarrel_half_length)-EcalBarrel_ModuleTiltAngle"
+              max_theta="pi-atan(ECalBarrel_inner_radius/ECalBarrel_half_length)+EcalBarrel_ModuleTiltAngle"
               clear_extra_fields="1"
-              offset_R="InnerRadius"/>
-      <id>system:5,stave:6,sector:7,phi:-16,theta:16,rho:5</id>
+              offset_R="ECalBarrel_inner_radius"/>
+      <id>system:5,stave:6,sector:7,phi:-16,theta:-16,rho:5</id>
     </readout>
   </readouts> 
 
