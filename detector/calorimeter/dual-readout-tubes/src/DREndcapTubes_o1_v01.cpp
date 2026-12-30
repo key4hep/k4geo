@@ -18,6 +18,7 @@
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
+#include <unordered_map>
 
 using namespace dd4hep;
 using namespace dd4hep::rec; // for dd4hep::rec::Vector3D
@@ -215,6 +216,76 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
   PlacedVolume core_CPlaced = clad_CLog.placeVolume(core_CLog, CalcCpNo2bits(1, 1));
   core_CPlaced.addPhysVolID("core", 1).addPhysVolID("cherenkov", 1);
 
+  // Tubes shorter than the tower, with their cladding and core inside. Many of them have the same length,
+  // within a tower and between towers: build each length once and place it as often as needed.
+  // The key is the exact length from Helper.GetTubeLength, so sharing does not change the geometry.
+  std::unordered_map<double, Volume> shortTubesS;
+  std::unordered_map<double, Volume> shortTubesC;
+
+  auto getShortTubeS = [&](double capillaryLength) -> Volume {
+    auto [it, isNew] = shortTubesS.try_emplace(capillaryLength);
+    if (!isNew)
+      return it->second;
+
+    const double halfLength = (capillaryLength - TubeLengthOffset) / 2.; // reduced by a fixed offset
+    Tube capillaryShort(0. * mm, tubeRadius, halfLength, 2 * M_PI);
+    Volume capillaryShortLog("capillaryShortLog", capillaryShort,
+                             description.material(x_capillary_S.attr<std::string>(_U(material))));
+    capillaryShortLog.setVisAttributes(description, x_capillary_S.visStr());
+
+    Tube cladShort_S(0. * mm, cladRadius, halfLength, 2 * M_PI); // cladding S
+    Volume cladShort_SLog("cladShort_SLog", cladShort_S,
+                          description.material(x_clad_S.attr<std::string>(_U(material))));
+    cladShort_SLog.setVisAttributes(description, x_clad_S.visStr());
+    PlacedVolume cladShort_SPlaced = capillaryShortLog.placeVolume(cladShort_SLog, 1, Position(0., 0., 0.));
+    cladShort_SPlaced.addPhysVolID("clad", 1);
+
+    Tube coreShort_S(0. * mm, coreRadius, halfLength, 2 * M_PI); // core S
+    Volume coreShort_SLog("DRETScoreSShort_Log", coreShort_S,
+                          description.material(x_core_S.attr<std::string>(_U(material))));
+    coreShort_SLog.setVisAttributes(description, x_core_S.visStr());
+    if (x_core_S_sens)
+      coreShort_SLog.setSensitiveDetector(sens);
+    PlacedVolume coreShort_SPlaced = cladShort_SLog.placeVolume(coreShort_SLog, CalcCpNo2bits(1, 0));
+    coreShort_SPlaced.addPhysVolID("core", 1).addPhysVolID("cherenkov", 0);
+
+    it->second = capillaryShortLog;
+    return capillaryShortLog;
+  };
+
+  auto getShortTubeC = [&](double capillaryLength) -> Volume {
+    auto [it, isNew] = shortTubesC.try_emplace(capillaryLength);
+    if (!isNew)
+      return it->second;
+
+    const double halfLength = (capillaryLength - TubeLengthOffset) / 2.; // reduced by a fixed offset
+    Tube capillaryShort_C(0. * mm, tubeRadius, halfLength, 2 * M_PI);
+    Volume capillaryShortLog_C("capillaryShortLog_C", capillaryShort_C,
+                               description.material(x_capillary_C.attr<std::string>(_U(material))));
+    capillaryShortLog_C.setVisAttributes(description, x_capillary_C.visStr());
+
+    Tube cladShort_C(0. * mm, cladRadius, halfLength, 2 * M_PI); // cladding C
+    Volume cladShort_CLog("DRETScladShort_CLog", cladShort_C,
+                          description.material(x_clad_C.attr<std::string>(_U(material))));
+    cladShort_CLog.setVisAttributes(description, x_clad_C.visStr());
+    if (x_clad_C_sens)
+      cladShort_CLog.setSensitiveDetector(sens);
+    PlacedVolume cladShort_CPlaced = capillaryShortLog_C.placeVolume(cladShort_CLog, 1, Position(0., 0., 0.));
+    cladShort_CPlaced.addPhysVolID("clad", 1);
+
+    Tube coreShort_C(0. * mm, coreRadius, halfLength, 2 * M_PI); // core C
+    Volume coreShort_CLog("DRETScoreCShort_Log", coreShort_C,
+                          description.material(x_core_C.attr<std::string>(_U(material))));
+    coreShort_CLog.setVisAttributes(description, x_core_C.visStr());
+    if (x_core_C_sens)
+      coreShort_CLog.setSensitiveDetector(sens);
+    PlacedVolume coreShort_CPlaced = cladShort_CLog.placeVolume(coreShort_CLog, CalcCpNo2bits(1, 1));
+    coreShort_CPlaced.addPhysVolID("core", 1).addPhysVolID("cherenkov", 1);
+
+    it->second = capillaryShortLog_C;
+    return capillaryShortLog_C;
+  };
+
   // Build the towers inside and endcap R slice
   //
   Helper.SetRbool(1);         // Build the right endcap (will reflect it for left part)
@@ -363,30 +434,7 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
           // Such tubes are usually the ones closest to the left or right side of a tower.
           // They seem to be placed correctly but not displayed.
           // I am adding a cut over tube length of 5.0 cm: tubes below it will not be placed.
-          Tube capillaryShort(0. * mm, tubeRadius, (capillaryLength - TubeLengthOffset) / 2.,
-                              2 * M_PI); // reduced capillary length
-                                         // by a fixed offset
-          Volume capillaryShortLog("capillaryShortLog", capillaryShort,
-                                   description.material(x_capillary_S.attr<std::string>(_U(material))));
-          capillaryShortLog.setVisAttributes(description, x_capillary_S.visStr());
-
-          Tube cladShort_S(0. * mm, cladRadius, (capillaryLength - TubeLengthOffset) / 2.,
-                           2 * M_PI); // cladding S
-          Volume cladShort_SLog("cladShort_SLog", cladShort_S,
-                                description.material(x_clad_S.attr<std::string>(_U(material))));
-          cladShort_SLog.setVisAttributes(description, x_clad_S.visStr());
-          PlacedVolume cladShort_SPlaced = capillaryShortLog.placeVolume(cladShort_SLog, 1, Position(0., 0., 0.));
-          cladShort_SPlaced.addPhysVolID("clad", 1);
-          Tube coreShort_S(0. * mm, coreRadius, (capillaryLength - TubeLengthOffset) / 2.,
-                           2 * M_PI); // core S
-          Volume coreShort_SLog("DRETScoreSShort_Log", coreShort_S,
-                                description.material(x_core_S.attr<std::string>(_U(material))));
-          coreShort_SLog.setVisAttributes(description, x_core_S.visStr());
-          if (x_core_S_sens)
-            coreShort_SLog.setSensitiveDetector(sens);
-          PlacedVolume coreShort_SPlaced = cladShort_SLog.placeVolume(coreShort_SLog, CalcCpNo2bits(1, 0));
-          coreShort_SPlaced.addPhysVolID("core", 1).addPhysVolID("cherenkov", 0);
-
+          Volume capillaryShortLog = getShortTubeS(capillaryLength);
           PlacedVolume capillaryShortPlaced = towerLog.placeVolume(
               capillaryShortLog, CalcCpNo32bits(j, k),
               Position(x_tube, y_tube, length / 2. - capillaryLength / 2. + TubeLengthOffset / 2.));
@@ -426,32 +474,7 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
             totalTubeLength += tower_height;
 #endif
           } else if (capillaryLength_C > 5.0 * cm) {
-            Tube capillaryShort_C(0. * mm, tubeRadius, (capillaryLength_C - TubeLengthOffset) / 2.,
-                                  2 * M_PI); // reduced capillary length
-                                             // by a fixed offset
-            Volume capillaryShortLog_C("capillaryShortLog_C", capillaryShort_C,
-                                       description.material(x_capillary_C.attr<std::string>(_U(material))));
-            capillaryShortLog_C.setVisAttributes(description, x_capillary_C.visStr());
-
-            Tube cladShort_C(0. * mm, cladRadius, (capillaryLength_C - TubeLengthOffset) / 2.,
-                             2 * M_PI); // cladding C
-            Volume cladShort_CLog("DRETScladShort_CLog", cladShort_C,
-                                  description.material(x_clad_C.attr<std::string>(_U(material))));
-            cladShort_CLog.setVisAttributes(description, x_clad_C.visStr());
-            if (x_clad_C_sens)
-              cladShort_CLog.setSensitiveDetector(sens);
-            PlacedVolume cladShort_CPlaced = capillaryShortLog_C.placeVolume(cladShort_CLog, 1, Position(0., 0., 0.));
-            cladShort_CPlaced.addPhysVolID("clad", 1);
-            Tube coreShort_C(0. * mm, coreRadius, (capillaryLength_C - TubeLengthOffset) / 2.,
-                             2 * M_PI); // core C
-            Volume coreShort_CLog("DRETScoreCShort_Log", coreShort_C,
-                                  description.material(x_core_C.attr<std::string>(_U(material))));
-            coreShort_CLog.setVisAttributes(description, x_core_C.visStr());
-            if (x_core_C_sens)
-              coreShort_CLog.setSensitiveDetector(sens);
-            PlacedVolume coreShort_CPlaced = cladShort_CLog.placeVolume(coreShort_CLog, CalcCpNo2bits(1, 1));
-            coreShort_CPlaced.addPhysVolID("core", 1).addPhysVolID("cherenkov", 1);
-
+            Volume capillaryShortLog_C = getShortTubeC(capillaryLength_C);
             PlacedVolume capillaryShortPlaced_C = towerLog.placeVolume(
                 capillaryShortLog_C, CalcCpNo32bits(j, k),
                 Position(x_tube_C, y_tube_C, length / 2. - capillaryLength_C / 2. + TubeLengthOffset / 2.));
