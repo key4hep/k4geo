@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lccdd>
+  <define>
+    <constant name="ecalbarrel_inner_radius"        value="Ecal_barrel_inner_radius"/>
+    <constant name="ecalbarrel_outer_radius"        value="Ecal_barrel_outer_radius"/>
+    <constant name="ecalbarrel_zlength"             value="Ecal_barrel_half_length*2"/>
+
+    <constant name="ecalbarrel_24X0"             value="268.8*mm"/>
+
+    <constant name="ecalbarrel_layer"               value="18" />
+    <constant name="ecalbarrel_phimodule_number"    value="32" />
+    <constant name="ecalbarrel_phimodule_number_display"    value="32" />
+    <constant name="ecalbarrel_Zmodule_number"      value="15"/>
+    <constant name="ecalbarrel_Zmodule_number_display"      value="15"/>
+    <constant name="ecalbarrel_module_ratation"     value="12.*degree" />
+    <constant name="ecalbarrel_width_crystal"    value="15.2*mm"/>
+    <constant name="ecalbarrel_width_crystal_n"    value="15.8*mm"/>
+    <constant name="ecalbarrel_size_crystal"    value="15.2*mm"/>
+
+    <constant name="ecalbarrel_crystal_wrapping"    value="0.1*mm"/>
+    <constant name="ecalbarrel_crystal_supportting"    value="0.000001*mm"/>
+    <constant name="ecalbarrel_length_photoelectronic"    value="0.699999*mm"/>
+    <constant name="ecalbarrel_width_photoelectronic"    value="3*mm"/>
+
+    <constant name="ecalbarrel_length_carbon"    value="2.5*mm"/>
+    <constant name="ecalbarrel_length_carbon_z"    value="2.5*mm"/>
+    <constant name="ecalbarrel_length_cable"    value="0.*mm"/>
+    <constant name="ecalbarrel_length_cooling"    value="1.*mm"/>
+    <constant name="ecalbarrel_length_pcb"    value="2*mm"/>
+    <constant name="ecalbarrel_length_asic"    value="2*mm"/>
+    <constant name="ecalbarrel_length_back"    value="12*mm"/>
+
+  </define>
+
+  <regions>
+    <region name="EcalBarrelRegion">
+    </region>
+  </regions>
+
+  <detectors>
+    <detector id="DetID_ECAL" name="EcalBarrel" type="AGORA_LongCrystalBarBarrelCalorimeter32Polygon_v02" readout="EcalBarrelCollection" vis="Invisible" sensitive="true" region="EcalBarrelRegion">
+      <!-- Use cm as unit if you want to use Pandora for reconstruction -->
+    </detector>
+  </detectors>
+
+  <readouts>
+    <readout name="EcalBarrelCollection">
+      <segmentation type="NoSegmentation"/>
+      <!--segmentation type="CartesianGridXYZ"
+                    grid_size_x="1*cm"
+                    grid_size_y="1*cm"
+                    grid_size_z="1*cm"/-->
+      <id>system:5,module:5,stave:4,dlayer:5,slayer:6,bar:6</id>
+    </readout>
+  </readouts>
+
+</lccdd>

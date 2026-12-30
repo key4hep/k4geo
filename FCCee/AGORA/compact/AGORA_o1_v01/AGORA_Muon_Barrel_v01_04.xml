@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lccdd>
+
+  <!-- CEPCSW source metadata
+  <info name="Muon_Barrel"
+	title="Test with A Single Muon Barrel"
+	author="Zibing Bai"
+	url="http://cepcgit.ihep.ac.cn"
+	status="development"
+	version="v01">
+    <comment>Test with A Single Muon Barrel</comment>
+  </info>
+  -->
+
+  <define>
+    <!--Muon Barrel-->
+    <constant name="Muon_barrel_superlayer_num" value="6"/>
+    <constant name="Muon_barrel_strip_num_0" value="26"/>
+    <constant name="Muon_barrel_strip_num_1" value="38"/>
+    <constant name="Muon_barrel_strip_num_2" value="50"/>
+    <constant name="Muon_barrel_strip_num_3" value="62"/>
+    <constant name="Muon_barrel_strip_num_4" value="74"/>
+    <constant name="Muon_barrel_strip_num_5" value="86"/>
+    <!--constant name="Muon_barrel_strip_num_6" value="89"/>
+    <constant name="Muon_barrel_strip_num_7" value="101"/-->
+    <constant name="Muon_barrel_strip_num_fixed_0" value="106"/>
+    <constant name="Muon_barrel_strip_num_fixed_1" value="115"/>
+
+    <!--constant name="Muon_barrel_iron_x1" value="Muon_standard_scale"/-->
+    <constant name="Muon_barrel_iron_y" value="Muon_total_length"/>
+    <constant name="Muon_barrel_iron_z" value="Muon_standard_scale"/>
+    <constant name="Muon_barrel_iron_posx" value="-1*Muon_standard_scale"/>
+
+    <constant name="Muon_barrel_barrel_y" value="Muon_barrel_iron_y"/>
+    <constant name="Muon_barrel_barrel_posy" value="0.5*Muon_barrel_barrel_y"/>
+
+    <constant name="Muon_barrel_superlayer_init" value="-35*cm"/>
+    <constant name="Muon_barrel_superlayer_gap" value="14*cm"/>
+    <constant name="Muon_barrel_superlayer_endcap_gap" value="10*cm"/>
+    <constant name="Muon_barrel_superlayer_air_gap" value="1*cm"/>
+
+    <constant name="Muon_barrel_superlayer_length_0" value="4275*mm"/>
+    <constant name="Muon_barrel_superlayer_length_1" value="4625*mm"/>
+
+    <constant name="Muon_barrel_strip_width_fixed" value="20*mm"/>
+
+    <constant name="Muon_barrel_superlayer_y" value="2*Muon_strip_y+Muon_barrel_superlayer_air_gap"/>
+    <!--constant name="Muon_barrel_superlayer_z" value="Muon_strip_z+2*Muon_strip_surf+2*Muon_barrel_superlayer_air_gap"/-->
+
+    <!--Checkout-->
+    <!--constant name="Muon_barrel_inner_radius" value="4245*mm"/-->
+    <constant name="Muon_barrel_barrel_num" value="2"/>
+    <constant name="Muon_barrel_iron_part_num" value="12"/>
+
+  </define>
+
+  <detectors>
+    <detector id="DetID_MUON" name="MuonBarrel" type="AGORA_Muon_Barrel_v01_04" readout="MuonBarrelCollection" vis="WhiteVis">
+      <position x="0" y="0" z="0"/>
+      <barrel id="Muon_barrel_iron_part_num" name="Muon_barrel_barrel" type="Muon_barrel_barrel" vis="SeeThrough">
+        <position x="0" y="Muon_barrel_barrel_posy" z="0"/>
+        <iron id="0" name="Muon_barrel_iron_part" type="Muon_barrel_iron_part" vis="GrayVis" material="Iron">
+          <material name="Iron"/>
+          <position x="Muon_barrel_iron_posx" y="0"/>
+          <dimensions x1="0.5*Muon_barrel_iron_x1" y1="0.5*Muon_barrel_iron_y" y2="0.5*Muon_barrel_iron_y" dz="0.5*Muon_barrel_iron_z"/>
+          <superlayer id="Muon_barrel_superlayer_num" name="Muon_barrel_superlayer" type="Muon_barrel_superlayer" vis="BlueVis" material="Air">
+              <stripe id="0" name="Muon_stripe" type="Muon_stripe" vis="GreenVis" material="BC420">
+                <material name="BC420"/>
+                <dimensions dx="0.5*Muon_strip_x"  dy="0.5*Muon_strip_y"  dz="0.5*Muon_strip_z+Muon_strip_SiPM_z"/>
+              </stripe>
+          </superlayer>
+        </iron>
+      </barrel>
+    </detector>
+  </detectors>
+
+  <readouts>
+    <readout name="MuonBarrelCollection">
+      <segmentation type="NoSegmentation"/>
+      <id>system:5,Env:5,Fe:5,Superlayer:5,Layer:5,Stripe:9</id>
+    </readout>
+  </readouts>
+
+</lccdd>
