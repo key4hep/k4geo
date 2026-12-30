@@ -140,7 +140,9 @@ SIM.geometry.regexSensitiveDetector["DRBarrelTubes"] = {
 SIM.action.run = []
 
 ##  set the default stack action
-SIM.action.stack = []
+## SCEPCal_MainSDAction counts the Cerenkov photons in the step that creates them; this action then drops
+## them before they are tracked.  Without it the results are equivalent, but the simulation is much slower.
+SIM.action.stack = [{"name": "SCEPCal_CerenkovKill"}]
 
 ##  set the default step action
 SIM.action.step = []

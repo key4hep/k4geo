@@ -4,15 +4,30 @@
 //===============================
 #include "DDG4/Factories.h"
 #include "DDG4/Geant4SensDetAction.inl"
+#include "DDG4/Geant4StackingAction.h"
 #include "G4EmProcessSubType.hh"
+#include "G4LogicalVolume.hh"
 #include "G4OpticalPhoton.hh"
 #include "G4Poisson.hh"
 #include "G4ProcessType.hh"
 #include "G4VProcess.hh"
+#include "G4VSensitiveDetector.hh"
+#include "G4VTouchable.hh"
 #include "Randomize.hh"
+
 #include "detectorSegmentations/SCEPCal_MainSegmentation_k4geo.h"
+#include <cmath>
+#include <unordered_set>
 
 namespace SCEPCal {
+// Sensitive detectors that count Cerenkov photons at creation (per thread).  An SD registers itself in the
+// charged step that creates the photons, i.e. before they are stacked, so SCEPCal_CerenkovKill (below) only
+// drops photons that have already been counted.
+inline std::unordered_set<const G4VSensitiveDetector*>& countingAtCreation() {
+  static thread_local std::unordered_set<const G4VSensitiveDetector*> sds;
+  return sds;
+}
+
 class SCEPCal_MainSDAction {
 public:
   std::size_t m_collectionID_scint{0};
@@ -20,6 +35,8 @@ public:
 
   double m_scintPhotoEleGeV{2000.0};   // default value
   double m_cherenBinomialCut{0.00147}; // default value
+  bool m_countCerenAtCreation{true};   // count Cerenkov photons in the step that creates them (see process())
+  bool m_registered{false};            // this SD is in countingAtCreation()
 
   // This function takes in input the ionizing energy deposit (in MeV) from a step in the main scepcal section
   // and returns the corresponding number of sipm fired cells (or photo-electrons).
@@ -37,6 +54,24 @@ public:
   // into account their poissonian emission fluctuations, therefore we only need to add a
   // Binomial sampling that reproduces the expected light yield of 100 p.e./GeV
   bool SmearCsignal() const { return G4UniformRand() < m_cherenBinomialCut; }
+
+  // The same Bernoulli trial for nPhotons photons at once: Binomial(nPhotons, p), sampled exactly by skipping
+  // over the failures (the gap to the next success is geometric), i.e. n*p + 1 random numbers on average.
+  // Not CLHEP::RandBinomial: for small n*p, CLHEP 2.4.7 caps the count at int(mean + 10 sigma). At p = 0.00147
+  // it always returns 0 for n <= 6 and is about 1-3% low for n = 8-20.  Proposed fix:
+  // https://gitlab.cern.ch/CLHEP/CLHEP/-/merge_requests/32
+  long SmearCsignal(long nPhotons) const {
+    // With a CLHEP that has the fix, the rest of this function can be replaced by
+    // (needs #include "CLHEP/Random/RandBinomial.h"):
+    // return static_cast<long>(
+    //     CLHEP::RandBinomial::shoot(G4Random::getTheEngine(), nPhotons, m_cherenBinomialCut));
+    const double logq = std::log1p(-m_cherenBinomialCut);
+    long k = 0;
+    for (double pos = std::floor(std::log(G4UniformRand()) / logq); pos < nPhotons;
+         pos += 1. + std::floor(std::log(G4UniformRand()) / logq))
+      ++k;
+    return k;
+  }
 };
 } // namespace SCEPCal
 
@@ -60,6 +95,7 @@ namespace sim {
     InstanceCount::increment(this);
     declareProperty("scintPhotoElePerGeV", m_userData.m_scintPhotoEleGeV = 2000.);
     declareProperty("cherenBinomialCut", m_userData.m_cherenBinomialCut = 0.00147);
+    declareProperty("countCerenAtCreation", m_userData.m_countCerenAtCreation = true);
   }
 
   template <>
@@ -97,6 +133,32 @@ namespace sim {
       return hit;
     };
 
+    // Count at creation.  A Cerenkov photon used to be counted at its first step, which starts in the crystal
+    // it was created in (the volume of this step), with probability m_cherenBinomialCut, and then killed.  Here
+    // the same trial is made in the step that creates it, for all its Cerenkov photons at once (a sum of
+    // Bernoulli trials is a binomial).  The photons are not tracked further if the SCEPCal_CerenkovKill
+    // stacking action is used; without it they take their first step and are killed below, uncounted.
+    if (m_userData.m_countCerenAtCreation && track->GetDefinition() != G4OpticalPhoton::OpticalPhotonDefinition()) {
+      if (!m_userData.m_registered) {
+        countingAtCreation().insert(thePrePoint->GetSensitiveDetector());
+        m_userData.m_registered = true;
+      }
+      long nCeren = 0;
+      for (const G4Track* sec : *step->GetSecondaryInCurrentStep()) {
+        if (sec->GetDefinition() != G4OpticalPhoton::OpticalPhotonDefinition())
+          continue;
+        const G4VProcess* creator = sec->GetCreatorProcess();
+        if (creator && creator->GetProcessSubType() == G4EmProcessSubType::fCerenkov)
+          ++nCeren;
+      }
+      if (nCeren > 0) {
+        if (long nDet = m_userData.SmearCsignal(nCeren); nDet > 0) {
+          auto* hitC = newOrExistingHitIn(m_userData.m_collectionID_ceren, true);
+          hitC->energyDeposit += nDet * CLHEP::GeV; // C counts, see below
+        }
+      }
+    }
+
     // Cerenkov hits
     if (track->GetDefinition() == G4OpticalPhoton::OpticalPhotonDefinition()) {
       auto procSubType = track->GetCreatorProcess()->GetProcessSubType();
@@ -105,8 +167,13 @@ namespace sim {
         track->SetTrackStatus(fStopAndKill);
         return true;
       } else if (track->GetCurrentStepNumber() == 1) {
+        // photons created in a step of a counting-at-creation SD were counted there already
+        const G4VTouchable* origin = track->GetOriginTouchable();
+        const bool counted =
+            origin && origin->GetVolume() &&
+            countingAtCreation().count(origin->GetVolume()->GetLogicalVolume()->GetSensitiveDetector());
         // create a hit only if the photon is detected
-        if (m_userData.SmearCsignal()) {
+        if (!counted && m_userData.SmearCsignal()) {
           auto* hitC = newOrExistingHitIn(m_userData.m_collectionID_ceren, true);
           // The EDM4HEP converter divides this entry by CLHEP::GeV to save energies in GeV unit.
           // Here, we are saving C counts so we multiply by CLHEP::GeV to have the correct number in the output file.
@@ -157,3 +224,28 @@ namespace sim {
 } // namespace dd4hep
 
 DECLARE_GEANT4SENSITIVE(SCEPCal_MainSDAction)
+
+namespace SCEPCal {
+/// Stacking action: drop optical photons created in a volume of an SD that counts Cerenkov photons at creation
+/// (SCEPCal_MainSDAction with countCerenAtCreation), before they are tracked.  Steering: SIM.action.stack =
+/// [{"name": "SCEPCal_CerenkovKill"}].  Photons of any other volume, or of an SD counting at the first step, are kept.
+class SCEPCal_CerenkovKill : public dd4hep::sim::Geant4StackingAction {
+  unsigned long m_killed{0};
+
+public:
+  SCEPCal_CerenkovKill(dd4hep::sim::Geant4Context* ctxt, const std::string& nam)
+      : dd4hep::sim::Geant4StackingAction(ctxt, nam) {}
+  ~SCEPCal_CerenkovKill() override { info("dropped %lu optical photons counted at creation", m_killed); }
+  dd4hep::sim::TrackClassification classifyNewTrack(G4StackManager*, const G4Track* track) override {
+    if (track->GetDefinition() != G4OpticalPhoton::OpticalPhotonDefinition())
+      return {};
+    const G4VTouchable* t = track->GetTouchable(); // volume of the creating step
+    if (!t || !t->GetVolume() ||
+        !countingAtCreation().count(t->GetVolume()->GetLogicalVolume()->GetSensitiveDetector()))
+      return {};
+    ++m_killed;
+    return dd4hep::sim::TrackClassification(fKill);
+  }
+};
+} // namespace SCEPCal
+DECLARE_GEANT4ACTION_NS(SCEPCal, SCEPCal_CerenkovKill)
