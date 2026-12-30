@@ -156,6 +156,10 @@ ADD_EXECUTABLE( BeamCalZtest src/BeamCalZtest.cpp )
 Target_Link_Libraries( BeamCalZtest lcgeo )
 INSTALL( TARGETS BeamCalZtest DESTINATION bin )
 
+ADD_EXECUTABLE( TestGridRhoPhiTheta src/TestGridRhoPhiTheta.cpp )
+Target_Link_Libraries( TestGridRhoPhiTheta lcgeo detectorSegmentations )
+INSTALL( TARGETS TestGridRhoPhiTheta DESTINATION bin )
+
 add_test(NAME t_SensThickness_Clic_o2_v4 COMMAND ${PROJECT_BINARY_DIR}/bin/TestSensThickness ${CMAKE_CURRENT_SOURCE_DIR}/../CLIC/compact/CLIC_o2_v04/CLIC_o2_v04.xml 300 50 )
 add_test(NAME t_SensThickness_Clic_o3_v15 COMMAND ${PROJECT_BINARY_DIR}/bin/TestSensThickness ${CMAKE_CURRENT_SOURCE_DIR}/../CLIC/compact/CLIC_o3_v15/CLIC_o3_v15.xml 100 50 )
 
@@ -175,6 +179,7 @@ add_ddsim_gun_test(${CMAKE_CURRENT_SOURCE_DIR}/../FCCee/ALLEGRO/compact/ALLEGRO_
 #--------------------------------------------------
 add_ddsim_gun_test(${CMAKE_CURRENT_SOURCE_DIR}/../FCCee/ALFA/compact/ALFA_o1_v00/ALFA_o1_v00.xml
     EXTRA_ARGS --gun.distribution uniform --gun.particle e- --steeringFile=${CMAKE_CURRENT_SOURCE_DIR}/../example/SteeringFile_ALFA_o1_v00.py)
+add_test(NAME t_GridRhoPhiTheta_ALFA_o1_v00 COMMAND ${PROJECT_BINARY_DIR}/bin/TestGridRhoPhiTheta ${CMAKE_CURRENT_SOURCE_DIR}/../FCCee/ALFA/compact/ALFA_o1_v00/ALFA_o1_v00.xml GrainitaEcalBarrelRO )
 
 #--------------------------------------------------
 # Tests for MuonCollider geometries

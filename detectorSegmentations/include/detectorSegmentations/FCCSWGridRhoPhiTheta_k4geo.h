@@ -25,9 +25,9 @@ namespace DDSegmentation {
     virtual ~FCCSWGridRhoPhiTheta_k4geo() = default;
 
     /**  Determine the global position based on the cell ID.
-     *   @warning This segmentation has no knowledge of radius, so radius = 1 is taken into calculations.
+     *   The distance to the origin is offset_R / sin(theta) plus the centre of the cell's rho bin.
      *   @param[in] aCellId ID of a cell.
-     *   return Position (radius = 1).
+     *   return Position of the cell centre.
      */
     virtual Vector3D position(const CellID& aCellID) const override;
     /**  Determine the cell ID based on the position.
@@ -51,6 +51,20 @@ namespace DDSegmentation {
      *  theta do not.  The cell itself is never added.
      */
     void neighboursInWindow(const CellID& cellID, std::set<CellID>& neighbours, int rPhi, int rTheta, int rRho) const;
+    /** Same window, returned in a vector (cleared first) in ascending cellID order, i.e. the
+     *  order of the std::set version, without allocating per neighbour.
+     */
+    void neighboursInWindow(const CellID& cellID, std::vector<CellID>& window, int rPhi, int rTheta, int rRho) const;
+
+    /** Positions of several cells (cleared first, same order), identical to calling position() for each.
+     *  Cells sharing a theta or phi bin, as in a neighbour window, share the trigonometry: the sines and
+     *  cosines of up to positionsCacheSize distinct theta and phi bins are kept per call.  Bins beyond
+     *  that are recomputed for every cell (still exact, only slower).  A diamond window of radius N spans
+     *  at most 2N+1 bins per axis, so windows up to N = 7 are fully cached.
+     */
+    void positions(const std::vector<CellID>& cellIDs, std::vector<Vector3D>& cellPositions) const;
+    /// Number of distinct theta (and phi) bins whose trigonometry positions() keeps per call.
+    static constexpr std::size_t positionsCacheSize = 16;
 
     /// First/last theta bin inside the physical coverage [min_theta, max_theta] (and the theta field range).
     int firstThetaBin() const;
@@ -73,6 +87,8 @@ namespace DDSegmentation {
   protected:
     /// Get rho from cellID
     double rho(const CellID cID) const;
+    /// Get rho from cellID, given sin(theta) of the cell
+    double rho(const CellID cID, double sinTheta) const;
 
   private:
     /// Clear all CellID fields except system, phi, theta and rho when enabled.

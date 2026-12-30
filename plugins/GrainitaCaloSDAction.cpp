@@ -86,6 +86,12 @@ namespace sim {
              m_segmentation.type().c_str());
     if (m_userData.neighborRadius < 0)
       except("neighborRadius must be non-negative, got %d.", m_userData.neighborRadius);
+    if (m_userData.useLightResponseFunction &&
+        2 * static_cast<std::size_t>(m_userData.neighborRadius) + 1 >
+            dd4hep::DDSegmentation::FCCSWGridRhoPhiTheta_k4geo::positionsCacheSize)
+      warning("neighborRadius %d spans more theta/phi bins than FCCSWGridRhoPhiTheta_k4geo::positions() caches "
+              "(%zu): results are unchanged, but the light-response sharing will be slower.",
+              m_userData.neighborRadius, dd4hep::DDSegmentation::FCCSWGridRhoPhiTheta_k4geo::positionsCacheSize);
 
     m_collectionID = defineCollection<Geant4Calorimeter::Hit>(m_collectionName);
     m_userData.rawCollectionID = defineCollection<Geant4Calorimeter::Hit>(m_userData.rawCollectionName);
@@ -147,9 +153,29 @@ namespace sim {
                           global.z() * dd4hep::millimeter / CLHEP::millimeter);
 
     auto cellID = m_segmentation->cellID(glob, glob, VolID);
-    auto hitpos_dd4hep = m_segmentation->position(cellID); // in cm
-    G4ThreeVector HitCellPos(hitpos_dd4hep.x() / dd4hep::millimeter, hitpos_dd4hep.y() / dd4hep::millimeter,
-                             hitpos_dd4hep.z() / dd4hep::millimeter);
+
+    std::vector<CellID>& cellIDvec = m_userData.cellIDs;
+    std::vector<G4ThreeVector>& cellPosVec = m_userData.cellPositions;
+    std::vector<G4double>& responseVec = m_userData.responses;
+    cellIDvec.clear();
+    cellPosVec.clear();
+    responseVec.clear();
+
+    // The hit cell must stay first: it gives the raw hit position, and only it receives the truth contribution below.
+    cellIDvec.push_back(cellID);
+    if (m_userData.useLightResponseFunction) {
+      std::vector<CellID>& neighbourIDs = m_userData.neighbourIDs;
+      m_userData.segmentation->neighboursInWindow(cellID, neighbourIDs, m_userData.neighborRadius,
+                                                  m_userData.neighborRadius, 0);
+      cellIDvec.insert(cellIDvec.end(), neighbourIDs.begin(), neighbourIDs.end());
+    }
+    // All positions in one call: the cells of the window share the trigonometry of their theta and phi bins.
+    m_userData.segmentation->positions(cellIDvec, m_userData.segmentationPositions);
+    for (const auto& pos : m_userData.segmentationPositions) {
+      // Unit conversion from cm to mm.
+      cellPosVec.emplace_back(pos.X / dd4hep::millimeter, pos.Y / dd4hep::millimeter, pos.Z / dd4hep::millimeter);
+    }
+    const G4ThreeVector& HitCellPos = cellPosVec.front();
 
     Geant4HitCollection* rawColl = collection(m_userData.rawCollectionID);
     const G4double rawStepE = aStep->GetTotalEnergyDeposit();
@@ -173,28 +199,6 @@ namespace sim {
     rawContrib.y = global.y();
     rawContrib.z = global.z();
     rawHit->truth.emplace_back(rawContrib);
-
-    std::vector<CellID> cellIDvec;
-    std::vector<G4ThreeVector> cellPosVec;
-    std::vector<G4double> responseVec;
-
-    auto addCell = [&](CellID id) {
-      auto pos = m_segmentation->position(id);
-      cellIDvec.push_back(id);
-      // Unit conversion from cm to mm.
-      cellPosVec.push_back(
-          G4ThreeVector(pos.X() / dd4hep::millimeter, pos.Y() / dd4hep::millimeter, pos.Z() / dd4hep::millimeter));
-    };
-
-    // The hit cell must stay first: only it receives the truth contribution below.
-    addCell(cellID);
-    if (m_userData.useLightResponseFunction) {
-      std::set<CellID> neighbourIDs;
-      m_userData.segmentation->neighboursInWindow(cellID, neighbourIDs, m_userData.neighborRadius,
-                                                  m_userData.neighborRadius, 0);
-      for (const CellID id : neighbourIDs)
-        addCell(id);
-    }
 
     // Note: keep cell id for future development: modular segmentation.
     auto transverseDistance = [&]([[maybe_unused]] CellID id, const G4ThreeVector& cellPos) {
@@ -260,13 +264,12 @@ namespace sim {
     // Create the hits and accumulate contributions from multiple steps
     //
     Geant4HitCollection* coll = collection(m_collectionID);
+    G4double longitudinalAttenuation = 1.;
+    if (m_userData.fiberAttenuationLength > 0. && m_userData.useLightResponseFunction) {
+      longitudinalAttenuation = std::exp(-(m_userData.outerRadius - global.perp()) / m_userData.fiberAttenuationLength);
+    }
     for (std::size_t i = 0; i < cellIDvec.size(); ++i) {
       const CellID hitCellID = cellIDvec[i];
-      G4double longitudinalAttenuation = 1.;
-      if (m_userData.fiberAttenuationLength > 0. && m_userData.useLightResponseFunction) {
-        longitudinalAttenuation =
-            std::exp(-(m_userData.outerRadius - global.perp()) / m_userData.fiberAttenuationLength);
-      }
       // std::cout<<"  Response for cell "<<cellIDvec[i]<<": "<<responseVec[i]<<" /
       // "<<longitudinalAttenuation<<std::endl;
 
