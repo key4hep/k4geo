@@ -158,8 +158,8 @@
 
   <material name="PE">
     <D type="density" value="0.95" unit="g/cm3"/>
-    <fraction n="0.6666666" ref="H"/>
-    <fraction n="0.3333333" ref="C"/>
+    <composite n="2" ref="H"/>
+    <composite n="1" ref="C"/>
   </material>
 
   <material name="RohacellVtx"> <!-- (9*42.7 g/cm2 + 13*63.04 g/cm2 + 1*37.99 g/cm2 + 1*34.24 g/cm2)/(9+13+2+1)/x g/cm^3 = 563 cm -> density = 0.091 g/cm^3 , FIX COMPOSITION! -->
@@ -325,8 +325,8 @@
 
     <material name="Paraffine" state="solid">
         <D unit="g/cm3" value="0.8"/>
-        <fraction n="0.334" ref="C"/>
-        <fraction n="0.666" ref="H"/>
+        <composite n="1" ref="C"/>
+        <composite n="2" ref="H"/>
       </material>
 
       <material name="FFQMaterial">

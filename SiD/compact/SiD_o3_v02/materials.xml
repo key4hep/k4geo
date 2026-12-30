@@ -48,15 +48,15 @@
 
   <material name="Polystyrole">
     <D type="density" value="1.065" unit="g/cm3"/>
-    <fraction n="0.50" ref="C"/>
-    <fraction n="0.50" ref="H"/>
+    <composite n="1" ref="C"/>
+    <composite n="1" ref="H"/>
   </material>
 
   <material name="PVC">
     <D type="density" value="1.350" unit="g/cm3"/>
-    <fraction n="0.333" ref="C"/>
-    <fraction n="0.500" ref="H"/>
-    <fraction n="0.167" ref="Cl"/>
+    <composite n="2" ref="C"/>
+    <composite n="3" ref="H"/>
+    <composite n="1" ref="Cl"/>
   </material>
 
   <material name="Steel">

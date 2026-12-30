@@ -226,8 +226,8 @@
 
     <material name="LeadDiflourite">
         <D type="density" value="7.77" unit="g/cm3"/>
-        <fraction n="1" ref="PB"/>
-        <fraction n="2" ref="F"/>
+        <composite n="1" ref="PB"/>
+        <composite n="2" ref="F"/>
     </material>
 
 </materials>
